@@ -1,5 +1,20 @@
 ---
-const segments = [
+interface Segment {
+    title: string;
+    icon: string;
+    task: string;
+    result: string;
+    featured?: boolean;
+}
+
+interface Props {
+    subTitle?: string;
+    title?: string;
+    description?: string;
+    items?: Segment[];
+}
+
+const segments: Segment[] = [
     {
         title: "Поддержка клиентов",
         icon: "fa-headset",
@@ -26,6 +41,13 @@ const segments = [
         result: "Меньше времени на поиск инструкций",
     },
 ];
+
+const {
+    subTitle = "Типовые задачи",
+    title = "Какие задачи бизнеса можно поручить ИИ-агенту",
+    description = "Начать можно с одной операции, которую сотрудники повторяют каждый день. Вот как агент помогает ответить клиенту, подготовить сделку, найти условие договора или инструкцию к станку.",
+    items = segments,
+} = Astro.props;
 
 const workflowNodes = [
     { id: "chat", label: "Чат" }, { id: "docs", label: "Документы" },
@@ -98,12 +120,12 @@ function routeLabel(exchanges: Exchange[]) {
 <section class="segments-section" id="segments" aria-labelledby="segments-title">
     <div class="container">
         <div class="section-title section-title-center">
-            <span class="section-sub-title wow fadeInUp">Типовые задачи</span>
-            <h2 class="text-anime-style-3" id="segments-title">Какие задачи бизнеса можно поручить ИИ-агенту</h2>
-            <p class="wow fadeInUp">Начать можно с одной операции, которую сотрудники повторяют каждый день. Вот как агент помогает ответить клиенту, подготовить сделку, найти условие договора или инструкцию к станку.</p>
+            <span class="section-sub-title wow fadeInUp">{subTitle}</span>
+            <h2 class="text-anime-style-3" id="segments-title">{title}</h2>
+            <p class="wow fadeInUp">{description}</p>
         </div>
         <div class="segments-grid">
-            {segments.map(segment => (
+            {items.map(segment => (
                 <article class:list={["segment-card", { "segment-card--featured": segment.featured }]}>
                     <div class="segment-card__top">
                         <span class="segment-card__icon" aria-hidden="true">

@@ -1,13 +1,15 @@
 ---
 // Переиспользуемый компонент для вывода структурированных данных Schema.org (JSON-LD).
 // Принимает один объект схемы или массив объектов.
+import { brandStructuredData } from "../../lib/brand";
+
 interface Props {
     schema: Record<string, any> | Array<Record<string, any>>;
 }
 
 const { schema } = Astro.props;
 const items = Array.isArray(schema) ? schema : [schema];
-const cleaned = items.filter(Boolean);
+const cleaned = items.filter(Boolean).map((item) => brandStructuredData(item));
 ---
 
 {cleaned.map((item) => (

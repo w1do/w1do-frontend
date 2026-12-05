@@ -5,6 +5,8 @@ interface Props {
     title?: string;
     description?: string;
     tickerItems?: string[];
+    linkHref?: string;
+    linkText?: string;
 }
 
 const {
@@ -12,7 +14,9 @@ const {
     subTitle = "Видео",
     title = "Разработка и внедрение ИИ на практике",
     description,
-    tickerItems = ["ИИ-агенты", "Интеграции", "Проверка качества", "Запуск"]
+    tickerItems = ["ИИ-агенты", "Интеграции", "Проверка качества", "Запуск"],
+    linkHref,
+    linkText
 } = Astro.props;
 ---
 <!-- Intro Video Section Start -->
@@ -29,6 +33,11 @@ const {
                             <span class="section-sub-title wow fadeInUp">{subTitle}</span>
                             <h2 class="text-anime-style-3" data-cursor="-opaque">{title}</h2>
                             {description && <p class="wow fadeInUp" data-wow-delay="0.2s">{description}</p>}
+                            {linkHref && linkText && (
+                                <div class="section-btn wow fadeInUp" data-wow-delay="0.4s">
+                                    <a href={linkHref} class="readmore-btn">{linkText}</a>
+                                </div>
+                            )}
                         </div>
                         <!-- Section Title End -->
 

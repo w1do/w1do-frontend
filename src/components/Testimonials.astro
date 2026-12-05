@@ -17,6 +17,8 @@ interface Props {
     testimonials?: TestimonialItem[];
     ctaText?: string;
     showFeedback?: boolean;
+    secondaryHref?: string;
+    secondaryText?: string;
 }
 
 const {
@@ -27,6 +29,8 @@ const {
     testimonials = [],
     ctaText = homeOriginal ? "Пилот запускаем на ограниченном участке, чтобы результат был измеримым." : "В пилоте согласуем, как измерить результат до рабочего запуска.",
     showFeedback = false,
+    secondaryHref,
+    secondaryText,
 } = Astro.props;
 
 const hasTestimonials = testimonials.length > 0;
@@ -56,6 +60,9 @@ if (!hasTestimonials && !showFeedback) return null;
 
                     <!-- Section Button Start -->
                     <div class="section-btn wow fadeInUp" data-wow-delay="0.4s">
+                        {secondaryHref && secondaryText && (
+                            <a href={secondaryHref} class="readmore-btn testimonial-secondary-link">{secondaryText}</a>
+                        )}
                         <a href={homeOriginal ? "/testimonials/" : "/testimonials"} class="btn-default">{hasTestimonials ? "Все отзывы" : "Оставить отзыв"}</a>
                     </div>
                     <!-- Section Button End -->
@@ -179,6 +186,17 @@ if (!hasTestimonials && !showFeedback) return null;
 <!-- Our Testimonials Section End -->
 
 <style>
+    .testimonial-secondary-link {
+        margin-right: 24px;
+    }
+
+    @media (max-width: 767px) {
+        .testimonial-secondary-link {
+            display: block;
+            margin: 0 0 16px;
+        }
+    }
+
     .testimonial-feedback {
         display: flex;
         min-height: 100%;

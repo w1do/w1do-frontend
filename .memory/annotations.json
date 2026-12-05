@@ -408,6 +408,22 @@
     "updatedAt": "2026-10-14T12:36:21.355Z"
   },
   {
+    "relativePath": "src/components/AgentDefinition.astro",
+    "summary": "Секция главной: определение ИИ-агента, состав из 5 частей, таблица сравнения нейросеть/чат-бот/ИИ-ассистент/ИИ-агент со скроллом, ссылки на /ai-agents*.",
+    "role": "module",
+    "contentHash": "09969b0a28afb1150983dda0bdd9dd328a01bea9d3ab58856fe37ccfbd95e04a",
+    "author": "agent",
+    "updatedAt": "2026-12-05T09:01:12.031Z"
+  },
+  {
+    "relativePath": "src/components/AgentScenarios.astro",
+    "summary": "Секция главной: четыре направления задач (продажи, поддержка, back-office, аналитика) с метрикой пилота и блок «ИИ-агенты для продаж».",
+    "role": "module",
+    "contentHash": "0539ef7a7d20836331668513c5fb05c67faa3a10b1b71657fe7497e38243a597",
+    "author": "agent",
+    "updatedAt": "2026-12-05T09:01:12.043Z"
+  },
+  {
     "relativePath": "src/components/Awards.astro",
     "summary": "Блок «Экспертиза и практика»: счётчик реализованных ИИ-сценариев и список карточек с иконками LLM, годом и описанием (props awards, counterValue, counterDesc).",
     "role": "module",
@@ -422,6 +438,14 @@
     "contentHash": "2d936471cd3e6ed3ed52499d520a25be2faaa901fd514597748ebd258040d1c0",
     "author": "agent",
     "updatedAt": "2026-10-14T12:36:21.376Z"
+  },
+  {
+    "relativePath": "src/components/ContractorChoice.astro",
+    "summary": "Секция главной: три подхода (готовый агент, разработка, гибрид), чек-лист из 7 критериев, тревожные сигналы, обучение сотрудников, ссылка /services.",
+    "role": "module",
+    "contentHash": "ab1583a9577a28511f20861c66e2b4fb2f67ac110d99fbd1ce3ed03a32bfe740",
+    "author": "agent",
+    "updatedAt": "2026-12-05T09:01:17.409Z"
   },
   {
     "relativePath": "src/components/Cta.astro",

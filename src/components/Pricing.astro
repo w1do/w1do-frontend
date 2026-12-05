@@ -20,6 +20,9 @@ interface Props {
     description?: string;
     pricingItems?: PricingItem[];
     contactHref?: string;
+    calculatorNote?: string;
+    secondaryHref?: string;
+    secondaryText?: string;
 }
 
 const {
@@ -28,6 +31,9 @@ const {
     title = "Стоимость работ по внедрению ИИ",
     description = "Оцениваем отдельно проектирование, пилот и подключение к рабочим системам.",
     contactHref = "/contact",
+    calculatorNote,
+    secondaryHref,
+    secondaryText,
     pricingItems = getPackages().map((pkg) => ({
         title: pkg.name,
         price: formatPrice(pkg),
@@ -117,8 +123,11 @@ const {
 
             <div class="col-lg-12">
                 <div class="pricing-calculator-cta">
-                    <p>{homeOriginal ? "Не знаете, какой формат подходит? Ответьте на четыре вопроса." : "В калькуляторе можно указать объём задач и нужные интеграции, чтобы подготовить бриф."}</p>
+                    <p>{calculatorNote || (homeOriginal ? "Не знаете, какой формат подходит? Ответьте на четыре вопроса." : "В калькуляторе можно указать объём задач и нужные интеграции, чтобы подготовить бриф.")}</p>
                     <a href="/calculator" class="btn-default" data-cursor="-opaque">{homeOriginal ? "Рассчитать стоимость" : "Открыть калькулятор"}</a>
+                    {secondaryHref && secondaryText && (
+                        <a href={secondaryHref} class="readmore-btn">{secondaryText}</a>
+                    )}
                 </div>
             </div>
         </div>

@@ -1,5 +1,6 @@
 ---
 import HeroLeadForm from "./hero/HeroLeadForm";
+import { STARTING_PROJECT_PRICE, formatRubleAmount } from "../lib/pricing";
 
 interface Props {
     title?: string;
@@ -12,9 +13,9 @@ const {
 } = Astro.props;
 
 const proof = [
-    { icon: "fa-bolt", title: "Пилот на ваших данных" },
-    { icon: "fa-server", title: "Данные в вашем контуре" },
-    { icon: "fa-layer-group", title: "100+ ИИ-систем" },
+    { icon: "fa-bolt", title: "Пилот на один процесс — 2–4 недели" },
+    { icon: "fa-plug", title: "CRM, 1С, Bitrix24, amoCRM, Telegram, телефония" },
+    { icon: "fa-ruble-sign", title: `Пилот от ${formatRubleAmount(STARTING_PROJECT_PRICE)} ₽` },
 ];
 
 ---
@@ -45,6 +46,9 @@ const proof = [
                             {item.title}
                         </li>
                     ))}
+                    <li class="hero-proof__item hero-proof__item--calc">
+                        <a class="hero-proof__calc" href="/calculator" data-cursor="-opaque">Рассчитать стоимость</a>
+                    </li>
                 </ul>
 
                 <div class="hero-actions">
@@ -68,7 +72,7 @@ const proof = [
                 <h2 class="hero-lead__title" id="hero-lead-title">Рассчитаем ваш проект</h2>
                 <p class="hero-lead__text">Оставьте телефон — перезвоним, разберём задачу и предложим сценарий с оценкой.</p>
                 <HeroLeadForm client:load source="hero" />
-                <p class="hero-lead__offer">MVP за 2–3 недели · <a href="/pricing">от 5 000 ₽</a></p>
+                <p class="hero-lead__offer">Пилот за 2–4 недели · <a href="/calculator">от {formatRubleAmount(STARTING_PROJECT_PRICE)} ₽</a></p>
             </aside>
         </div>
     </div>
@@ -156,7 +160,7 @@ const proof = [
     }
 
     .hero-title {
-        max-width: 20ch;
+        max-width: 24ch;
         margin: clamp(18px, 2vw, 26px) 0 0;
         color: var(--white-color);
         font-size: clamp(38px, 4vw, 64px);
@@ -211,6 +215,29 @@ const proof = [
         background: rgba(207, 248, 94, 0.14);
         color: var(--accent-color);
         font-size: 11px;
+    }
+
+    .hero-proof__item--calc {
+        padding: 4px;
+        border-color: rgba(207, 248, 94, 0.45);
+        background: rgba(207, 248, 94, 0.1);
+    }
+
+    .hero-proof__calc {
+        display: inline-flex;
+        align-items: center;
+        min-height: 38px;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: var(--accent-color);
+        color: #10150a;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color 0.25s ease;
+    }
+
+    .hero-proof__calc:hover {
+        background: #dcff81;
     }
 
     .hero-actions {
@@ -397,6 +424,11 @@ const proof = [
 
         .hero-proof__item {
             white-space: normal;
+        }
+
+        .hero-proof__item--calc {
+            width: 100%;
+            justify-content: center;
         }
 
         .hero-actions {
