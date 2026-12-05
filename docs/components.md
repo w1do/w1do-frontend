@@ -1,0 +1,912 @@
+# Карта компонентов
+
+Документ описывает все компоненты в `src/components/` (59 файлов). Стилевой файл `shared/VoiceInput.css` не входит в карту.
+
+Условные обозначения:
+- **Статус**: активен — импортируется и рендерится; `устарел` — импортируется только в устаревших местах или заменён; `не используется` — импортов нет.
+- **Props**: обязательные пропсы отмечены как `required`, остальные — опциональные. Значения по умолчанию указаны в скобках. Все данные взяты из `interface Props` и деструктуризации `Astro.props` / параметров React-компонента.
+- Астро-компоненты (`.astro`) подключаются как `import X from "…"`. React-острова (`.tsx`) гидратируются директивой `client:*`.
+
+---
+
+## Главный экран и секции страницы (корень `components/`)
+
+### About.astro
+- **Путь**: `src/components/About.astro`
+- **Статус**: активен (`src/pages/about.astro`, `src/pages/services.astro` и другие страницы)
+- **Назначение**: блок «О компании» с заголовком, описанием, счётчиком и ссылкой. Заголовок и подзаголовок по умолчанию — «Об агентстве AiCRAFT» и «Помогаем встроить ИИ в работу компании». Ссылка выводится только если заданы оба — `linkHref` и `linkText`.
+- **Props**:
+
+| Пропс | Тип | Обязательный | Значение по умолчанию |
+|---|---|---|---|
+| homeOriginal | boolean | нет | — |
+| subTitle | string | нет | — |
+| title | string | нет | — |
+| description | string | нет | — |
+| counterValue | string | нет | — |
+| counterTag | string | нет | — |
+| counterDescription | string | нет | — |
+| linkHref | string | нет | — |
+| linkText | string | нет | — |
+
+- **Пример**:
+```astro
+---
+import About from "../components/About.astro";
+---
+<About title="О команде AiCRAFT" linkHref="/about" linkText="Подробнее" />
+```
+
+### Awards.astro
+- **Путь**: `src/components/Awards.astro`
+- **Статус**: активен
+- **Назначение**: блок наград и достижений со счётчиком и слайдером.
+- **Props**:
+
+| Пропс | Тип | Обязательный | Значение по умолчанию |
+|---|---|---|---|
+| awards | AwardItem[] | нет | встроенный список |
+| counterValue | string | нет | — |
+| counterDesc | string | нет | — |
+| sliderText | string | нет | — |
+| showSocialLinks | boolean | нет | — |
+
+- **Пример**:
+```astro
+---
+import Awards from "../components/Awards.astro";
+---
+<Awards counterValue="10+" counterDesc="лет на рынке" showSocialLinks />
+```
+
+### Choose.astro
+- **Путь**: `src/components/Choose.astro`
+- **Статус**: активен (`src/pages/index.astro`, `src/pages/pricing.astro`, `src/pages/services.astro`, `src/layouts/LandingClusterLayout.astro`)
+- **Назначение**: блок «Как проверяем ИИ-решение» с двумя преимуществами и карточкой цены. На главной (`src/pages/index.astro`) блок выводится с заголовком и текстами по умолчанию из кода.
+- **Props**: `homeOriginal` (boolean, по умолчанию `false`), `subTitle` (по умолчанию «Подход к внедрению»), `title` (по умолчанию «Как проверяем ИИ-решение»), `description`, `benefit1Title`, `benefit1Desc`, `benefit2Title`, `benefit2Desc`, `priceTitle` (по умолчанию «Оценка проекта»), `priceDesc`, `priceValue`, `priceNote`, `secondaryContactHref` — все опциональные. Значения по умолчанию заданы в frontmatter компонента.
+- **Пример**:
+```astro
+---
+import Choose from "../components/Choose.astro";
+---
+<Choose benefit1Title="Понятные сроки" priceValue="от 300 000 ₽" />
+```
+
+### Cta.astro
+- **Путь**: `src/components/Cta.astro`
+- **Статус**: активен (`src/components/Cta.astro`, лендинги)
+- **Назначение**: призыв к действию с формой. Передаёт параметры в `ContactForm` в варианте `compact`.
+- **Props**: `homeOriginal` (boolean), `subTitle`, `title`, `description`, `formTitle`, `source`, `formId`, `btnText`, `btnLink` — все опциональные.
+- **Пример**:
+```astro
+---
+import Cta from "../components/Cta.astro";
+---
+<Cta title="Обсудим задачу" formId="cta-main" source="landing" />
+```
+
+### Faqs.astro
+- **Путь**: `src/components/Faqs.astro`
+- **Статус**: активен (`src/pages/index.astro`)
+- **Назначение**: блок FAQ на базе `shared/faq/FaqItem.astro`.
+- **Props**:
+
+| Пропс | Тип | Обязательный | Значение по умолчанию |
+|---|---|---|---|
+| homeOriginal | boolean | нет | — |
+| withBottomSpacing | boolean | нет | — |
+| subTitle | string | нет | — |
+| title | string | нет | — |
+| description | string | нет | — |
+| customFaqs | `{ question: string; answer: string }[]` | нет | встроенный набор |
+
+- **Пример**:
+```astro
+---
+import Faqs from "../components/Faqs.astro";
+---
+<Faqs customFaqs={[{ question: "Сколько стоит пилот?", answer: "От 300 000 ₽." }]} />
+```
+
+### Feature.astro
+- **Путь**: `src/components/Feature.astro`
+- **Статус**: активен (`src/pages/index.astro`, `src/pages/pricing.astro`, `src/pages/services.astro`)
+- **Назначение**: блок «Архитектура и запуск» с кнопкой и ссылкой на валидацию. При `homeOriginal={true}` (главная) выводится вариант с блоками «Нейросеть, чат-бот, ИИ-ассистент и ИИ-агент» (box-1), box-3 и box-5 и кнопкой «Связаться» (ссылка на Telegram из `PUBLIC_TELEGRAM_URL`).
+- **Props**: `homeOriginal` (boolean, по умолчанию `false`), `subTitle`, `title`, `description`, `buttonHref`, `buttonText`, `validationHref` — все опциональные. По умолчанию `buttonHref` зависит от `homeOriginal`.
+- **Пример**:
+```astro
+---
+import Feature from "../components/Feature.astro";
+---
+<Feature title="Как проектируем окружение" buttonText="Обсудить" />
+```
+
+### Hero.astro
+- **Путь**: `src/components/Hero.astro`
+- **Статус**: активен (`src/pages/index.astro`)
+- **Назначение**: главный экран с заголовком, описанием, форм-лидом `HeroLeadForm` и блоком доказательств.
+- **Props**: `title?: string`, `description?: string`. Значения по умолчанию заданы в коде.
+- **Внутри**: React-остров `hero/HeroLeadForm.tsx`, подключён в `Hero.astro` с `client:load` и `source="hero"`.
+- **Пример**:
+```astro
+---
+import Hero from "../components/Hero.astro";
+---
+<Hero title="ИИ-агенты для бизнеса" description="Внедряем агентов в ваши системы." />
+```
+
+### IntroVideo.astro
+- **Путь**: `src/components/IntroVideo.astro`
+- **Статус**: активен (`src/pages/index.astro`, `src/pages/pricing.astro`, `src/pages/services.astro`, `src/layouts/LandingClusterLayout.astro`)
+- **Назначение**: вводный видеоблок с бегущей строкой.
+- **Props**: `homeOriginal` (boolean, по умолчанию `false`), `subTitle` (по умолчанию «Видео»), `title`, `description`, `tickerItems?: string[]` (по умолчанию «ИИ-агенты», «Интеграции», «Проверка качества», «Запуск»), `linkHref`, `linkText` — все опциональные. Ссылка выводится только если заданы оба.
+- **Пример**:
+```astro
+---
+import IntroVideo from "../components/IntroVideo.astro";
+---
+<IntroVideo tickerItems={["Агенты", "RAG", "MCP"]} linkHref="/services" linkText="Все услуги" />
+```
+
+### Pricing.astro
+- **Путь**: `src/components/Pricing.astro`
+- **Статус**: активен (`src/pages/pricing.astro` и лендинги)
+- **Назначение**: сетка тарифов. Каждый пакет описывается интерфейсом `PricingItem`.
+- **Props**:
+
+| Пропс | Тип | Обязательный |
+|---|---|---|
+| homeOriginal | boolean | нет |
+| subTitle | string | нет |
+| title | string | нет |
+| description | string | нет |
+| pricingItems | PricingItem[] | нет |
+| contactHref | string | нет |
+| calculatorNote | string | нет |
+| secondaryHref | string | нет |
+| secondaryText | string | нет |
+
+`PricingItem`: `title` (required), `price?`, `unit?`, `estimateBasis?`, `description` (required), `features: string[]` (required), `icon?`, `term?`, `highlighted?`.
+
+- **Пример**:
+```astro
+---
+import Pricing from "../components/Pricing.astro";
+---
+<Pricing pricingItems={[{ title: "Пилот", description: "Один процесс", features: ["Интеграция", "Тесты"] }]} />
+```
+
+### Process.astro
+- **Путь**: `src/components/Process.astro`
+- **Статус**: активен (`src/pages/index.astro`, `src/pages/services.astro`, `src/pages/pricing.astro`)
+- **Назначение**: блок из четырёх шагов процесса работы.
+- **Props**: `homeOriginal`, `subTitle`, `title`, `description`, `buttonText`, `buttonHref`, `step1Title`…`step4Title`, `step1Desc`…`step4Desc` — все опциональные строки.
+- **Пример**:
+```astro
+---
+import Process from "../components/Process.astro";
+---
+<Process step1Title="Анализ" step1Desc="Разбираем процесс и данные." />
+```
+
+### Segments.astro
+- **Путь**: `src/components/Segments.astro`
+- **Статус**: активен (`src/pages/index.astro`, `src/pages/pricing.astro`)
+- **Назначение**: карточки сегментов задач. Для каждого указаны задача и результат. Компонент переиспользуется на главной и на `/pricing`: без пропсов выводятся четыре карточки по умолчанию (Поддержка клиентов, Продажи и заявки с `featured: true`, Документы и регламенты, Производство), поэтому вывод `/pricing` не меняется.
+- **Props**: `subTitle` (по умолчанию «Типовые задачи»), `title` (по умолчанию «Какие задачи бизнеса можно поручить ИИ-агенту»), `description`, `items?: Segment[]` — все опциональные. `Segment`: `title`, `icon`, `task`, `result` (required), `featured?`.
+- **Внутри**: набор `workflowNodes` / `workflows` и кастомный элемент `aicraft-workflow` для визуализации сценария.
+- **Пример**:
+```astro
+---
+import Segments from "../components/Segments.astro";
+---
+<Segments title="Где применяем агентов" />
+```
+
+### Services.astro
+- **Путь**: `src/components/Services.astro`
+- **Статус**: активен (`src/pages/index.astro`, `src/pages/services.astro`)
+- **Назначение**: список услуг, передаётся в `services/ServicesList.astro`.
+- **Props**: `homeOriginal`, `subTitle`, `title`, `description` (опциональные), `limit?: number`.
+- **Пример**:
+```astro
+---
+import Services from "../components/Services.astro";
+---
+<Services homeOriginal limit={4} />
+```
+
+### Testimonials.astro
+- **Путь**: `src/components/Testimonials.astro`
+- **Статус**: активен (`src/pages/index.astro`, `src/pages/case.astro`, `src/pages/services.astro`, `src/layouts/ServiceLandingLayout.astro`)
+- **Назначение**: отзывы клиентов.
+- **Props**: `homeOriginal` (boolean, по умолчанию `false`), `subTitle`, `title`, `description`, `testimonials?: TestimonialItem[]`, `ctaText`, `showFeedback?` (boolean, по умолчанию `false`), `secondaryHref`, `secondaryText` — опциональные. Ссылка `secondaryHref` + `secondaryText` выводится только если заданы оба. Если `testimonials` пуст и `showFeedback` не `true`, компонент ничего не выводит. `TestimonialItem`: `rating: number`, `text`, `authorName`, `authorRole`, `authorImage` (все required).
+- **Пример**:
+```astro
+---
+import Testimonials from "../components/Testimonials.astro";
+---
+<Testimonials showFeedback />
+```
+
+### Works.astro
+- **Путь**: `src/components/Works.astro`
+- **Статус**: активен (`src/layouts/ServiceLandingLayout.astro`)
+- **Назначение**: список инструментов и моделей (ChatGPT, Claude и др.) со значками из `/images/llm/`.
+- **Props**: `servicePath?: string`. Остальное — встроенный список `WorksItem`: `name`, `description`, `icon`, `year?`.
+- **Пример**:
+```astro
+---
+import Works from "../components/Works.astro";
+---
+<Works servicePath="/services/ai-agents" />
+```
+
+### ExpertiseVideos.astro
+- **Путь**: `src/components/ExpertiseVideos.astro`
+- **Статус**: активен (`src/pages/index.astro`)
+- **Назначение**: видеоблок экспертизы с JSON-LD разметкой (`shared/JsonLd.astro`).
+- **Props**: `formId: string` (required).
+- **Пример**:
+```astro
+---
+import ExpertiseVideos from "../components/ExpertiseVideos.astro";
+---
+<ExpertiseVideos formId="expertise-form" />
+```
+
+---
+
+## Блог — `blog/`
+
+### blog/Blog.astro
+- **Путь**: `src/components/blog/Blog.astro`
+- **Статус**: активен (`src/pages/index.astro`)
+- **Назначение**: обёртка страницы блога, загружает посты через `getBlogPosts`.
+- **Props**: `title?: string`, `description?: string`.
+- **Пример**:
+```astro
+---
+import Blog from "../components/blog/Blog.astro";
+---
+<Blog title="Блог AiCRAFT" />
+```
+
+### blog/BlogBreadcrumbs.astro
+- **Путь**: `src/components/blog/BlogBreadcrumbs.astro`
+- **Статус**: активен (`src/layouts/BlogLayout.astro`)
+- **Назначение**: хлебные крошки записи блога.
+- **Props**: `title` (required), `pubDate?`, `breadcrumbItems?`, `author?`.
+- **Пример**:
+```astro
+---
+import BlogBreadcrumbs from "../components/blog/BlogBreadcrumbs.astro";
+---
+<BlogBreadcrumbs title="Как мы внедряем RAG" pubDate={new Date()} />
+```
+
+### blog/BlogList.astro
+- **Путь**: `src/components/blog/BlogList.astro`
+- **Статус**: активен (`src/pages/blog/index.astro`, `src/pages/blog/page/[page].astro`, `src/pages/blog/categories/[...slug].astro`)
+- **Назначение**: список постов с пагинацией.
+- **Props**: `posts` (required), `currentPage?: number`, `totalPages?: number`.
+- **Пример**:
+```astro
+---
+import BlogList from "../components/blog/BlogList.astro";
+---
+<BlogList posts={posts} currentPage={1} totalPages={3} />
+```
+
+### blog/BlogTopics.astro
+- **Путь**: `src/components/blog/BlogTopics.astro`
+- **Статус**: активен (`src/pages/blog/index.astro`, `src/pages/blog/page/[page].astro`)
+- **Назначение**: список категорий (тем) блога.
+- **Props**: `categories: BlogCategory[]` (required).
+- **Пример**:
+```astro
+---
+import BlogTopics from "../components/blog/BlogTopics.astro";
+---
+<BlogTopics categories={categories} />
+```
+
+### blog/CategoryCards.astro
+- **Путь**: `src/components/blog/CategoryCards.astro`
+- **Статус**: активен (`src/pages/blog/categories.astro`)
+- **Назначение**: карточки категорий блога.
+- **Props**: `categories: BlogCategory[]` (required).
+- **Пример**:
+```astro
+---
+import CategoryCards from "../components/blog/CategoryCards.astro";
+---
+<CategoryCards categories={categories} />
+```
+
+---
+
+## Чат — `chat/`
+
+### chat/AiChat.tsx
+- **Путь**: `src/components/chat/AiChat.tsx`
+- **Статус**: активен (`src/pages/chat.astro`, `chat/ChatPopup.tsx`)
+- **Назначение**: интерфейс AI-чата. Логика — в `src/hooks/useAiChat`.
+- **Props** (`AiChatProps`): `variant?: string`, `source?: string` — опциональные.
+- **Пример**:
+
+```astro
+---
+import AiChat from "../components/chat/AiChat";
+---
+<AiChat client:load variant="page" source="chat-page" />
+```
+
+### chat/ChatConsent.tsx
+- **Путь**: `src/components/chat/ChatConsent.tsx`
+- **Статус**: активен (импорт в `chat/AiChat.tsx`)
+- **Назначение**: блок согласия пользователя на обработку данных в чате.
+- **Props**: `disabled?: boolean`, `onAccept?: () => void`.
+- **Пример**:
+
+Внутренний компонент `AiChat`; отдельно не подключается. Вызов из `AiChat.tsx`:
+
+```tsx
+{consentRequired && !consentAccepted && <ChatConsent disabled={loading} onAccept={acceptConsent} />}
+```
+
+### chat/ChatLeadCard.tsx
+- **Путь**: `src/components/chat/ChatLeadCard.tsx`
+- **Статус**: активен (внутри чата)
+- **Назначение**: карточка лида, которую чат показывает после сбора контактов.
+- **Props**: `draft` (required), `disabled?: boolean`, `onConfirm?: () => void`, `onDismiss?: () => void`.
+- **Пример**:
+
+Внутренний компонент `AiChat`; отдельно не подключается. Вызов из `AiChat.tsx`:
+
+```tsx
+<ChatLeadCard
+    draft={leadDraft}
+    disabled={loading}
+    onConfirm={confirmLead}
+    onDismiss={dismissLeadDraft}
+/>
+```
+
+### chat/ChatPopup.tsx
+- **Путь**: `src/components/chat/ChatPopup.tsx`
+- **Статус**: активен (`src/layouts/Layout.astro`)
+- **Назначение**: всплывающее окно чата на всех страницах. Пропсов нет.
+- **Props**: нет.
+- **Пример**:
+
+```astro
+---
+import ChatPopup from "../components/chat/ChatPopup";
+---
+<ChatPopup client:idle />
+```
+
+### chat/chat-markdown.ts
+- **Путь**: `src/components/chat/chat-markdown.ts`
+- **Статус**: активен (`tests/chat-markdown.test.ts`)
+- **Назначение**: разбор markdown ответов чата. Экспортирует `LINK_PATTERN`, `parseMarkdown`, `parseInline`.
+- **Props**: не компонент, пропсов нет.
+- **Пример**:
+```ts
+import { parseMarkdown } from "../components/chat/chat-markdown.ts";
+const html = parseMarkdown("**Привет**");
+```
+
+---
+
+## Контакты и форма — `contact/`
+
+### contact/ContactForm.tsx
+- **Путь**: `src/components/contact/ContactForm.tsx`
+- **Статус**: активен (импорт в лендингах и `src/components/Cta.astro`)
+- **Назначение**: форма заявки. Использует `shared/VoiceInput.tsx` и `legal/LegalConsent.tsx`.
+- **Props** (`ContactFormProps`): `variant?` (например, `compact`), `source?`, `formId?`, `title?`, `homeOriginal?` — опциональные.
+- **Пример**:
+
+```astro
+---
+import ContactForm from "../components/contact/ContactForm";
+---
+<ContactForm client:idle variant="full" source="contact-page" />
+```
+
+### contact/RequestModal.astro
+- **Путь**: `src/components/contact/RequestModal.astro`
+- **Статус**: активен (`src/layouts/Layout.astro`)
+- **Назначение**: модальное окно заявки на всех страницах. Список услуг захардкожен в файле, ссылка на Telegram читается из `PUBLIC_TELEGRAM_URL`.
+- **Props**: нет.
+- **Пример**:
+```astro
+---
+import RequestModal from "../components/contact/RequestModal.astro";
+---
+<RequestModal />
+```
+
+---
+
+## Главный экран — `hero/`
+
+### hero/HeroLeadForm.tsx
+- **Путь**: `src/components/hero/HeroLeadForm.tsx`
+- **Статус**: активен (`src/components/Hero.astro`)
+- **Назначение**: форма лида на главном экране. Источник заявки — `source = "hero"`.
+- **Props**: нет внешних пропсов; `source` фиксирован.
+---
+
+## Юридические тексты — `legal/`
+
+- **Пример**:
+
+```astro
+---
+import HeroLeadForm from "../components/hero/HeroLeadForm";
+---
+<HeroLeadForm client:load source="hero" />
+```
+
+### legal/LegalConsent.tsx
+- **Путь**: `src/components/legal/LegalConsent.tsx`
+- **Статус**: активен (`contact/ContactForm.tsx`)
+- **Назначение**: чекбокс согласия с политикой обработки данных.
+- **Props**: `id?: string`.
+---
+
+## Медиа — `media/`
+
+- **Пример**:
+
+Внутренний компонент формы; отдельно не подключается. Вызов из `ContactForm.tsx` и `HeroLeadForm.tsx`:
+
+```tsx
+<LegalConsent id={`${formId}-legal`} />
+```
+
+### media/MediaResources.astro
+- **Путь**: `src/components/media/MediaResources.astro`
+- **Статус**: активен (`src/pages/index.astro`)
+- **Назначение**: блок ссылок на публикации в СМИ.
+- **Props**: `subTitle?`, `title?`, `description?`, `counterValue?`, `counterDesc?`, `resources?: MediaResource[]` — все опциональные. По умолчанию берутся `MEDIA_SECTION` и `MEDIA_RESOURCES`.
+- **Пример**:
+```astro
+---
+import MediaResources from "../components/media/MediaResources.astro";
+---
+<MediaResources counterValue="30+" counterDesc="публикаций" />
+```
+
+---
+
+## Проекты — `projects/`
+
+### projects/ProjectCard.astro
+- **Путь**: `src/components/projects/ProjectCard.astro`
+- **Статус**: активен (`src/components/projects/Projects.astro`, `src/components/projects/ProjectsList.astro`)
+- **Назначение**: карточка одного кейса.
+- **Props**:
+
+| Пропс | Тип | Обязательный | Значение по умолчанию |
+|---|---|---|---|
+| project | ProjectCardEntry | да | — |
+| delay | string | нет | — |
+| className | string | нет | — |
+| basePath | string | нет | — |
+| actionText | string | нет | — |
+
+`ProjectCardEntry`: `id` (required), `title` (required), `description?`, `category?`, `categorySlug?`, `image?`.
+
+- **Пример**:
+```astro
+---
+import ProjectCard from "../components/projects/ProjectCard.astro";
+---
+<ProjectCard project={{ id: "1", title: "CRM-агент", category: "AI" }} />
+```
+
+### projects/Projects.astro
+- **Путь**: `src/components/projects/Projects.astro`
+- **Статус**: активен (лендинги через `src/content/landings/*`, `src/pages/index.astro`, `src/pages/case.astro`)
+- **Назначение**: секция проектов с фильтрами по категориям.
+- **Props**: `homeOriginal`, `subTitle`, `title`, `description`, `filterAll`, `filterSeo`, `filterAi`, `filterAutomation`, `footerText`, `footerLinkText` — все опциональные.
+- **Пример**:
+```astro
+---
+import Projects from "../components/projects/Projects.astro";
+---
+<Projects title="Наши проекты" filterAll="Все" />
+```
+
+### projects/ProjectsList.astro
+- **Путь**: `src/components/projects/ProjectsList.astro`
+- **Статус**: активен (`src/pages/case.astro`, `src/pages/opensource.astro`)
+- **Назначение**: список карточек проектов.
+- **Props**: `projects` (required, тип `ProjectCardEntry[]`), `basePath?` (по умолчанию `/case`), `actionText?` (по умолчанию `Смотреть проект`).
+- **Пример**:
+```astro
+---
+import ProjectsList from "../components/projects/ProjectsList.astro";
+---
+<ProjectsList projects={projects} basePath="/case" />
+```
+
+---
+
+## Услуги — `services/`
+
+### services/ServiceCard.astro
+- **Путь**: `src/components/services/ServiceCard.astro`
+- **Статус**: активен (`src/components/services/ServicesList.astro`, `src/pages/services.astro`)
+- **Назначение**: карточка услуги.
+- **Props**: `no` (required, строка), `title` (required), `description` (required), `icon` (required), `tags: string[]` (required), `link` (required), `delay?` (по умолчанию `"0s"`), `isListPage?` (по умолчанию `false`).
+- **Пример**:
+```astro
+---
+import ServiceCard from "../components/services/ServiceCard.astro";
+---
+<ServiceCard no="1" title="ИИ-агенты" description="Внедрение." icon="fa-robot" tags={["RAG"]} link="/services/ai-agents" />
+```
+
+### services/ServicePriceNote.astro
+- **Путь**: `src/components/services/ServicePriceNote.astro`
+- **Статус**: активен (`src/layouts/ServiceLandingLayout.astro`, `src/layouts/ServiceLayout.astro`)
+- **Назначение**: строка с ценой услуги.
+- **Props**: `offer: PublicServiceOffer` (required), `cluster?: string`, `fromHub?: boolean` (по умолчанию `false`).
+- **Пример**:
+```astro
+---
+import ServicePriceNote from "../components/services/ServicePriceNote.astro";
+---
+<ServicePriceNote offer={offer} cluster="ai-agents" />
+```
+
+### services/ServicesList.astro
+- **Путь**: `src/components/services/ServicesList.astro`
+- **Статус**: активен (`src/components/Services.astro`, `src/pages/services.astro`)
+- **Назначение**: список карточек `ServiceCard`.
+- **Props**: `services: any[]` (required), `isListPage?: boolean`.
+- **Пример**:
+```astro
+---
+import ServicesList from "../components/services/ServicesList.astro";
+---
+<ServicesList services={services} isListPage />
+```
+
+### services/ServiceShowDetail.astro
+- **Путь**: `src/components/services/ServiceShowDetail.astro`
+- **Статус**: не используется
+- **Комментарий**: импортов в `src/` нет. Содержимое — заготовка с английскими заглушками («Explore Our Services», «Website Design & Development») и ссылками `href="#"`.
+- **Назначение**: Шаблон страницы детального описания услуги: сайдбар со списком услуг, CTA, FAQ и блок призыва. Содержимое — заготовка.
+- **Props**: нет.
+- **Вывод**: не подключать без переработки. Либо удалить файл, либо заменить содержимое на реальные данные через пропсы.
+
+- **Пример**:
+
+```astro
+---
+import ServiceShowDetail from "../components/services/ServiceShowDetail.astro";
+---
+<ServiceShowDetail />
+```
+
+### services/cluster/ClusterSpokes.astro
+- **Путь**: `src/components/services/cluster/ClusterSpokes.astro`
+- **Статус**: активен (`src/layouts/ServiceLayout.astro`, `src/layouts/LandingClusterLayout.astro`)
+- **Назначение**: список дочерних страниц кластера (spokes).
+- **Props**: `spokes: Spoke[]` (required), `title?`, `description?`.
+- **Пример**:
+```astro
+---
+import ClusterSpokes from "../components/services/cluster/ClusterSpokes.astro";
+---
+<ClusterSpokes spokes={spokes} title="Смежные услуги" />
+```
+
+### services/cluster/SpokeCard.astro
+- **Путь**: `src/components/services/cluster/SpokeCard.astro`
+- **Статус**: активен (`src/components/services/cluster/ClusterSpokes.astro`)
+- **Назначение**: карточка дочерней страницы кластера.
+- **Props**: `title` (required), `description` (required), `icon?`, `link` (required), `delay?`.
+- **Пример**:
+```astro
+---
+import SpokeCard from "../components/services/cluster/SpokeCard.astro";
+---
+<SpokeCard title="Чат-боты" description="Для поддержки." link="/services/chatbots" />
+```
+
+---
+
+## Сегменты аудиторий — `segments/`
+
+### segments/AudienceDirections.astro
+- **Путь**: `src/components/segments/AudienceDirections.astro`
+- **Статус**: активен (`src/pages/index.astro`)
+- **Назначение**: блок направлений по аудиториям.
+- **Props**: `id?`, `subTitle?`, `title?`, `titleAccent?`, `description?`, `allHref?`, `allLabel?`, `ctaLabel?`, `audiences?: Audience[]`, `defaultSlug?` — все опциональные.
+- **Пример**:
+```astro
+---
+import AudienceDirections from "../components/segments/AudienceDirections.astro";
+---
+<AudienceDirections title="Для кого" defaultSlug="sales" />
+```
+
+---
+
+## Тарифы — `pricing/`, `consultation/`, `hire/`, `training/`
+
+Эти компоненты не принимают пропсов. Цены берутся из `src/lib/pricing`.
+
+### pricing/DevPricing.astro
+- **Путь**: `src/components/pricing/DevPricing.astro`
+- **Статус**: активен (`src/pages/pricing.astro`)
+- **Назначение**: Блок прайса на разработку и внедрение ИИ; карточки строятся из `getPackages()` в `lib/pricing`.
+- **Props**: нет.
+- **Пример**:
+```astro
+---
+import DevPricing from "../components/pricing/DevPricing.astro";
+---
+<DevPricing />
+```
+
+### consultation/ConsultationPricing.astro
+- **Путь**: `src/components/consultation/ConsultationPricing.astro`
+- **Статус**: активен (`src/layouts/LandingClusterLayout.astro`)
+- **Назначение**: Блок тарифов на консультации по ИИ: почасовая работа и другие форматы с ценами из `lib/pricing`.
+- **Props**: нет.
+- **Пример**:
+```astro
+---
+import ConsultationPricing from "../components/consultation/ConsultationPricing.astro";
+---
+<ConsultationPricing />
+```
+
+### consultation/ConsultationFaqs.astro
+- **Путь**: `src/components/consultation/ConsultationFaqs.astro`
+- **Статус**: активен (`src/layouts/LandingClusterLayout.astro`)
+- **Назначение**: Аккордеон вопросов перед консультацией с контактной кнопкой.
+- **Props**: нет. Текст захардкожен в файле.
+- **Пример**:
+```astro
+---
+import ConsultationFaqs from "../components/consultation/ConsultationFaqs.astro";
+---
+<ConsultationFaqs />
+```
+
+### hire/HirePricing.astro
+- **Путь**: `src/components/hire/HirePricing.astro`
+- **Статус**: активен (`src/layouts/LandingClusterLayout.astro`)
+- **Назначение**: Блок стоимости и состава работ для страницы найма разработчиков ИИ.
+- **Props**: нет.
+- **Пример**:
+```astro
+---
+import HirePricing from "../components/hire/HirePricing.astro";
+---
+<HirePricing />
+```
+
+### hire/HireFaqs.astro
+- **Путь**: `src/components/hire/HireFaqs.astro`
+- **Статус**: активен (`src/layouts/LandingClusterLayout.astro`)
+- **Назначение**: Аккордеон частых вопросов для страницы найма: стек, интеграция в команду, оценка качества.
+- **Props**: нет. Текст захардкожен в файле.
+- **Пример**:
+```astro
+---
+import HireFaqs from "../components/hire/HireFaqs.astro";
+---
+<HireFaqs />
+```
+
+### training/TrainingPricing.astro
+- **Путь**: `src/components/training/TrainingPricing.astro`
+- **Статус**: активен (`src/layouts/LandingClusterLayout.astro`)
+- **Назначение**: Блок форматов обучения ИИ (консультация, интенсив, обучение на проекте) с ценами из `lib/pricing`.
+- **Props**: нет.
+- **Пример**:
+```astro
+---
+import TrainingPricing from "../components/training/TrainingPricing.astro";
+---
+<TrainingPricing />
+```
+
+---
+
+## Общие компоненты — `shared/`
+
+Стилевой файл `shared/VoiceInput.css` — не компонент; он подключается как стили для `shared/VoiceInput.tsx` и в карту не входит.
+
+### shared/Breadcrumbs.astro
+- **Путь**: `src/components/shared/Breadcrumbs.astro`
+- **Статус**: активен
+- **Назначение**: Хлебные крошки страницы; при `withSchema` добавляет JSON-LD `BreadcrumbList`.
+- **Props**: `title?`, `breadcrumbItems?`, `withSchema?: boolean`.
+- **Пример**:
+```astro
+---
+import Breadcrumbs from "../components/shared/Breadcrumbs.astro";
+---
+<Breadcrumbs title="Услуги" withSchema />
+```
+
+### shared/CitySelector.astro
+- **Путь**: `src/components/shared/CitySelector.astro`
+- **Статус**: активен (`src/components/shared/Header.astro`)
+- **Назначение**: Выбор города в шапке: список городов текущего региона из `Astro.locals.region`.
+- **Props**: нет.
+- **Пример**:
+```astro
+---
+import CitySelector from "../components/shared/CitySelector.astro";
+---
+<CitySelector />
+```
+
+### shared/CookieNotice.astro
+- **Путь**: `src/components/shared/CookieNotice.astro`
+- **Статус**: активен (`src/layouts/Layout.astro`)
+- **Назначение**: Плашка уведомления об использовании cookie с кнопкой «Понятно» и ссылками на юридические документы.
+- **Props**: нет.
+- **Пример**:
+```astro
+---
+import CookieNotice from "../components/shared/CookieNotice.astro";
+---
+<CookieNotice />
+```
+
+### shared/Footer.astro
+- **Путь**: `src/components/shared/Footer.astro`
+- **Статус**: активен
+- **Назначение**: Подвал сайта: навигация, список услуг, юридические ссылки и реквизиты.
+- **Props**: `description?: string`.
+- **Пример**:
+```astro
+---
+import Footer from "../components/shared/Footer.astro";
+---
+<Footer description="ИИ-агенты и автоматизация." />
+```
+
+### shared/Header.astro
+- **Путь**: `src/components/shared/Header.astro`
+- **Статус**: активен
+- **Назначение**: Шапка сайта: навигация, меню услуг из `getServiceHubs()` и выбор города.
+- **Props**: нет.
+- **Пример**:
+```astro
+---
+import Header from "../components/shared/Header.astro";
+---
+<Header />
+```
+
+### shared/JsonLd.astro
+- **Путь**: `src/components/shared/JsonLd.astro`
+- **Статус**: активен (`src/components/ExpertiseVideos.astro`, `src/components/shared/Breadcrumbs.astro`)
+- **Назначение**: Вывод структурированных данных Schema.org в виде `<script type="application/ld+json">`.
+- **Props**: `schema` (required, `Record<string, any> | Array<Record<string, any>>`) — объект JSON-LD или массив объектов. Каждый объект перед выводом проходит `brandStructuredData` из `src/lib/brand.ts`: текстовые поля очищаются от старых брендовых подстановок (W1DO → AiCRAFT, устаревший плейсхолдер → «разработчик ИИ»), ключи-адреса (`@context`, `@id`, `url`, `sameAs`, `email`, `image`, `logo`, `contentUrl`) и значения-ссылки не меняются. Выводится как `<script type="application/ld+json">`.
+- **Пример**:
+```astro
+---
+import JsonLd from "../components/shared/JsonLd.astro";
+---
+<JsonLd schema={{ "@context": "https://schema.org", "@type": "Organization", name: "AiCRAFT" }} />
+```
+
+### shared/SeoText.astro
+- **Путь**: `src/components/shared/SeoText.astro`
+- **Статус**: активен (`src/layouts/LandingClusterLayout.astro`, `src/pages/services.astro`)
+- **Назначение**: Единый блок SEO-текста для хаб-лендингов и каталога услуг; содержимое передаётся через слот.
+- **Props**: `labelledBy?: string`, `id?: string`.
+- **Пример**:
+```astro
+---
+import SeoText from "../components/shared/SeoText.astro";
+---
+<SeoText id="seo-text" labelledBy="seo-title"><p>Текст.</p></SeoText>
+```
+
+### shared/Spacer.astro
+- **Путь**: `src/components/shared/Spacer.astro`
+- **Статус**: активен (`src/layouts/LandingClusterLayout.astro`, `src/pages/services.astro`, `src/pages/pricing.astro`, `src/components/Works.astro`)
+- **Назначение**: Пустой блок фиксированной высоты для вертикального отступа между секциями.
+- **Props**: `height?: string`, `className?: string`.
+- **Пример**:
+```astro
+---
+import Spacer from "../components/shared/Spacer.astro";
+---
+<Spacer height="40px" />
+```
+
+### shared/VoiceInput.tsx
+- **Путь**: `src/components/shared/VoiceInput.tsx`
+- **Статус**: активен (`contact/ContactForm.tsx`)
+- **Назначение**: голосовой ввод в поле формы.
+- **Props**: `targetRef` (required), `onValueChange?`, `onBusyChange?`, `disabled?: boolean`.
+- **Пример**:
+
+Внутренний компонент `ContactForm.tsx`; отдельно не подключается. Вызов:
+
+```tsx
+<VoiceInput
+    targetRef={messageRef}
+    onValueChange={(value, formatted) => { /* ... */ }}
+    onBusyChange={setBusy}
+/>
+```
+
+### shared/faq/FaqItem.astro
+- **Путь**: `src/components/shared/faq/FaqItem.astro`
+- **Статус**: активен (`src/components/Faqs.astro`, `src/pages/knowledge/index.astro`)
+- **Назначение**: Один пункт аккордеона FAQ (вопрос и ответ) с Bootstrap-коллапсом.
+- **Props**: `id` (required), `question` (required), `answer` (required), `parentId?`, `active?`, `delay?`.
+- **Пример**:
+```astro
+---
+import FaqItem from "../components/shared/faq/FaqItem.astro";
+---
+<FaqItem id="faq-1" question="Сколько длится пилот?" answer="2–4 недели." />
+```
+
+### shared/faq/FaqPageContent.astro
+- **Путь**: `src/components/shared/faq/FaqPageContent.astro`
+- **Статус**: активен (`src/pages/knowledge/index.astro`)
+- **Назначение**: Двухколоночная разметка FAQ-страницы: сайдбар с категориями и слот для секций `FaqSection`.
+- **Props**: `categories` (required), `email?: string`.
+- **Пример**:
+```astro
+---
+import FaqPageContent from "../components/shared/faq/FaqPageContent.astro";
+---
+<FaqPageContent categories={categories} />
+```
+
+### shared/faq/FaqSection.astro
+- **Путь**: `src/components/shared/faq/FaqSection.astro`
+- **Статус**: активен (`src/pages/knowledge/index.astro`)
+- **Назначение**: Именованная секция FAQ с заголовком и аккордеоном; внутрь передаются пункты `FaqItem`.
+- **Props**: `id` (required), `title` (required).
+- **Пример**:
+```astro
+---
+import FaqSection from "../components/shared/faq/FaqSection.astro";
+---
+<FaqSection id="general" title="Общие вопросы" />
+```
+
+### shared/faq/FaqSidebar.astro
+- **Путь**: `src/components/shared/faq/FaqSidebar.astro`
+- **Статус**: активен (`src/components/shared/faq/FaqPageContent.astro`)
+- **Назначение**: Боковая колонка FAQ: список категорий и CTA «Связаться с нами» с email поддержки.
+- **Props**: `categories` (required), `email?: string` (по умолчанию `info@w1do.ru`).
+- **Пример**:
+```astro
+---
+import FaqSidebar from "../components/shared/faq/FaqSidebar.astro";
+---
+<FaqSidebar categories={categories} />
+```
+
+---
+
+## Расхождения и открытые вопросы
+
+1. `services/ServiceShowDetail.astro` — заготовка с английскими заглушками и `href="#"`, импортёров нет. Решение: удалить или переработать.
+2. `Hero.astro` рендерит `hero/HeroLeadForm.tsx` с `client:load` (директива задана в `Hero.astro`) — остров гидратируется сразу при загрузке страницы.
+3. `contact/RequestModal.astro` хардкодит список услуг. Для переиспользования его стоит вынести в пропсы.
+4. Тестов на компоненты нет, кроме `tests/chat-markdown.test.ts` для `chat/chat-markdown.ts`.
+5. Импортёры проверены по `src/`: `Blog.astro` — только `pages/index.astro`; `CitySelector.astro` — только `shared/Header.astro`; `FaqPageContent.astro` — только `pages/knowledge/index.astro`; `FaqSidebar.astro` — только `shared/faq/FaqPageContent.astro`; `ChatConsent.tsx` и `ChatLeadCard.tsx` — только `chat/AiChat.tsx`. Статусы приведены в соответствие с этими данными.
