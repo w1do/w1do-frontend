@@ -1,6 +1,8 @@
 # Карта компонентов
 
-Документ описывает все компоненты в `src/components/` (59 файлов). Стилевой файл `shared/VoiceInput.css` не входит в карту.
+Документ описывает все компоненты в `src/components/` (61 компонент). Стилевой файл `shared/VoiceInput.css` не входит в карту.
+
+Ширину и центрирование секций задаёт `src/styles/sections.css`. Компоненты не задают свой `max-width` и не создают собственный `.container` для ширины; вертикальные отступы остаются за вызывающей разметкой.
 
 Условные обозначения:
 - **Статус**: активен — импортируется и рендерится; `устарел` — импортируется только в устаревших местах или заменён; `не используется` — импортов нет.
@@ -167,6 +169,8 @@ import IntroVideo from "../components/IntroVideo.astro";
 | secondaryText | string | нет |
 
 `PricingItem`: `title` (required), `price?`, `unit?`, `estimateBasis?`, `description` (required), `features: string[]` (required), `icon?`, `term?`, `highlighted?`.
+
+- **Значения по умолчанию**: если `pricingItems` не передан, карточки строятся из `getPackages()` (`src/lib/pricing.ts`): `title` ← `name`, `price` ← `formatPrice(pkg)`, `term`, `icon`, `highlighted`. `features` в `PricingItem` — это `string[]`; в `lib/pricing` `features` имеет тип `PricingFeature[]`, поэтому при маппинге берётся только `feature.title`: описания пунктов не выводятся, только заголовки. Тексты заголовка и описания тоже имеют значения по умолчанию (см. `Props` выше).
 
 - **Пример**:
 ```astro
@@ -640,21 +644,78 @@ import AudienceDirections from "../components/segments/AudienceDirections.astro"
 
 ---
 
+## Партнёрский блок — `partner/`
+
+### partner/PartnerCardsBlock.astro
+- **Путь**: `src/components/partner/PartnerCardsBlock.astro`
+- **Статус**: активен. Монтируется в `src/pages/index.astro` (слот `after-hero`, внутри `<Hero>`), `src/pages/pricing.astro` (между `<About />` и `<DevPricing />`) и `src/layouts/LandingClusterLayout.astro` — только при `partnerBlock: true` во frontmatter лендинга (сейчас у `src/content/landings/ai-agents/index.md`). Показ управляется переменной `PARTNER_BLOCK_ENABLED`: блок выключен только при значениях `false`, `0` или `off` (без учёта регистра); если переменной нет или она пустая, блок включён. Флаг читается на сервере при рендере, при `false` разметка в HTML отсутствует.
+- **Назначение**: партнёрский блок виртуальных карт WANTH TO PAY для оплаты нейросетей. Содержит заголовок, плашки сервисов, сетку из четырёх карт (Easy, Smart, Gift, Prepaid), промокод W1DO с кнопкой копирования и тремя фактами, ссылку на сайт сервиса, CTA в Telegram-бот и SEO-панель с ключами под карточками. Карточки и бейдж «Хит» на Smart берутся из данных. Бренд-материалы: логотип WANTH TO PAY в шапке блока, арт карт Easy и Smart; для Gift и Prepaid вместо арта выводится текстовая плашка-локап (знак и wordmark WANTH TO PAY).
+- **Раскладка карточек**: CSS-грид `repeat(4, minmax(0, 1fr))`; при `max-width: 1200px` — 2 колонки, при `max-width: 640px` — 1 колонка. Свайпера, стрелок и drag-логики в блоке нет: все карточки выводятся сразу.
+- **Обёртка и ширина**: секция строится через `shared/Section.astro` с `mode="full"`; ширину и центрирование задаёт `src/styles/sections.css`, локальный `.container` и `max-width` в блоке не используются.
+- **Композиция**: SEO-текст реализован внутри блока, а не через `shared/SeoBlock.astro`, чтобы не вкладывать самостоятельную секцию в оффер. Выведен в панели `partner-cards__seo`: двухколоночная раскладка, при `max-width: 900px` — одна колонка; ключи показываются чипами (7 штук). CTA до и после SEO-части разделены и выровнены по сетке.
+- **Данные**: тексты, карточки, промокод, реферальные ссылки и SEO-абзацы находятся в `src/lib/partner-block.ts`. Экспорты: `PARTNER_CARDS`, `PARTNER_PROMO`, `PARTNER_PROMO_FACTS` (три факта для правой колонки плашки промокода), `PARTNER_ASSETS` (пути и размеры логотипа и знака), `PARTNER_SERVICES`, `PARTNER_SECTION`, `PARTNER_SEO`, функция `isPartnerBlockEnabled()`. Пропсы передаются поверх этих значений.
+- **Карточка `PartnerCard`**: `id` (идентификатор карты), `name` (название), `price` (условия карты: Easy «990 ₽», Smart «1 590 ₽», Gift «От 429 ₽», Prepaid «0 ₽»; выводится условно, если пустой), `priceNote` (мелкая подпись под ценой: «за выпуск», «подарочные карты», «бесплатный выпуск»), `kind` (`main` — основной продукт, `one-time` — разовая покупка; подпись берётся из `PARTNER_CARD_KIND_LABELS`), `description` (описание), `badge` (необязательный бейдж, например «Хит»), `image` (необязательный путь к арту карты).
+- **Ассеты**: `public/images/partner/`, форматы WebP, 4 файла общим весом около 16 КБ (`card-easy.webp` 5,7 КБ, `card-smart.webp` 5,8 КБ, `wanttopay-logo.webp` 1,6 КБ, `wanttopay-mark.webp` 3,1 КБ; `du -sh` показывает 28K из-за блочного размера ФС). Арт карт и логотип грузятся с `loading="eager"`.
+- **Props**: все опциональные, значения по умолчанию из `src/lib/partner-block.ts`.
+
+| Пропс | Тип | Обязательный | Значение по умолчанию |
+|---|---|---|---|
+| id | string | нет | `"partner-cards"` |
+| subTitle | string | нет | `PARTNER_SECTION.subTitle` |
+| title | string | нет | `PARTNER_SECTION.title` |
+| description | string | нет | `PARTNER_SECTION.description` |
+| cards | PartnerCard[] | нет | `PARTNER_CARDS` |
+| seoTitle | string | нет | `PARTNER_SEO.title` |
+| seoParagraphs | string[] | нет | `PARTNER_SEO.paragraphs` |
+| ctaLabel | string | нет | `PARTNER_SECTION.ctaLabel` |
+
+- **Пример**:
+```astro
+---
+import PartnerCardsBlock from "../components/partner/PartnerCardsBlock.astro";
+---
+<PartnerCardsBlock id="partner-pricing" />
+```
+
+---
+
 ## Тарифы — `pricing/`, `consultation/`, `hire/`, `training/`
 
-Эти компоненты не принимают пропсов. Цены берутся из `src/lib/pricing`.
+`pricing/DevPricing.astro` принимает пропсы (описаны ниже). Остальные блоки раздела — `consultation/ConsultationPricing.astro`, `hire/HirePricing.astro`, `training/TrainingPricing.astro` — пропсов не принимают; цены и сроки берутся из `src/lib/pricing.ts`.
 
 ### pricing/DevPricing.astro
 - **Путь**: `src/components/pricing/DevPricing.astro`
 - **Статус**: активен (`src/pages/pricing.astro`)
-- **Назначение**: Блок прайса на разработку и внедрение ИИ; карточки строятся из `getPackages()` в `lib/pricing`.
-- **Props**: нет.
+- **Назначение**: Блок прайса на разработку и внедрение ИИ. Основные карточки — `items` (по умолчанию `getPackages()` из `lib/pricing`), карточка поддержки — `retainer` (по умолчанию `RETAINER`; `null` — не выводить). Внизу — блок калькулятора (`/calculator` по умолчанию) и список преимуществ `benefits`.
+- **Props**:
+
+| Пропс | Тип | По умолчанию |
+|---|---|---|
+| id | string | `"pricing-dev"` |
+| subTitle | string | `"Тарифы и цены"` |
+| title | string | `"Сколько стоит разработка и внедрение ИИ"` |
+| description | string | «Аудит процесса — от 2 500 ₽ за 1–3 дня, пилот ИИ-агента — от 5 000 ₽ за 2–3 недели. Внедрение в рабочие процессы считаем индивидуально: обычно 4–8 недель.» |
+| items | PricingPackage[] | `getPackages()` |
+| retainer | PricingPackage \| null | `RETAINER` |
+| featuresTitle | string | `"Что входит:"` |
+| featuresNote | string | не задан |
+| benefits | `{ icon, text }[]` | три пункта-преимущества |
+| contactHref | string | `"/contact"` |
+| ctaLabel | string | не задан (берётся `ctaLabel` из данных карточки) |
+| calculatorNote | string | текст про выбор услуг |
+| calculatorHref | string | `"/calculator"` |
+| calculatorLabel | string | `"Рассчитать стоимость"` |
+| showCalculator | boolean | `true` |
+| secondaryHref | string | не задан |
+| secondaryText | string | не задан |
+
 - **Пример**:
 ```astro
 ---
 import DevPricing from "../components/pricing/DevPricing.astro";
 ---
 <DevPricing />
+<DevPricing showCalculator={false} retainer={null} />
 ```
 
 ### consultation/ConsultationPricing.astro
@@ -721,6 +782,35 @@ import TrainingPricing from "../components/training/TrainingPricing.astro";
 ---
 <TrainingPricing />
 ```
+
+### Данные: `src/lib/pricing.ts`
+- **Путь**: `src/lib/pricing.ts`
+- **Назначение**: единственный источник цен, сроков и текстов карточек тарифов. Цены, сроки и тексты меняются только в этом файле; компоненты их не хардкодят.
+- **Типы**:
+  - `PriceUnit` = `"project" | "month"`.
+  - `PricingFeature` — `title`, `description`.
+  - `PricingPackage` — `id`, `name`, `priceFrom: number | null` (`null` — цена индивидуальная), `unit: PriceUnit`, `term`, `description`, `features: PricingFeature[]`, `audience`, `icon`, `highlighted?`, `ctaLabel`, `priceNote?`, `keys?`.
+  - `keys` — служебное поле с ключевыми фразами карточки; в разметку не выводится. SEO-блок страницы выводится через `shared/SeoBlock.astro` (слотом; поле `keys` не используется).
+- **Экспорты**:
+  - `PACKAGES: PricingPackage[]` — пакеты услуг.
+  - `RETAINER: PricingPackage` — карточка «Поддержка и развитие» (`id: "support"`, `unit: "month"`, `priceFrom: null`).
+  - `PRICING_SERVICES: readonly PricingService[]` — список работ с `name`, `description`, `priceFrom?`; тип `PricingService` не экспортируется. Используется `src/pages/pricing.astro`.
+  - `getPackages()` — возвращает `PACKAGES`.
+  - `getPricingItems()` — возвращает `[...PACKAGES, RETAINER]`.
+  - `formatPrice(pkg)` — строка цены: `"Индивидуально"` при `priceFrom: null`; `"от X ₽/мес"` для `unit: "month"`; иначе `"от X ₽"`.
+  - `formatRubleAmount(amount)` — число в формате `ru-RU` с пробелами.
+  - `STARTING_CONSULTATION_PRICE = 2500`, `STARTING_PROJECT_PRICE = 5000`, `INDIVIDUAL_PRICE_LABEL = "Индивидуально"`.
+- **Нейминг карточек**: `name` карточек пишется нейтрально, без привязки к конкретному заказчику или отрасли (например, «Аудит процесса и оценка ИИ», «Пилот ИИ-агента», «Внедрение ИИ в бизнес», «Поддержка и развитие ИИ-агента»). Новые карточки называем так же.
+- **Пример**:
+```ts
+import { getPricingItems, formatPrice } from "../lib/pricing";
+const cards = getPricingItems().map((pkg) => ({ title: pkg.name, price: formatPrice(pkg) }));
+```
+
+#### Страница `/pricing` — `src/pages/pricing.astro`
+- Собирает секции из `pricing/DevPricing.astro` (блок тарифов с заголовком «Сколько стоит разработка и внедрение ИИ»), таблицы `PRICING_SERVICES` из `lib/pricing` и `shared/SeoBlock.astro` (inline, текст слотом, `labelledBy="pricing-seo-title"`).
+- `<Layout>` получает `title`, `description`, `keywords` и `schema` (хлебные крошки и `FAQPage` из массива `pricingFaqs`) прямо в файле. Значения совпадают с `pageSeo["/pricing"]` в `src/lib/seo.ts`; при правке меняем оба места.
+- `DevPricing` получает `subTitle`, `title` и `description` явно (строки ~101–105): значения совпадают с дефолтами компонента, поэтому страница переопределяет дефолты теми же текстами. При смене текста правим в двух местах — в `pricing.astro` и в дефолтах `DevPricing.astro`; данные карточек — в `src/lib/pricing.ts`.
 
 ---
 
@@ -806,17 +896,54 @@ import JsonLd from "../components/shared/JsonLd.astro";
 <JsonLd schema={{ "@context": "https://schema.org", "@type": "Organization", name: "AiCRAFT" }} />
 ```
 
-### shared/SeoText.astro
-- **Путь**: `src/components/shared/SeoText.astro`
-- **Статус**: активен (`src/layouts/LandingClusterLayout.astro`, `src/pages/services.astro`)
-- **Назначение**: Единый блок SEO-текста для хаб-лендингов и каталога услуг; содержимое передаётся через слот.
-- **Props**: `labelledBy?: string`, `id?: string`.
+### shared/SeoBlock.astro
+- **Путь**: `src/components/shared/SeoBlock.astro`
+- **Статус**: активен (`src/layouts/LandingClusterLayout.astro`, статические страницы `src/pages/*.astro`, `src/pages/blog/index.astro`)
+- **Назначение**: Единый SEO-блок внизу страницы: чёрная секция на общей сетке, текст приходит слотом без изменений и выводится через `shared/ProseText.astro`. Ширину карточки и отступы задают `SeoBlock` и `src/styles/sections.css`; сетка ключевых фраз не выводится.
+- **Размещение**: на статических страницах блок вставляется inline в разметку (например, `src/pages/pricing.astro`, `src/pages/about.astro`). На хабах текст приходит из markdown-тела `src/content/landings/<hub>/index.md`, блок выводит `LandingClusterLayout.astro`: `seoBlock: { titleId: "…-seo-title", keys: ["фраза", …] }` во frontmatter. Поле `keys` в блоке не выводится; фразы из него должны оставаться в тексте блока.
+- **Ключи**: фразы берутся из research-panel (проект W1DO), метки пишутся строчными буквами; в тексте блока — по стилю сайта («ИИ-агенты», «чат-бот»).
+- **Props**: `id?: string`, `labelledBy?: string` (id заголовка внутри слота для `aria-labelledby`), `class?: string`. Если слот пуст, блок не выводится.
 - **Пример**:
 ```astro
 ---
-import SeoText from "../components/shared/SeoText.astro";
+import SeoBlock from "../components/shared/SeoBlock.astro";
 ---
-<SeoText id="seo-text" labelledBy="seo-title"><p>Текст.</p></SeoText>
+<SeoBlock id="seo-block" labelledBy="seo-title">
+  <h2 id="seo-title">Заголовок</h2>
+  <p>Текст с <mark>ключевым термином</mark>.</p>
+</SeoBlock>
+```
+
+### shared/ProseText.astro
+- **Путь**: `src/components/shared/ProseText.astro`
+- **Статус**: активен (внутри `shared/SeoBlock.astro`; единая точка типографики длинного текста)
+- **Назначение**: Типографика длинного текста: стили `.prose` для `p`, `h2`, `h3`, `ul`/`ol`, `blockquote`, `strong`, `em`, `mark`, `a`, `hr`. Ширину и отступы задаёт родитель; компонент только управляет потоком текста. Разметка приходит слотом как есть.
+- **Props**: `class?: string`, `id?: string`.
+- **Пример**:
+```astro
+---
+import ProseText from "../components/shared/ProseText.astro";
+---
+<ProseText>
+  <h2>Заголовок</h2>
+  <p>Текст с <mark>термином</mark> и <strong>технологией</strong>.</p>
+  <ul><li>Пункт</li></ul>
+</ProseText>
+```
+
+### shared/Section.astro
+- **Путь**: `src/components/shared/Section.astro`
+- **Статус**: активен
+- **Назначение**: Обёртка секции на общей сетке страницы. Выводит `section-shell` с `.container` внутри; ширину и центрирование задаёт `src/styles/sections.css`, вертикальные отступы не добавляет.
+- **Props**: `as?: "section" | "div" | "main" | "article"` (по умолчанию `"section"`), `mode?: "full" | "center"` (по умолчанию `"full"`; `center` не используется), `class?: string`, `id?: string`, `labelledBy?: string` (→ `aria-labelledby`), `ariaLabel?: string` (→ `aria-label`).
+- **Пример**:
+```astro
+---
+import Section from "../components/shared/Section.astro";
+---
+<Section as="section" labelledBy="services-title" class="py-5">
+  <h2 id="services-title">Услуги</h2>
+</Section>
 ```
 
 ### shared/Spacer.astro

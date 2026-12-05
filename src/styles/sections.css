@@ -1,0 +1,113 @@
+/* ----------------------------------------------------------------------------------------
+   Геометрия секций
+   Единая сетка страниц: контент занимает min(1820px, 100% - 15px * 2), то есть ровно
+   15px «уши» с каждой стороны при любой ширине экрана. Вертикальные отступы секции
+   задают сами: этот файл отвечает только за ширину и центрирование.
+   Подключается в Layout.astro сразу после custom.css.
+   ---------------------------------------------------------------------------------------- */
+
+:root {
+    --section-max: 1820px;
+    --section-gutter: 15px;
+    --section-width: min(var(--section-max), calc(100% - var(--section-gutter) * 2));
+    --prose-max: 72ch;
+    --container-center: 1000px;
+}
+
+@media (width > 991px) {
+    /* Секции с подложкой: эталонная ширина и центрирование в потоке страницы. */
+    body > .bg-section:not(.main-footer-prime) {
+        width: var(--section-width);
+        margin-inline: auto;
+    }
+
+    /* Секции без подложки и страницы, у которых контейнер корневой:
+       bootstrap-ограничение снимается, ширину задаёт shell. */
+    body > :not(.bg-section, .hero-prime, .page-header, .section-shell) > .container,
+    body > .container {
+        width: var(--section-width);
+        max-width: none;
+        padding-inline: 0;
+    }
+
+    /* Страницы с корневой обёрткой: контент лежит в собственных <section>-обёртках
+       внутри .page-shell (например /calculator с якорными секциями).
+       Механика та же, что для корневых секций страницы: подложки держат ширину
+       эталона, контейнеры секций без подложки растягиваются на неё. */
+    body > .page-shell > .bg-section:not(.main-footer-prime),
+    body > .page-shell > * > .bg-section:not(.main-footer-prime) {
+        width: var(--section-width);
+        margin-inline: auto;
+    }
+
+    body > .page-shell > :not(.bg-section, .hero-prime, .page-header, .section-shell) > .container,
+    body > .page-shell > * > :not(.bg-section, .hero-prime, .page-header, .section-shell) > .container {
+        width: var(--section-width);
+        max-width: none;
+        padding-inline: 0;
+    }
+
+    /* Section.astro: корень держит эталонную ширину, контейнер заполняет его целиком. */
+    .section-shell {
+        width: var(--section-width);
+        margin-inline: auto;
+    }
+
+    .section-shell > .container {
+        width: 100%;
+        max-width: var(--section-max);
+        padding-inline: 0;
+    }
+
+    /* Компоненты-списки со своим .container внутри Section: вложенный контейнер
+       заполняет shell, а не сужается до bootstrap 1300. Содержимое .bg-section-карточек
+       (Faqs, Cta, Services, Process в полосатых секциях) не трогаем — там 1300 остаётся
+       шириной контента карточки, как на главной. */
+    .section-shell:not(.bg-section) > .container > :not(.bg-section) > .container {
+        width: 100%;
+        max-width: none;
+        padding-inline: 0;
+    }
+
+    .section-shell--center > .container {
+        max-width: var(--container-center, 1000px);
+        margin-inline: auto;
+    }
+
+    /* Описания шапок секций: на широкой секции строка не длиннее --prose-max.
+       Заголовки не трогаем; выравнивание абзаца наследуется от самой шапки
+       (у центрированных шапок тема центрирует блок целиком). */
+    .section-title p {
+        max-width: var(--prose-max);
+    }
+}
+
+/* ----------------------------------------------------------------------------------------
+   Карточка-секция: <Section class="bg-section"> (Process на /pricing, Services и Process
+   на хабах с bgSections). Горизонтальный инсет держит сама карточка — как у
+   .expertise-videos, — а вложенные контейнеры и bootstrap-строки заполняют её целиком.
+   Без этого внутренний .container сужается до 1300 и справа остаётся пустая полоса.
+   Полосатые секции на главной (.our-faqs, .cta-box и др.) не задеты: они не в Section.
+   ---------------------------------------------------------------------------------------- */
+.section-shell.bg-section {
+    padding-inline: clamp(20px, 2.4vw, 44px);
+}
+
+.section-shell.bg-section .container {
+    width: 100%;
+    max-width: none;
+    padding-inline: 0;
+}
+
+.section-shell.bg-section .row,
+.section-shell.bg-section .row > * {
+    margin-inline: 0;
+    padding-inline: 0;
+}
+
+/* Вложенная .bg-section-карточка (Services) заполняет shell: иначе на ≤1850px
+   она ужимается на 30px и инсет перестаёт совпадать с соседними блоками. */
+.section-shell.bg-section .bg-section {
+    width: 100%;
+    max-width: none;
+}

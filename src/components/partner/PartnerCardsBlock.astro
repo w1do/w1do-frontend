@@ -1,0 +1,939 @@
+---
+import {
+    PARTNER_ASSETS,
+    PARTNER_CARD_KIND_LABELS,
+    PARTNER_CARDS,
+    PARTNER_PROMO,
+    PARTNER_PROMO_FACTS,
+    PARTNER_SECTION,
+    PARTNER_SEO,
+    PARTNER_SERVICES,
+    isPartnerBlockEnabled,
+    type PartnerCard,
+} from "../../lib/partner-block";
+import Section from "../shared/Section.astro";
+
+interface Props {
+    id?: string;
+    subTitle?: string;
+    title?: string;
+    description?: string;
+    cards?: readonly PartnerCard[];
+    seoTitle?: string;
+    seoParagraphs?: readonly string[];
+    ctaLabel?: string;
+}
+
+const {
+    id = "partner-cards",
+    subTitle = PARTNER_SECTION.subTitle,
+    title = PARTNER_SECTION.title,
+    description = PARTNER_SECTION.description,
+    cards = PARTNER_CARDS,
+    seoTitle = PARTNER_SEO.title,
+    seoParagraphs = PARTNER_SEO.paragraphs,
+    ctaLabel = PARTNER_SECTION.ctaLabel,
+} = Astro.props;
+
+const enabled = isPartnerBlockEnabled();
+const promo = PARTNER_PROMO;
+---
+
+{enabled && (
+    <Section id={id} mode="full" labelledBy={`${id}-title`}>
+        <div class="partner-cards" data-partner-cards>
+            <div class="partner-cards__head">
+                <div class="section-title">
+                    <div class="partner-cards__eyebrow">
+                        <span class="section-sub-title">{subTitle}</span>
+                        <img
+                            class="partner-cards__logo"
+                            src={PARTNER_ASSETS.logo.src}
+                            width={PARTNER_ASSETS.logo.width}
+                            height={PARTNER_ASSETS.logo.height}
+                            alt={PARTNER_ASSETS.logo.alt}
+                            decoding="async"
+                        />
+                    </div>
+                    <h2 class="partner-cards__title" id={`${id}-title`} data-cursor="-opaque">{title}</h2>
+                </div>
+
+                <div class="partner-cards__aside">
+                    <p class="partner-cards__lead">{description}</p>
+                    <ul class="partner-cards__services" aria-label={PARTNER_SECTION.servicesLabel}>
+                        {PARTNER_SERVICES.map((service) => <li class="partner-cards__chip">{service}</li>)}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="partner-cards__grid">
+                {cards.map((card) => (
+                    <article
+                        class:list={[
+                            "partner-cards__card",
+                            { "partner-cards__card--hit": Boolean(card.badge) },
+                        ]}
+                    >
+                                <div class="partner-cards__card-head">
+                                    <span class="partner-cards__kind">{PARTNER_CARD_KIND_LABELS[card.kind]}</span>
+                                    {card.badge && <span class="partner-cards__badge">{card.badge}</span>}
+                                </div>
+
+                                <div class:list={["partner-cards__art", { "partner-cards__art--text": !card.image }]}>
+                                    {card.image ? (
+                                        <img
+                                            class="partner-cards__art-img"
+                                            src={card.image}
+                                            width="480"
+                                            height="298"
+                                            alt=""
+                                            loading="eager"
+                                            decoding="async"
+                                        />
+                                    ) : (
+                                        <span class="partner-cards__art-lockup" aria-hidden="true">
+                                            <img
+                                                class="partner-cards__art-mark"
+                                                src={PARTNER_ASSETS.mark.src}
+                                                width={PARTNER_ASSETS.mark.width}
+                                                height={PARTNER_ASSETS.mark.height}
+                                                alt=""
+                                                loading="lazy"
+                                                decoding="async"
+                                            />
+                                            <span class="partner-cards__art-wordmark">WANTH TO PAY</span>
+                                        </span>
+                                    )}
+                                </div>
+
+                                {card.price && <p class="partner-cards__price">{card.price}</p>}
+                                <p class="partner-cards__price-note">{card.priceNote}</p>
+                                <h3 class="partner-cards__name">{card.name}</h3>
+                                <p class="partner-cards__task">{card.description}</p>
+                                <a
+                                    class="btn-default partner-cards__card-cta"
+                                    href={promo.telegramUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    {PARTNER_SECTION.cardCtaLabel}
+                                </a>
+                    </article>
+                ))}
+            </div>
+
+            <div class="partner-cards__promo">
+                <img
+                    class="partner-cards__promo-mark"
+                    src={PARTNER_ASSETS.mark.src}
+                    width={PARTNER_ASSETS.mark.width}
+                    height={PARTNER_ASSETS.mark.height}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                />
+                <div class="partner-cards__promo-main">
+                    <p class="partner-cards__promo-label">Промокод</p>
+                    <div class="partner-cards__promo-row">
+                        <span class="partner-cards__promo-code" data-partner-code tabindex="-1">{promo.code}</span>
+                        <button
+                            type="button"
+                            class="partner-cards__copy"
+                            data-partner-copy
+                            data-copied-label={PARTNER_SECTION.copiedLabel}
+                            data-manual-label={PARTNER_SECTION.manualCopyLabel}
+                        >
+                            {PARTNER_SECTION.copyLabel}
+                        </button>
+                    </div>
+                    <p class="partner-cards__promo-text">{promo.discount}</p>
+                </div>
+
+                <ul class="partner-cards__promo-facts">
+                    {PARTNER_PROMO_FACTS.map((fact, index) => (
+                        <li class="partner-cards__fact">
+                            <span class="partner-cards__fact-num" aria-hidden="true">
+                                {"0" + (index + 1)}
+                            </span>
+                            <div class="partner-cards__fact-body">
+                                <p class="partner-cards__fact-title">{fact.title}</p>
+                                <p class="partner-cards__fact-text">{fact.description}</p>
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+
+                <div class="partner-cards__promo-foot">
+                    <a
+                        class="partner-cards__promo-link"
+                        href={promo.siteUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        {PARTNER_SECTION.siteLinkLabel} — {promo.siteLabel}
+                    </a>
+                    <p class="partner-cards__toast" role="status" aria-live="polite" data-partner-toast></p>
+                </div>
+            </div>
+
+            <div class="partner-cards__cta-row">
+                <a
+                    class="btn-default partner-cards__cta"
+                    href={promo.telegramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor="-opaque"
+                >
+                    {ctaLabel}
+                </a>
+            </div>
+
+            <div class="partner-cards__seo">
+                <img
+                    class="partner-cards__seo-mark"
+                    src={PARTNER_ASSETS.mark.src}
+                    width={PARTNER_ASSETS.mark.width}
+                    height={PARTNER_ASSETS.mark.height}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                />
+                <div class="partner-cards__seo-title">
+                    <h2>{seoTitle}</h2>
+                </div>
+                <div class="partner-cards__seo-body">
+                    {seoParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+                </div>
+                <ul class="partner-cards__seo-keys" aria-label="Ключевые запросы">
+                    {PARTNER_SEO.keys.map((key) => <li class="partner-cards__seo-key">{key}</li>)}
+                </ul>
+            </div>
+
+            <div class="partner-cards__cta-row">
+                <a
+                    class="btn-default partner-cards__cta"
+                    href={promo.telegramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    {ctaLabel}
+                </a>
+            </div>
+        </div>
+    </Section>
+)}
+
+<script>
+    const initPartnerPromo = () => {
+        for (const section of document.querySelectorAll<HTMLElement>("[data-partner-cards]")) {
+            const button = section.querySelector<HTMLButtonElement>("[data-partner-copy]");
+            const code = section.querySelector<HTMLElement>("[data-partner-code]");
+            const toast = section.querySelector<HTMLElement>("[data-partner-toast]");
+            if (!button || !code || !toast) continue;
+
+            let hideTimer = 0;
+
+            const showToast = (message: string) => {
+                toast.textContent = message;
+                toast.dataset.visible = "true";
+                window.clearTimeout(hideTimer);
+                hideTimer = window.setTimeout(() => {
+                    toast.dataset.visible = "false";
+                }, 2500);
+            };
+
+            const selectCode = () => {
+                const range = document.createRange();
+                range.selectNodeContents(code);
+                const selection = window.getSelection();
+                selection?.removeAllRanges();
+                selection?.addRange(range);
+            };
+
+            const copyCode = async () => {
+                const text = (code.textContent ?? "").trim();
+                if (!text) return;
+
+                const canWriteClipboard = window.isSecureContext && Boolean(navigator.clipboard?.writeText);
+                if (canWriteClipboard) {
+                    try {
+                        await navigator.clipboard.writeText(text);
+                        showToast(button.dataset.copiedLabel ?? "Скопировано");
+                        return;
+                    } catch {
+                        // Переходим к ручному копированию ниже.
+                    }
+                }
+
+                selectCode();
+                showToast(button.dataset.manualLabel ?? "Скопируйте код вручную");
+            };
+
+            button.addEventListener("click", () => {
+                void copyCode();
+            });
+        }
+    };
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initPartnerPromo, { once: true });
+    } else {
+        initPartnerPromo();
+    }
+</script>
+
+<style>
+    @property --pb-angle {
+        syntax: "<angle>";
+        inherits: false;
+        initial-value: 0deg;
+    }
+
+    .partner-cards {
+        --pb-accent: var(--accent-color);
+        --pb-accent-bright: #e4ff92;
+        --pb-ink: var(--white-color);
+        --pb-text: var(--text-color);
+        --pb-muted: #9a9a9a;
+        --pb-surface: var(--accent-secondary-color);
+        --pb-line: var(--dark-divider-color);
+        position: relative;
+        padding: clamp(36px, 4.4vw, 76px) 0;
+        overflow: clip;
+    }
+
+    .partner-cards__head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: end;
+        gap: 24px clamp(28px, 4vw, 72px);
+        margin-bottom: clamp(24px, 3vw, 44px);
+    }
+
+    .partner-cards__head .section-title {
+        margin-bottom: 0;
+    }
+
+    .partner-cards__title {
+        max-width: 22ch;
+        margin: 0;
+        color: var(--pb-ink);
+        font-size: clamp(28px, 3.6vw, 56px);
+        font-weight: 500;
+        line-height: 1.03;
+        letter-spacing: -0.04em;
+        text-wrap: balance;
+    }
+
+    .partner-cards__eyebrow {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+        margin-bottom: 15px;
+    }
+
+    .partner-cards__eyebrow .section-sub-title {
+        margin-bottom: 0;
+        border: 1px solid rgba(207, 248, 94, 0.24);
+        background: rgba(207, 248, 94, 0.1);
+        color: var(--pb-accent-bright);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .partner-cards__logo {
+        display: block;
+        width: auto;
+        height: 30px;
+        opacity: 0.85;
+    }
+
+    .partner-cards__aside {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+        min-width: 0;
+    }
+
+    .partner-cards__lead {
+        max-width: 58ch;
+        margin: 0;
+        color: var(--pb-text);
+        font-size: clamp(15px, 1.1vw, 18px);
+        line-height: 1.6;
+    }
+
+    .partner-cards__services {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .partner-cards__chip {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 6px 14px;
+        border: 1px solid var(--pb-line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.03);
+        color: #e6e8e0;
+        font-size: 14px;
+        line-height: 1.2;
+    }
+
+    .partner-cards__copy:focus-visible,
+    .partner-cards__promo-link:focus-visible {
+        outline: 2px solid var(--pb-accent);
+        outline-offset: 3px;
+    }
+
+    .partner-cards__grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: stretch;
+        gap: clamp(14px, 1.4vw, 22px);
+    }
+
+    .partner-cards__card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 360px;
+        padding: clamp(20px, 1.8vw, 28px);
+        border: 1px solid var(--pb-line);
+        border-radius: 18px;
+        background: var(--pb-surface);
+        color: var(--pb-text);
+    }
+
+    .partner-cards__card--hit {
+        border: 1px solid transparent;
+        background:
+            linear-gradient(var(--pb-surface), var(--pb-surface)) padding-box,
+            conic-gradient(
+                from var(--pb-angle),
+                rgba(207, 248, 94, 0.22),
+                var(--pb-accent),
+                rgba(207, 248, 94, 0.22),
+                rgba(207, 248, 94, 0.22)
+            ) border-box;
+    }
+
+    .partner-cards__card--hit:hover,
+    .partner-cards__card--hit:focus-within {
+        animation: partner-border-spin 3s linear infinite;
+    }
+
+    @keyframes partner-border-spin {
+        to {
+            --pb-angle: 360deg;
+        }
+    }
+
+    .partner-cards__card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 28px;
+    }
+
+    .partner-cards__art {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        aspect-ratio: 480 / 298;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.02);
+        overflow: hidden;
+    }
+
+    .partner-cards__art--text {
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background:
+            radial-gradient(120% 140% at 15% 0, rgba(207, 248, 94, 0.12), transparent 55%),
+            linear-gradient(135deg, #20241d, #141613);
+    }
+
+    .partner-cards__art-img {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+    }
+
+    .partner-cards__art-lockup {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        opacity: 0.55;
+    }
+
+    .partner-cards__art-mark {
+        display: block;
+        width: auto;
+        height: 34px;
+    }
+
+    .partner-cards__art-wordmark {
+        color: var(--pb-ink);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.2em;
+        line-height: 1;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .partner-cards__badge {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: var(--pb-accent);
+        color: var(--black-color);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        line-height: 1.2;
+    }
+
+    .partner-cards__price {
+        margin: 0;
+        color: var(--pb-accent);
+        font-size: clamp(28px, 2.4vw, 40px);
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        white-space: nowrap;
+    }
+
+    .partner-cards__price-note {
+        margin: 0;
+        color: var(--pb-muted);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        line-height: 1.35;
+    }
+
+    .partner-cards__name {
+        margin: 0;
+        color: var(--pb-ink);
+        font-size: 22px;
+        font-weight: 500;
+        line-height: 1.2;
+    }
+
+    .partner-cards__kind {
+        margin: 0;
+        color: var(--pb-muted);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        line-height: 1.3;
+    }
+
+    .partner-cards__task {
+        flex: 1 1 auto;
+        margin: 0;
+        color: var(--pb-text);
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    .partner-cards__card .btn-default {
+        margin-top: auto;
+        align-self: flex-start;
+        padding: 14px 52px 14px 18px;
+        font-size: 15px;
+        border-radius: 12px;
+        text-decoration: none;
+        text-align: left;
+    }
+
+    .partner-cards__card .btn-default::before {
+        right: 5px;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background-size: 16px auto;
+    }
+
+    .partner-cards__promo {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        align-items: start;
+        gap: clamp(20px, 2.4vw, 34px) clamp(28px, 4vw, 64px);
+        margin-top: clamp(24px, 3vw, 40px);
+        padding: clamp(22px, 2.6vw, 38px);
+        border: 1px solid rgba(207, 248, 94, 0.24);
+        border-radius: 20px;
+        background:
+            radial-gradient(120% 140% at 100% 0%, rgba(207, 248, 94, 0.1), transparent 55%),
+            var(--pb-surface);
+        color: var(--pb-text);
+        overflow: hidden;
+    }
+
+    .partner-cards__promo > :not(.partner-cards__promo-mark) {
+        position: relative;
+        z-index: 1;
+    }
+
+    .partner-cards__promo-mark {
+        position: absolute;
+        right: clamp(8px, 2vw, 28px);
+        bottom: clamp(4px, 1.4vw, 18px);
+        width: clamp(120px, 13vw, 190px);
+        height: auto;
+        opacity: 0.06;
+        pointer-events: none;
+        user-select: none;
+    }
+
+    .partner-cards__promo-main {
+        min-width: 0;
+    }
+
+    .partner-cards__promo-label {
+        margin: 0 0 6px;
+        color: var(--pb-muted);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        line-height: 1.3;
+    }
+
+    .partner-cards__promo-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 20px;
+    }
+
+    .partner-cards__promo-code {
+        color: var(--pb-accent);
+        font-size: clamp(40px, 5.4vw, 72px);
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: 0.04em;
+    }
+
+    .partner-cards__copy {
+        min-height: 44px;
+        padding: 10px 18px;
+        border: 1px solid var(--pb-accent);
+        border-radius: 12px;
+        background: var(--pb-accent);
+        color: var(--black-color);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.2;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .partner-cards__copy:hover {
+        background: var(--pb-accent-bright);
+        border-color: var(--pb-accent-bright);
+        color: var(--black-color);
+    }
+
+    .partner-cards__promo-text {
+        max-width: 46ch;
+        margin: 10px 0 0;
+        color: var(--pb-text);
+        font-size: 15px;
+        line-height: 1.55;
+    }
+
+    .partner-cards__promo-facts {
+        display: grid;
+        gap: 14px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        min-width: 0;
+    }
+
+    .partner-cards__fact {
+        display: grid;
+        grid-template-columns: 34px minmax(0, 1fr);
+        gap: 12px;
+        padding-top: 14px;
+        border-top: 1px solid var(--pb-line);
+    }
+
+    .partner-cards__fact:first-child {
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .partner-cards__fact-num {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid rgba(207, 248, 94, 0.3);
+        border-radius: 50%;
+        color: var(--pb-accent);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        line-height: 1;
+    }
+
+    .partner-cards__fact-body {
+        min-width: 0;
+    }
+
+    .partner-cards__fact-title {
+        margin: 4px 0 4px;
+        color: var(--pb-ink);
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1.25;
+    }
+
+    .partner-cards__fact-text {
+        margin: 0;
+        color: var(--pb-text);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .partner-cards__promo-foot {
+        display: flex;
+        flex-wrap: wrap;
+        grid-column: 1 / -1;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px 24px;
+        padding-top: 16px;
+        border-top: 1px solid var(--pb-line);
+    }
+
+    .partner-cards__promo-link {
+        color: var(--pb-accent);
+        font-size: 15px;
+        line-height: 1.4;
+        text-decoration: underline;
+        text-decoration-color: rgba(207, 248, 94, 0.4);
+        text-underline-offset: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    .partner-cards__promo-link:hover {
+        color: var(--pb-accent-bright);
+    }
+
+    .partner-cards__toast {
+        min-height: 20px;
+        margin: 0;
+        color: var(--pb-ink);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.4;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease;
+    }
+
+    .partner-cards__toast[data-visible="true"] {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .partner-cards__cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-top: clamp(24px, 2.8vw, 40px);
+        padding-top: clamp(16px, 1.8vw, 24px);
+        border-top: 1px solid var(--pb-line);
+    }
+
+    .partner-cards__cta {
+        text-decoration: none;
+    }
+
+    .partner-cards__seo {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 0.58fr);
+        align-items: start;
+        gap: 20px clamp(24px, 3vw, 48px);
+        margin-top: clamp(32px, 4vw, 60px);
+        padding: clamp(24px, 2.8vw, 44px);
+        border: 1px solid var(--pb-line);
+        border-radius: 20px;
+        background:
+            radial-gradient(120% 140% at 100% 0%, rgba(207, 248, 94, 0.06), transparent 55%),
+            rgba(255, 255, 255, 0.02);
+        overflow: hidden;
+    }
+
+    .partner-cards__seo > :not(.partner-cards__seo-mark) {
+        position: relative;
+        z-index: 1;
+    }
+
+    .partner-cards__seo-mark {
+        position: absolute;
+        right: clamp(8px, 2vw, 24px);
+        bottom: clamp(4px, 1.2vw, 16px);
+        width: clamp(110px, 10vw, 160px);
+        height: auto;
+        opacity: 0.05;
+        pointer-events: none;
+        user-select: none;
+    }
+
+    .partner-cards__seo-title {
+        grid-column: 1 / -1;
+        margin-bottom: clamp(16px, 1.8vw, 26px);
+    }
+
+    .partner-cards__seo-title h2 {
+        margin: 0;
+        max-width: 32ch;
+        color: var(--pb-ink);
+        font-size: clamp(24px, 2.4vw, 38px);
+        font-weight: 500;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+    }
+
+    .partner-cards__seo-body {
+        min-width: 0;
+        max-width: 70ch;
+    }
+
+    .partner-cards__seo-body p {
+        margin: 0 0 1em;
+        color: var(--pb-text);
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+    .partner-cards__seo-body p:last-child {
+        margin-bottom: 0;
+    }
+
+    .partner-cards__seo-keys {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .partner-cards__seo-key {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 10px 14px;
+        border: 1px solid var(--pb-line);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.03);
+        color: #dcdfd4;
+        font-size: 13px;
+        line-height: 1.35;
+    }
+
+    @media (max-width: 900px) {
+        .partner-cards__head {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .partner-cards__promo {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .partner-cards__seo {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .partner-cards__seo-body {
+            max-width: 70ch;
+        }
+
+        .partner-cards__cta-row {
+            justify-content: flex-start;
+        }
+    }
+
+    @media (max-width: 1200px) {
+        .partner-cards__grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 640px) {
+        .partner-cards__grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .partner-cards__seo-keys {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .partner-cards__eyebrow {
+            gap: 8px;
+        }
+
+        .partner-cards__eyebrow .section-sub-title {
+            padding: 7px 14px 7px 36px;
+            font-size: 15px;
+        }
+
+        .partner-cards__eyebrow .section-sub-title::before {
+            left: 13px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .partner-cards__card {
+            min-height: 340px;
+        }
+
+        .partner-cards__logo {
+            height: 20px;
+        }
+
+        .partner-cards__promo-row {
+            gap: 10px 16px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .partner-cards__card--hit:hover,
+        .partner-cards__card--hit:focus-within {
+            animation: none;
+        }
+    }
+</style>

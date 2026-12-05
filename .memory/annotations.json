@@ -1,11 +1,11 @@
 [
   {
     "relativePath": "AGENTS.md",
-    "summary": "Корень: правила работы агентов над этим проектом: контракты, чеки, запреты, ссылки на SUMMARY и docs. Читать перед любыми изменениями.",
+    "summary": "Правила работы агента в репозитории: структура src, команды, обязательная сверка с docs/components.md перед вёрсткой и дозапись новых компонентов.",
     "role": "doc",
-    "contentHash": "31a4fd5c5023e772455b6bad5368fc98ab4ac58a8e2887a01b3a3ab5607ae8ac",
+    "contentHash": "e9675c8480f082d0d19e067bcbb434653df8e994d72a7fc115b65d9045734fc6",
     "author": "agent",
-    "updatedAt": "2026-11-08T10:00:57.156Z"
+    "updatedAt": "2026-12-05T10:15:13.522Z"
   },
   {
     "relativePath": "CLAUDE.md",
@@ -62,6 +62,14 @@
     "contentHash": "9e6a4fa6ab7ea55bfb56c198fc5ac60f59af6d35740f2b8b624d9a65f2ead4f1",
     "author": "agent",
     "updatedAt": "2026-10-14T11:53:56.044Z"
+  },
+  {
+    "relativePath": "docs/components.md",
+    "summary": "Карта всех 59 компонентов src/components: путь, назначение, пропсы, пример, статус. Источник правды для вёрстки; дополняется при создании компонента.",
+    "role": "doc",
+    "contentHash": "0a439734c93d83e1fc04986d9609e55172293e25989153ddafbb2f34418e920d",
+    "author": "agent",
+    "updatedAt": "2026-12-05T10:15:13.510Z"
   },
   {
     "relativePath": "docs/legal-documents.md",
@@ -465,11 +473,11 @@
   },
   {
     "relativePath": "src/components/Feature.astro",
-    "summary": "Секция «Стек технологий» с описанием связки Cursor, Claude и Junie; props subTitle, title, description, выводит блок core-feature.",
+    "summary": "Секция core-feature: пропсы subTitle/title/description; в homeOriginal карточки «типы ИИ», «из чего состоит агент» (один h2, counter в абзаце), «какие системы связать».",
     "role": "module",
-    "contentHash": "730293f01e045018e0ea9222f00f6bd71fb82967929f51f2f8756eea42683370",
+    "contentHash": "cc8b163d629c2abc6d53656641cba87c572731765d61225fcfc3c2f9b8498dc9",
     "author": "agent",
-    "updatedAt": "2026-10-14T12:36:21.405Z"
+    "updatedAt": "2026-12-05T09:40:00.116Z"
   },
   {
     "relativePath": "src/components/Hero.astro",
@@ -513,11 +521,11 @@
   },
   {
     "relativePath": "src/components/Segments.astro",
-    "summary": "Карточки бизнес-сценариев и интерактивная демосхема обмена данными ИИ-агента с чатом, 1С, CRM, API и документами.",
+    "summary": "Секция segments: карточки задач (title, icon, task, result, featured) и интерактив aicraft-workflow. Пропсы subTitle/title/description/items с дефолтами для /pricing.",
     "role": "module",
-    "contentHash": "9f47bd332ff491e5cb697690adb5e4e21cedaa9747e3506b34b85c32e53ce2cc",
+    "contentHash": "7bfef88ef72fdfa7f82d51ee0d9859ac669c6448e63469d4a21fc743b2995dc6",
     "author": "agent",
-    "updatedAt": "2026-11-21T18:30:57.282Z"
+    "updatedAt": "2026-12-05T09:33:14.553Z"
   },
   {
     "relativePath": "src/components/Services.astro",
@@ -680,6 +688,14 @@
     "updatedAt": "2026-11-21T18:18:20.750Z"
   },
   {
+    "relativePath": "src/components/partner/PartnerCardsBlock.astro",
+    "summary": "Партнёрский блок WANTH TO PAY: свайпер карт, промокод W1DO с копированием, CTA в Telegram, SEO-текст. Показ управляется PARTNER_BLOCK_ENABLED.",
+    "role": "module",
+    "contentHash": "edc188727242fd59915af2241910aae2b81e02a332f7d311291977b18497c0ff",
+    "author": "agent",
+    "updatedAt": "2026-12-05T10:40:49.101Z"
+  },
+  {
     "relativePath": "src/components/pricing/DevPricing.astro",
     "summary": "components/pricing — тарифы разработки на /pricing.",
     "role": "module",
@@ -798,6 +814,22 @@
     "contentHash": "18a945c9d30b4eb9e769d485ad7baafdbfdcd0a0fc4142ca1bc29c17a2fbff32",
     "author": "agent",
     "updatedAt": "2026-10-14T12:37:10.378Z"
+  },
+  {
+    "relativePath": "src/components/shared/Section.astro",
+    "summary": "Секция общей сетки: section-shell + container; props as/mode(full|center)/class/id/labelledBy/ariaLabel; ширина в sections.css, отступы задаёт вызывающая разметка.",
+    "role": "module",
+    "contentHash": "d9cce12630ff2eda5d600d6ee6dafa27981bbb08c30ddc52c2341db9fd8511f0",
+    "author": "agent",
+    "updatedAt": "2026-12-05T12:16:05.903Z"
+  },
+  {
+    "relativePath": "src/components/shared/SeoBlock.astro",
+    "summary": "SEO-блок внизу страницы: текст слотом, ключи пропсом keys ({label, href}); не рендерится без текста и ключей.",
+    "role": "module",
+    "contentHash": "f99739ca174e6e3dd3ba963c1981282404cc78dd5f804d7952b9390a60f6f3ef",
+    "author": "agent",
+    "updatedAt": "2026-12-05T12:16:05.914Z"
   },
   {
     "relativePath": "src/components/shared/Spacer.astro",
@@ -1049,19 +1081,19 @@
   },
   {
     "relativePath": "src/layouts/BlogLayout.astro",
-    "summary": "Layout статьи блога с SEO-метаданными и абсолютными ссылками на основе SITE_ORIGIN.",
+    "summary": "Layout статьи блога: Section вместо div.container, читаемая колонка .post-content 1100px из custom.css (локальный max-width 100% убран), SEO и хлебные крошки.",
     "role": "module",
-    "contentHash": "4dc4d171452a4831419acb731cd68786c5d6ae1f6ba1313a1d9c71870ce58e94",
+    "contentHash": "b424643a7bf3b1495233b1157092059d1358574559bc7d98899813d10bc93397",
     "author": "agent",
-    "updatedAt": "2026-10-23T06:20:38.458Z"
+    "updatedAt": "2026-12-05T12:16:12.105Z"
   },
   {
     "relativePath": "src/layouts/LandingClusterLayout.astro",
-    "summary": "Макет страниц landing-кластеров (hub и spoke): блоки коллекций landingCluster и landingSpoke, используется страницей [...cluster].astro.",
+    "summary": "Макет landing-кластеров (hub/spoke): блоки коллекций, Section для bg-section и «Направлений», SeoBlock только с текстом из слота (без keys).",
     "role": "module",
-    "contentHash": "e8a98aefa90e4ee29ae5299ada445c4b299f217e7832975e3050b490223c09cc",
+    "contentHash": "25c538a35b0d7839e5a27a1a3cf39901d6d3d8aced92f379e816b82acc9ce825",
     "author": "agent",
-    "updatedAt": "2026-10-14T12:39:24.318Z"
+    "updatedAt": "2026-12-05T12:26:11.166Z"
   },
   {
     "relativePath": "src/layouts/Layout.astro",
@@ -1073,27 +1105,27 @@
   },
   {
     "relativePath": "src/layouts/ProjectLayout.astro",
-    "summary": "Layout кейса с метаданными Open Graph и каноническими URL, строящимися от SITE_ORIGIN.",
+    "summary": "Layout кейса/opensource: Section вместо div.container, сайдбар + контент col-lg-8, тело кейса в .project-entry-text с --prose-max для абзацев.",
     "role": "module",
-    "contentHash": "104561515ff3030fa69d1f7c036ee8005279d3b7b9036c8e3eb9e4ad5b3f905a",
+    "contentHash": "028fe33f6824f23969141c9c0cdbcdadd3ea51a86f36af112f7bc2a4652351ec",
     "author": "agent",
-    "updatedAt": "2026-10-23T06:20:38.472Z"
+    "updatedAt": "2026-12-05T12:16:20.702Z"
   },
   {
     "relativePath": "src/layouts/ServiceLandingLayout.astro",
-    "summary": "Layout посадочной страницы услуги: SEO-метаданные и канонические URL от SITE_ORIGIN.",
+    "summary": "Шаблон спока услуги: Section вместо div.container, слот в .service-entry-text с --prose-max, offers/features остаются на всю колонку.",
     "role": "module",
-    "contentHash": "edd27b457c3484076b2180a12b463993827e49291507766dc6022d2c2b307ec8",
+    "contentHash": "e540d32eca1dc89479ff0a04cf7f38d145e5664f8ca930da00cb5bf430739469",
     "author": "agent",
-    "updatedAt": "2026-10-23T06:20:38.500Z"
+    "updatedAt": "2026-12-05T12:16:20.720Z"
   },
   {
     "relativePath": "src/layouts/ServiceLayout.astro",
-    "summary": "Шаблон основной услуги с миниатюрами обложек CMS в «Другие услуги», резервными иконками и выделением текущего канонического URL через aria-current.",
+    "summary": "Шаблон хаба услуги: Section вместо div.container, сайдбар «Другие услуги» с aria-current, слот в .service-entry-text с --prose-max.",
     "role": "module",
-    "contentHash": "293f5a9110a11519dc8b702fc9a958096d525e05d27c3766ddd44db5cb577069",
+    "contentHash": "ca6ba731fd9447229a633e0ea93d07a38236cf6f8a45ccad3904aec5f75917a9",
     "author": "agent",
-    "updatedAt": "2026-11-22T06:25:43.652Z"
+    "updatedAt": "2026-12-05T12:16:20.711Z"
   },
   {
     "relativePath": "src/lib/ai-agents-canonical.ts",
@@ -1120,6 +1152,14 @@
     "updatedAt": "2026-10-23T06:20:37.629Z"
   },
   {
+    "relativePath": "src/lib/home-faqs.ts",
+    "summary": "Наборы FAQ: HOME_FAQS для внутренних страниц и HOME_ORIGINAL_FAQS (19 вопросов) для главной и её FAQPage JSON-LD.",
+    "role": "module",
+    "contentHash": "3e798b5105361142fc470e800cec8a9bd5ad3565aedfe18994f46a87951b8a7a",
+    "author": "agent",
+    "updatedAt": "2026-12-05T09:33:18.835Z"
+  },
+  {
     "relativePath": "src/lib/legal.ts",
     "summary": "Единый справочник юридических документов, ссылок футера и значения согласия.",
     "role": "module",
@@ -1134,6 +1174,14 @@
     "contentHash": "d68e9578f1fd98c078a5703be2654313a2fb1b881498684a844f774972b7e96c",
     "author": "agent",
     "updatedAt": "2026-10-14T12:38:04.067Z"
+  },
+  {
+    "relativePath": "src/lib/partner-block.ts",
+    "summary": "Данные партнёрского блока: карты Easy/Smart/Gift/Prepaid, промокод W1DO, реф-ссылки, SEO-текст и чтение флага PARTNER_BLOCK_ENABLED.",
+    "role": "module",
+    "contentHash": "89e6e91b90fc9d6b67a4da309f8a1045d882abbe91aed12b4239e84bd321af3e",
+    "author": "agent",
+    "updatedAt": "2026-12-05T10:40:49.113Z"
   },
   {
     "relativePath": "src/lib/pricing.ts",
@@ -1544,6 +1592,14 @@
     "updatedAt": "2026-11-08T10:02:29.994Z"
   },
   {
+    "relativePath": "src/pages/calculator.astro",
+    "summary": "Калькулятор: main.estimate-page.page-shell, каталог в section#estimate-catalog с .container; шапка каталога на ≥992px двумя колонками (заголовок/абзац --prose-max).",
+    "role": "entry",
+    "contentHash": "3f5e4cbe5f0d6d9317c625de986cfb22ec561725fababd8af6c7a3794a691a60",
+    "author": "agent",
+    "updatedAt": "2026-12-05T13:12:53.298Z"
+  },
+  {
     "relativePath": "src/pages/case-sitemap.xml.ts",
     "summary": "Endpoint XML-карты кейсов; строит абсолютные ссылки от SITE_ORIGIN.",
     "role": "entry",
@@ -1601,11 +1657,11 @@
   },
   {
     "relativePath": "src/pages/contact.astro",
-    "summary": "Страница контактов: ContactForm (React) с Breadcrumbs, Header, Footer и контактными email из contact-emails.ts внутри Layout.",
+    "summary": "Контакты: две секции (форма+реквизиты и карта) на Section внутри page-обёрток, ContactForm React, отступы из custom.css.",
     "role": "entry",
-    "contentHash": "e5270170f9aad35072ae9a7b575cb8d47f07d927e60723ddebda0ed01aaa275f",
+    "contentHash": "10f1917d4c5cac39ae7de4330db0b76093708f0ce8ad07e4cf43ff20c4299a01",
     "author": "agent",
-    "updatedAt": "2026-10-14T12:35:45.167Z"
+    "updatedAt": "2026-12-05T12:16:31.127Z"
   },
   {
     "relativePath": "src/pages/content-sitemap.xml.ts",
@@ -1625,19 +1681,19 @@
   },
   {
     "relativePath": "src/pages/docs/[slug].astro",
-    "summary": "pages/docs — юридические документы из W1DO CMS: рендер Markdown, noindex,follow если CMS запретил индексацию.",
+    "summary": "Юридические документы из W1DO CMS: Section вместо grid, карточка .legal-content ограничена --prose-max и центрирована, noindex при запрете индексации.",
     "role": "entry",
-    "contentHash": "5aba325439c5c1f1b306b539c0fdbf6b2dec41fb4cf933037a86af2d4592a564",
+    "contentHash": "aa7f81d14a3d2e3544d47bce318aacad171b8f78dfa691bcf9864123e9de76fc",
     "author": "agent",
-    "updatedAt": "2026-11-08T10:02:30.055Z"
+    "updatedAt": "2026-12-05T12:16:31.111Z"
   },
   {
     "relativePath": "src/pages/index.astro",
-    "summary": "Главная AiCRAFT выводит CMS-предложения сразу после первого экрана, перед быстрой заявкой. Кнопка предложения ведёт к нижней форме.",
+    "summary": "Главная: Layout с Service/HowTo/FAQPage JSON-LD, порядок секций на компонентах системы, данные отзывов, этапов, тарифов, задач Segments и FAQ.",
     "role": "entry",
-    "contentHash": "74577c402efe26c4b7435135dfbf63e98c58b54fb5873e65849a447131008d2e",
+    "contentHash": "9e5b62f312fd768532591e6afe3771098d51393f5890c84e3d8866089a692205",
     "author": "agent",
-    "updatedAt": "2026-11-21T19:21:46.615Z"
+    "updatedAt": "2026-12-05T09:33:14.562Z"
   },
   {
     "relativePath": "src/pages/knowledge/index.astro",
@@ -1681,11 +1737,11 @@
   },
   {
     "relativePath": "src/pages/pricing.astro",
-    "summary": "/pricing: таблица 20 работ в табличном стиле AiCRAFT, готовые Choose и Segments, блок agent harness, FAQ, пакеты и форма расчёта.",
+    "summary": "/pricing: таблица работ в Section, блок хода проекта в Section.bg-section, партнёрский блок, FAQ и форма расчёта.",
     "role": "entry",
-    "contentHash": "b8112cb592719bacd5c353af649937c109010844092c97448d71497263553e8a",
+    "contentHash": "8fe827ef0a8c21a3a5e318081f6ae837adf77eb434530b88610115425f7083a2",
     "author": "agent",
-    "updatedAt": "2026-11-24T08:52:48.840Z"
+    "updatedAt": "2026-12-05T12:16:31.119Z"
   },
   {
     "relativePath": "src/pages/privacy-policy.astro",
@@ -1697,11 +1753,11 @@
   },
   {
     "relativePath": "src/pages/services.astro",
-    "summary": "Страница услуг: getServiceHubs, IntroVideo, Feature, Pricing, ServicesList, Projects, Testimonials и Faqs внутри Layout.",
+    "summary": "Страница услуг: каталог из getServiceHubs в Section, SEO-текст и SeoBlock keys (все хабы: title→label, url→href).",
     "role": "entry",
-    "contentHash": "68ef894f3b8325e032f5b7b3f2cbab3b68293156eb46293356a2757241be54ad",
+    "contentHash": "effa252e4fe4385a53690d5d84ed2bf5a753974036d0b0f9af913a6d9e4b54b1",
     "author": "agent",
-    "updatedAt": "2026-10-14T12:32:48.931Z"
+    "updatedAt": "2026-12-05T12:16:31.101Z"
   },
   {
     "relativePath": "src/pages/services/[cluster]/[post].astro",
@@ -1745,11 +1801,11 @@
   },
   {
     "relativePath": "src/pages/testimonials.astro",
-    "summary": "Страница отзывов: IntroVideo, Feature, Faqs, Process, Breadcrumbs и Header внутри Layout.",
+    "summary": "/testimonials: Section as main, шапка на ≥992px двумя колонками (заголовок слева, абзац в --prose-max справа), кнопки под заголовком.",
     "role": "entry",
-    "contentHash": "02516f5a30c9b57f5c0055a142623032d07d89e34d6b8c1bd57c8a703107af5a",
+    "contentHash": "71ced393e6dca51a1375ca442961f7fa7e4388ea9728c6e7848d57aa643056a2",
     "author": "agent",
-    "updatedAt": "2026-10-14T12:34:26.062Z"
+    "updatedAt": "2026-12-05T13:12:53.308Z"
   },
   {
     "relativePath": "src/pages/user-agreement.astro",
@@ -1777,11 +1833,11 @@
   },
   {
     "relativePath": "src/styles/custom.css",
-    "summary": "Глобальные и адаптивные стили AiCRAFT, включая фон страниц, шапки, общие секции и оформление ссылок каталога.",
-    "role": "module",
-    "contentHash": "c999eea2ff7f274a3c4c421fe6050b549cafb55ca78772c1ecc7ea74b8177598",
+    "summary": "Базовые стили темы; в конце добавлены общий текстовый линк .estimate-text-link и акцентный цвет ссылок внутри текстовых блоков (SEO, описания, FAQ).",
+    "role": "config",
+    "contentHash": "eb96d8f202b1a50bd543a39ef202c7fd1e9ca9b5366d4b9a1cd26afc695817a5",
     "author": "agent",
-    "updatedAt": "2026-11-24T07:20:38.863Z"
+    "updatedAt": "2026-12-05T13:28:44.901Z"
   },
   {
     "relativePath": "src/styles/fonts.css",
@@ -1806,6 +1862,14 @@
     "contentHash": "ae95e6a6465156785491da65111f25063d72c5e7268dfb800c15f8701c5495b9",
     "author": "agent",
     "updatedAt": "2026-10-14T12:40:24.386Z"
+  },
+  {
+    "relativePath": "src/styles/sections.css",
+    "summary": "Токены геометрии, ширины bg-section/section-shell/страниц в .page-shell и ограничение --prose-max для описаний шапок секций (.section-title p).",
+    "role": "config",
+    "contentHash": "223e0fdb56d93d564e1a5121f59d7249b019fbe32db2c276c5e31f2347f6645f",
+    "author": "agent",
+    "updatedAt": "2026-12-05T13:28:44.890Z"
   },
   {
     "relativePath": "src/utils/sitemap.js",

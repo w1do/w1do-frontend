@@ -6,6 +6,7 @@ import Footer from "../components/shared/Footer.astro";
 import Header from "../components/shared/Header.astro";
 import Process from "../components/Process.astro";
 import Layout from "../layouts/Layout.astro";
+import SeoBlock from "../components/shared/SeoBlock.astro";
 import { breadcrumbSchema } from "../lib/breadcrumbs";
 import { INDIVIDUAL_PRICE_LABEL } from "../lib/pricing";
 import { getPublicServiceOffers, type PublicServiceOffer } from "../lib/service-pricing";
@@ -149,7 +150,7 @@ const faq = [
 
 <Layout schema={pageBreadcrumbs}>
     <Header />
-    <main class="estimate-page">
+    <main class="estimate-page page-shell">
         <div class="estimate-intro">
             <Breadcrumbs title="Калькулятор стоимости ИИ для бизнеса" breadcrumbItems={breadcrumbs}>
                 <div class="estimate-intro__content" slot="after-title">
@@ -324,6 +325,17 @@ const faq = [
                 formId="calculator-lead"
             />
         </section>
+
+        <SeoBlock
+            labelledBy="calculator-seo-title"
+        >
+            <h2 id="calculator-seo-title">Почему расчёт и смета расходятся</h2>
+            <p>Калькулятор считает по опубликованным тарифам, поэтому показывает порядок стоимости, а не итоговую смету. Расхождение появляется на данных: если сведения лежат в трёх системах и в разных форматах, подготовка займёт больше времени, чем сама разработка сценария.</p>
+            <p>Сколько стоит ИИ в конкретном процессе, зависит от того, что агент делает сам, а что подтверждает человек. Чем больше действий с последствиями — изменение статуса сделки, отправка документа — тем больше проверок нужно заложить. ИИ-автоматизация без таких действий считается проще.</p>
+            <blockquote><p>Доступ к системам определяет, сколько работ войдёт в оценку.</p></blockquote>
+            <p><mark>Доступ к системам</mark>: часть данных закрыта, часть обновляется вручную. На оценку влияет и объём примеров для проверки — на десяти обращениях не видно, как агент поведёт себя на спорных случаях.</p>
+            <p>Внедрение ИИ в бизнес под ключ включает не только работы из расчёта, но и подготовку процесса, обучение сотрудников и сопровождение после запуска. Посмотрите <a href="/pricing">состав работ и цены</a>, а задачу опишите в заявке — вернёмся с уточнениями по вашему сценарию.</p>
+        </SeoBlock>
     </main>
     <div class="estimate-footer"><Footer /></div>
 </Layout>
@@ -489,12 +501,6 @@ const faq = [
         align-items: center;
         margin-bottom: 24px;
     }
-    .estimate-text-link {
-        color: var(--primary-color);
-        text-decoration: underline;
-        text-underline-offset: 4px;
-    }
-    .estimate-text-link:hover { color: var(--accent-color); }
     .estimate-workspace,
     #estimate-process,
     #estimate-faq,
@@ -507,7 +513,19 @@ const faq = [
         line-height: 1.05;
         letter-spacing: -0.025em;
     }
-    .estimate-workspace__heading p { max-width: 55ch; margin: 0; }
+    .estimate-workspace__heading p { max-width: var(--prose-max); margin: 0; }
+    /* На широкой секции шапка каталога идёт двумя колонками: заголовок слева,
+       абзац справа в читаемой колонке. На мобильных остаётся вертикальный стек. */
+    @media (min-width: 992px) {
+        .estimate-workspace__heading {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+            gap: 24px clamp(24px, 4vw, 64px);
+            align-items: center;
+        }
+        .estimate-workspace__heading h2 { margin-bottom: 0; }
+        .estimate-workspace__heading p { justify-self: start; }
+    }
     .estimate-layout {
         display: grid;
         grid-template-columns: minmax(0, 1.9fr) minmax(290px, 1fr);

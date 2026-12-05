@@ -10,6 +10,7 @@ import Breadcrumbs from "../../components/shared/Breadcrumbs.astro";
 import BlogList from "../../components/blog/BlogList.astro";
 import Cta from "../../components/Cta.astro";
 import Footer from "../../components/shared/Footer.astro";
+import SeoBlock from "../../components/shared/SeoBlock.astro";
 
 const POSTS_PER_PAGE = 10;
 
@@ -36,6 +37,16 @@ const pageBreadcrumbs = breadcrumbSchema([
     <Breadcrumbs title="Блог об ИИ-агентах и автоматизации" breadcrumbItems={breadcrumbItems} />
     <BlogTopics categories={categories} />
     <BlogList posts={pagePosts} currentPage={1} totalPages={totalPages} />
+    <SeoBlock
+        labelledBy="blog-seo-title"
+    >
+        <h2 id="blog-seo-title">О чём материалы блога и как их использовать</h2>
+        <p>В блоге команда AiCRAFT разбирает, как ИИ-агенты для бизнеса встраиваются в рабочие процессы: где снимают ручную рутину, какие данные им нужны и как проверить результат до запуска. Статьи опираются на наши проекты, поэтому в них есть ограничения и разбор ошибок, а не только перечисление возможностей.</p>
+        <blockquote><p>Статьи опираются на наши проекты, поэтому в них есть ограничения и разбор ошибок.</p></blockquote>
+        <p>Материалы разбиты по темам: <mark>ИИ-агенты</mark>, внедрение ИИ, разработка с ИИ, автоматизация бизнеса, профессии и навыки в ИИ. Если нужно понять, кто такие ИИ-агенты и чем они отличаются от чат-ботов, начните с обзорных текстов, а затем переходите к сценариям, похожим на ваш процесс.</p>
+        <p>Читать удобнее так: возьмите статью о близкой задаче и сверьтесь с вопросами в конце — какие данные есть, какие системы подключаются, что остаётся за сотрудником. Так материал превращается в повестку для разговора с командой и в основу технического задания.</p>
+        <p>Создать ИИ-агента под ключ — не покупка готовой сборки: проект складывается из аудита, прототипа, проверок и запуска. Примеры работ собраны в <a href="/case">кейсах</a>, форматы сотрудничества — в <a href="/services">услугах</a>.</p>
+    </SeoBlock>
     <Cta/>
     <Footer/>
 </Layout>

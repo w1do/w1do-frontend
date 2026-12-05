@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import Header from "../components/shared/Header.astro";
 import Footer from "../components/shared/Footer.astro";
+import Section from "../components/shared/Section.astro";
 
 export const prerender = false;
 Astro.response.status = 404;
@@ -10,8 +11,8 @@ Astro.response.status = 404;
   description="Страница не найдена или больше не опубликована. Перейдите на главную, в каталог услуг, кейсы или блог AiCRAFT."
   robots="noindex,follow">
   <Header />
-  <main class="error-page">
-    <div class="container">
+  <Section as="main">
+    <div class="error-page">
       <span class="error-page__code">404</span>
       <h1>Страница не найдена</h1>
       <p>Возможно, адрес изменился или страница больше не существует. Вот куда можно перейти:</p>
@@ -24,7 +25,7 @@ Astro.response.status = 404;
         <a href="/contact">Контакты</a>
       </div>
     </div>
-  </main>
+  </Section>
   <Footer />
 </Layout>
 

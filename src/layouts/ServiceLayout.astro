@@ -14,6 +14,7 @@ import Process from "../components/Process.astro";
 import Works from "../components/Works.astro";
 import ServicePriceNote from "../components/services/ServicePriceNote.astro";
 import ClusterSpokes from "../components/services/cluster/ClusterSpokes.astro";
+import Section from "../components/shared/Section.astro";
 import { getServiceHubs } from "../lib/server/w1do/services";
 
 const { frontmatter, spokes } = Astro.props;
@@ -88,8 +89,7 @@ const schema = [serviceSchema, breadcrumbSchema, faqSchema].filter(Boolean);
     {startingOffer && <ServicePriceNote offer={startingOffer} cluster={frontmatter.cluster} />}
     
     <!-- Page Service Single Start -->
-    <div class="page-service-single">
-        <div class="container">
+        <Section class="page-service-single">
             <div class="row">
                 <div class="col-lg-4">
                     <!-- Page Single Sidebar Start -->
@@ -153,7 +153,9 @@ const schema = [serviceSchema, breadcrumbSchema, faqSchema].filter(Boolean);
 
                         <!-- Service Entry Start -->
                         <div class="service-entry entry-content">
-                            <slot />
+                            <div class="service-entry-text">
+                                <slot />
+                            </div>
 
                             {spokes && spokes.length > 0 && (
                                 <ClusterSpokes spokes={spokes} title={frontmatter.spokesTitle} description={frontmatter.spokesDescription} />
@@ -226,8 +228,7 @@ const schema = [serviceSchema, breadcrumbSchema, faqSchema].filter(Boolean);
                     <!-- Service Single Content End -->
                 </div>
             </div>
-        </div>
-    </div>
+        </Section>
     <!-- Page Service Single Start -->
     
     {frontmatter.process ? (
@@ -266,6 +267,13 @@ const schema = [serviceSchema, breadcrumbSchema, faqSchema].filter(Boolean);
 </Layout>
 
 <style>
+    /* Читаемость: текст услуги держим в колонке --prose-max, карточки и сетки не сужаем. */
+    .service-entry-text :global(p),
+    .service-entry-text :global(ul),
+    .service-entry-text :global(ol),
+    .service-entry-text :global(blockquote) {
+        max-width: var(--prose-max);
+    }
     .page-category-list .service-sidebar-list {
         padding: 16px clamp(12px, 2vw, 30px) 20px;
     }

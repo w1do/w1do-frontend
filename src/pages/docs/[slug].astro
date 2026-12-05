@@ -2,6 +2,7 @@
 import Breadcrumbs from "../../components/shared/Breadcrumbs.astro";
 import Footer from "../../components/shared/Footer.astro";
 import Header from "../../components/shared/Header.astro";
+import Section from "../../components/shared/Section.astro";
 import { markdownToHtml } from "../../lib/server/markdown";
 import { getPublishedPageBySlug } from "../../lib/server/w1do/pages";
 import { SITE_ORIGIN } from "../../lib/site";
@@ -43,27 +44,23 @@ const schema = page ? {
         { label: "Документы", active: true },
     ]} />
 
-    <main class="legal-page">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-10 offset-lg-1">
-                    {page ? (
-                        <article class="legal-content" set:html={bodyHtml} />
-                    ) : (
-                        <article class="legal-content">
-                            <h2>{failed ? "Документ временно недоступен" : "Документ не найден"}</h2>
-                            <p>
-                                {failed
-                                    ? "Не удалось получить документ из AiCRAFT. Попробуйте открыть страницу позже."
-                                    : "Документ не опубликован или адрес указан неверно."}
-                            </p>
-                            <p><a href="/">Вернуться на главную</a></p>
-                        </article>
-                    )}
-                </div>
-            </div>
+    <Section as="main">
+        <div class="legal-page">
+            {page ? (
+                <article class="legal-content" set:html={bodyHtml} />
+            ) : (
+                <article class="legal-content">
+                    <h2>{failed ? "Документ временно недоступен" : "Документ не найден"}</h2>
+                    <p>
+                        {failed
+                            ? "Не удалось получить документ из AiCRAFT. Попробуйте открыть страницу позже."
+                            : "Документ не опубликован или адрес указан неверно."}
+                    </p>
+                    <p><a href="/">Вернуться на главную</a></p>
+                </article>
+            )}
         </div>
-    </main>
+    </Section>
 
     <Footer />
 </Layout>
@@ -71,6 +68,8 @@ const schema = page ? {
 <style>
     .legal-page { padding: 100px 0; }
     .legal-content {
+        max-width: var(--prose-max);
+        margin-inline: auto;
         padding: 40px;
         background: var(--secondary-color);
         border: 1px solid var(--dark-divider-color);

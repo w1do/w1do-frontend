@@ -38,7 +38,7 @@ const {
         title: pkg.name,
         price: formatPrice(pkg),
         description: pkg.description,
-        features: pkg.features,
+        features: pkg.features.map((feature) => feature.title),
         icon: pkg.icon,
         term: pkg.term,
         highlighted: pkg.highlighted,

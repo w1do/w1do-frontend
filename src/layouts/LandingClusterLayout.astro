@@ -14,7 +14,7 @@ import Choose from "../components/Choose.astro";
 import Cta from "../components/Cta.astro";
 import Footer from "../components/shared/Footer.astro";
 import Spacer from "../components/shared/Spacer.astro";
-import SeoText from "../components/shared/SeoText.astro";
+import SeoBlock from "../components/shared/SeoBlock.astro";
 import Projects from "../components/projects/Projects.astro";
 import Pricing from "../components/Pricing.astro";
 import Faqs from "../components/Faqs.astro";
@@ -24,6 +24,8 @@ import HirePricing from "../components/hire/HirePricing.astro";
 import HireFaqs from "../components/hire/HireFaqs.astro";
 import TrainingPricing from "../components/training/TrainingPricing.astro";
 import ClusterSpokes from "../components/services/cluster/ClusterSpokes.astro";
+import Section from "../components/shared/Section.astro";
+import PartnerCardsBlock from "../components/partner/PartnerCardsBlock.astro";
 import { getStartingProjectOffer } from "../lib/service-pricing";
 
 const { frontmatter, spokes = [] } = Astro.props;
@@ -46,9 +48,11 @@ const {
   faqsVariant,
   showProjects = false,
   bgSections = false,
+  partnerBlock = false,
   spokesTitle,
   spokesDescription,
   cta = {},
+  seoBlock = {},
   pricing: customPricing,
   faqs: customFaqs,
   faqsSubTitle,
@@ -117,6 +121,8 @@ const pageSchemas = [serviceSchema, breadcrumbSchema(breadcrumbTrail), faqJsonLd
     counterDescription={about.counterDescription}
   />
 
+  {partnerBlock && <PartnerCardsBlock />}
+
   <Feature
     subTitle={feature.subTitle}
     title={feature.title}
@@ -130,14 +136,14 @@ const pageSchemas = [serviceSchema, breadcrumbSchema(breadcrumbTrail), faqJsonLd
   />
 
   {bgSections ? (
-    <div class="bg-section">
+    <Section class="bg-section">
       <Services
         subTitle={services.subTitle}
         title={services.title}
         description={services.description}
         limit={services.limit}
       />
-    </div>
+    </Section>
   ) : (
     <Services
       subTitle={services.subTitle}
@@ -148,7 +154,7 @@ const pageSchemas = [serviceSchema, breadcrumbSchema(breadcrumbTrail), faqJsonLd
   )}
 
   {bgSections ? (
-    <div class="bg-section">
+    <Section class="bg-section">
       <Process
         subTitle={processData.subTitle}
         title={processData.title}
@@ -162,7 +168,7 @@ const pageSchemas = [serviceSchema, breadcrumbSchema(breadcrumbTrail), faqJsonLd
         step4Title={processData.step4Title}
         step4Desc={processData.step4Desc}
       />
-    </div>
+    </Section>
   ) : (
     <Process
       subTitle={processData.subTitle}
@@ -194,13 +200,13 @@ const pageSchemas = [serviceSchema, breadcrumbSchema(breadcrumbTrail), faqJsonLd
   {spokes && spokes.length > 0 && (
     <>
       <Spacer height="120px" />
-      <div class="container">
+      <Section>
         <ClusterSpokes
           spokes={spokes}
           title={spokesTitle ?? "Направления"}
           description={spokesDescription}
         />
-      </div>
+      </Section>
       <Spacer height="120px" />
     </>
   )}
@@ -231,9 +237,9 @@ const pageSchemas = [serviceSchema, breadcrumbSchema(breadcrumbTrail), faqJsonLd
   )}
 
   {Astro.slots.has("default") && (
-    <SeoText>
+    <SeoBlock labelledBy={seoBlock.titleId}>
       <slot />
-    </SeoText>
+    </SeoBlock>
   )}
 
   {showProjects && (

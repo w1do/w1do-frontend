@@ -5,6 +5,7 @@ import { canonicalCmsHtml } from "../../lib/server/regional-html";
 import { getBlogCanonicalPaths, getBlogPostBySlug } from "../../lib/server/w1do/blog";
 import BlogLayout from "../../layouts/BlogLayout.astro";
 import Layout from "../../layouts/Layout.astro";
+import Section from "../../components/shared/Section.astro";
 
 type HtmlNode = DefaultTreeAdapterMap["node"];
 type HtmlElement = DefaultTreeAdapterMap["element"];
@@ -117,10 +118,16 @@ if (entry) {
   </BlogLayout>
 ) : (
   <Layout title={failed ? "Блог временно недоступен" : "Статья не найдена"} robots="noindex,follow">
-    <main class="container" style="padding: 6rem 1rem;">
-      <h1>{failed ? "Блог временно недоступен" : "Статья не найдена"}</h1>
-      <p>{failed ? "Попробуйте открыть страницу позже." : "Статья не опубликована или адрес указан неверно."}</p>
-      <a href="/blog">Вернуться в блог</a>
-    </main>
+    <Section as="main">
+      <div class="blog-not-found">
+        <h1>{failed ? "Блог временно недоступен" : "Статья не найдена"}</h1>
+        <p>{failed ? "Попробуйте открыть страницу позже." : "Статья не опубликована или адрес указан неверно."}</p>
+        <a class="estimate-text-link" href="/blog">Вернуться в блог</a>
+      </div>
+    </Section>
   </Layout>
 )}
+
+<style>
+  .blog-not-found { padding-block: 6rem; }
+</style>

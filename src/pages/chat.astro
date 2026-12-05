@@ -4,6 +4,8 @@ import Header from "../components/shared/Header.astro";
 import Breadcrumbs from "../components/shared/Breadcrumbs.astro";
 import Footer from "../components/shared/Footer.astro";
 import AiChat from "../components/chat/AiChat.tsx";
+import Section from "../components/shared/Section.astro";
+import SeoBlock from "../components/shared/SeoBlock.astro";
 ---
 <Layout
     title="ИИ-консультант AiCRAFT: вопросы об услугах и заказе"
@@ -15,20 +17,24 @@ import AiChat from "../components/chat/AiChat.tsx";
         { label: "Главная", href: "/" },
         { label: "ИИ-консультант", active: true }
     ]}/>
-    <div class="page-ai-chat">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="section-title section-title-center">
-                        <span class="section-sub-title">Онлайн-консультация</span>
-                        <h2>Спросите ИИ-консультанта</h2>
-                        <p>Спросите о разработке агентов, интеграциях и настройке Claude Code. Для оценки проекта оставьте заявку.</p>
-                    </div>
-                    <AiChat client:load variant="page" source="chat-page" />
-                </div>
-            </div>
+    <Section class="page-ai-chat">
+        <div class="section-title section-title-center">
+            <span class="section-sub-title">Онлайн-консультация</span>
+            <h2>Спросите ИИ-консультанта</h2>
+            <p>Спросите о разработке агентов, интеграциях и настройке Claude Code. Для оценки проекта оставьте заявку.</p>
         </div>
-    </div>
+        <AiChat client:load variant="page" source="chat-page" />
+    </Section>
+    <SeoBlock
+        labelledBy="chat-seo-title"
+    >
+        <h2 id="chat-seo-title">О чём спросить ИИ-консультанта и чего он не делает</h2>
+        <p>На этой странице отвечает ИИ-ассистент, который знает, чем занимается команда AiCRAFT: разработка агентов, архитектура ИИ-систем, инфраструктура Claude Code, обучение команд. Спрашивать можно о направлениях, форматах работы и о том, что подготовить к первому разговору.</p>
+        <blockquote><p>Спрашивать можно о направлениях, форматах работы и о том, что подготовить к первому разговору.</p></blockquote>
+        <p>Уточните то, что важно для вашей задачи: как подключается CRM, что входит в пилот, какие данные нужны для поиска по документации, чем отличается консультация от разработки агента. <mark>Контекст диалога</mark> сохраняется, поэтому следующие вопросы можно задавать по порядку, не пересказывая вводные.</p>
+        <p>Чего консультант не делает: не считает стоимость, не называет сроки и не заменяет оценку проекта. Смету команда готовит после разбора процесса. ИИ-бот подскажет, какие вводные понадобятся для такого разбора, и предложит оставить заявку.</p>
+        <p>Заявку можно отправить прямо в диалоге: консультант соберёт контакты и суть задачи, а текст вы проверите перед отправкой. Если удобнее форма, она на странице <a href="/contact">контактов</a>; описание работ и ориентиры по бюджету есть в <a href="/pricing">ценах</a>.</p>
+    </SeoBlock>
     <Footer/>
 </Layout>
 <style is:global>

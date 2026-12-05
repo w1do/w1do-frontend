@@ -14,6 +14,7 @@ import Pricing from "../components/Pricing.astro";
 import Process from "../components/Process.astro";
 import Works from "../components/Works.astro";
 import ServicePriceNote from "../components/services/ServicePriceNote.astro";
+import Section from "../components/shared/Section.astro";
 import { getServiceHubs, getServiceSpokes } from "../lib/server/w1do/services";
 
 const { frontmatter } = Astro.props;
@@ -100,8 +101,7 @@ const schema = [serviceSchema, breadcrumbSchema, faqSchema].filter(Boolean);
     {priceNoteOffer && <ServicePriceNote offer={priceNoteOffer} cluster={cluster} fromHub={!startingOffer} />}
 
     <!-- Page Service Single Start -->
-    <div class="page-service-single">
-        <div class="container">
+        <Section class="page-service-single">
             <div class="row">
                 <div class="col-lg-4">
                     <!-- Page Single Sidebar Start -->
@@ -149,7 +149,9 @@ const schema = [serviceSchema, breadcrumbSchema, faqSchema].filter(Boolean);
 
                         <!-- Service Entry Start -->
                         <div class="service-entry entry-content">
-                            <slot />
+                            <div class="service-entry-text">
+                                <slot />
+                            </div>
 
                             {frontmatter.offers && (
                                 <div class="service-offer-box">
@@ -218,8 +220,7 @@ const schema = [serviceSchema, breadcrumbSchema, faqSchema].filter(Boolean);
                     <!-- Service Single Content End -->
                 </div>
             </div>
-        </div>
-    </div>
+        </Section>
     <!-- Page Service Single End -->
 
     {frontmatter.process && (
@@ -254,6 +255,13 @@ const schema = [serviceSchema, breadcrumbSchema, faqSchema].filter(Boolean);
 </Layout>
 
 <style>
+    /* Читаемость: текст услуги держим в колонке --prose-max, карточки и сетки не сужаем. */
+    .service-entry-text :global(p),
+    .service-entry-text :global(ul),
+    .service-entry-text :global(ol),
+    .service-entry-text :global(blockquote) {
+        max-width: var(--prose-max);
+    }
     .entry-content :global(p) {
         margin-bottom: 20px;
     }

@@ -3,6 +3,8 @@ import Header from "../components/shared/Header.astro";
 import Breadcrumbs from "../components/shared/Breadcrumbs.astro";
 import Footer from "../components/shared/Footer.astro";
 import Layout from "../layouts/Layout.astro";
+import Section from "../components/shared/Section.astro";
+import SeoBlock from "../components/shared/SeoBlock.astro";
 ---
 
 <Layout
@@ -14,15 +16,42 @@ import Layout from "../layouts/Layout.astro";
         { label: "Главная", href: "/" },
         { label: "Отзывы", active: true },
     ]} />
-    <main class="container py-5">
+    <Section as="main" class="py-5">
         <div class="section-title">
             <h2>Расскажите о совместной работе</h2>
             <p>Если мы работали над вашим проектом, напишите, какую задачу решали, что получилось и что можно улучшить.</p>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-4">
             <a class="btn-default" href="/contact">Оставить отзыв</a>
-            <a href="/case">Посмотреть опубликованные кейсы</a>
+            <a class="estimate-text-link" href="/case">Посмотреть опубликованные кейсы</a>
         </div>
-    </main>
+    </Section>
+    <SeoBlock
+        labelledBy="testimonials-seo-title"
+    >
+        <h2 id="testimonials-seo-title">Откуда берутся отзывы о внедрении ИИ</h2>
+        <p>Отзывы о внедрении ИИ мы не пишем за клиента и не собираем в виде коротких цитат на пять слов. Полезен разбор: какая задача была, как процесс работал до проекта, что оказалось сложным и что пришлось менять по ходу.</p>
+        <blockquote><p>Полезен разбор: какая задача была и что пришлось менять по ходу.</p></blockquote>
+        <p>ИИ-агенты редко оценивают одним «нравится» — чаще вопрос в том, стало ли меньше ручной работы и понятно ли, что делает система. Поэтому в обратной связи просим конкретику: где агент ошибся, как это заметили и что поправили в правилах или данных.</p>
+        <p>ИИ-компании обычно показывают <mark>только удачные внедрения</mark>, и по ним трудно понять реальную нагрузку на команду заказчика. Мы просим рассказывать и о том, что не сработало: такие случаи помогают точнее описывать границы следующего проекта.</p>
+        <p>Оставить отзыв можно письмом или через форму на <a href="/contact">странице контактов</a>. Опишите задачу, что получилось и что стоит улучшить — по этим сообщениям мы правим порядок работ, а не только текст на сайте.</p>
+    </SeoBlock>
     <Footer />
 </Layout>
+
+<style>
+    /* На широкой секции шапка идёт двумя колонками: заголовок слева, абзац справа
+       в читаемой колонке. На мобильных остаётся вертикальный стек. */
+    @media (min-width: 992px) {
+        .section-title {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+            gap: 24px clamp(24px, 4vw, 64px);
+            align-items: center;
+        }
+        .section-title p {
+            max-width: var(--prose-max);
+            margin: 0;
+        }
+    }
+</style>

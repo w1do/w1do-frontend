@@ -1,0 +1,53 @@
+---
+/**
+ * SEO-блок внизу страницы: чёрная карточка на общей сетке с текстом одной колонкой во всю ширину.
+ * Текст приходит слотом как есть — заголовки, порядок и формулировки не меняются.
+ * Типографику задаёт shared/ProseText.astro, ширину карточки — src/styles/sections.css.
+ */
+import ProseText from "./ProseText.astro";
+
+interface Props {
+    id?: string;
+    /** id заголовка внутри слота для aria-labelledby. */
+    labelledBy?: string;
+    class?: string;
+}
+
+const { id, labelledBy, class: className } = Astro.props;
+
+const text = Astro.slots.has("default")
+    ? (await Astro.slots.render("default")).trim()
+    : "";
+---
+
+{text.length > 0 ? (
+    <section
+        class:list={["bg-section", "seo-block", className]}
+        id={id}
+        aria-labelledby={labelledBy}
+    >
+        <div class="container">
+            <ProseText>
+                <Fragment set:html={text} />
+            </ProseText>
+        </div>
+    </section>
+) : null}
+
+<style>
+    .seo-block {
+        padding: clamp(48px, 5.4vw, 96px) 0 clamp(40px, 4.4vw, 72px);
+    }
+
+    .seo-block :global(.container) {
+        width: 100%;
+        max-width: none;
+        padding-inline: clamp(20px, 2.4vw, 44px);
+    }
+
+    @media (max-width: 767px) {
+        .seo-block {
+            padding: 44px 0 36px;
+        }
+    }
+</style>

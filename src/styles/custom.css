@@ -12188,59 +12188,31 @@ body > .our-faqs.mb-0:not(:has(+ .custom-spacer)){
 	margin-block-end: var(--page-section-gap) !important;
 }
 
-/* SEO-текст хабовой страницы лендинга */
-.landing-seo-section{
-    padding-block: clamp(24px, 3vw, 48px) 0;
+/* FAQ перед SEO-карточкой: вместо базовых 200px — общий отступ между секциями. */
+.our-faqs:has(+ .seo-block){
+    margin-bottom: var(--page-section-gap);
 }
 
-/* FAQ перед SEO-текстом: убираем его большой нижний отступ, чтобы не было пустой полосы. */
-.our-faqs:has(+ .landing-seo-section){
-    margin-bottom: 0;
-}
-
-.landing-seo-entry{
-    max-width: none;
-    margin-bottom: 0;
-}
-
-.landing-seo-entry h2{
-    font-size: clamp(26px, 2.4vw, 36px);
-    line-height: 1.2;
-    margin-top: 56px;
-    margin-bottom: 22px;
-    padding-top: 44px;
-    border-top: 1px solid var(--divider-color);
-}
-
-.landing-seo-entry h2:first-child{
-    margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
-}
-
-.landing-seo-entry h3{
-    font-size: 22px;
-    margin-top: 34px;
-    margin-bottom: 12px;
-}
-
-.landing-seo-entry p{
-    font-size: 18px;
-    line-height: 1.7;
-    margin-bottom: 22px;
-    max-width: none;
-}
-
-.landing-seo-entry ul{
-    margin-bottom: 22px;
-}
-
-.landing-seo-entry li{
-    font-size: 18px;
-    line-height: 1.7;
+/* Ссылки внутри текстовых блоков (описания, ответы FAQ):
+   тот же акцент, что у ссылок в статьях и документах, вместо дефолтного синего. */
+.about-body-content a,
+.section-title-content a,
+.accordion-body a{
+    color: var(--accent-color);
 }
 
 .pricing-item-price h2{
     font-size: clamp(28px, 2.6vw, 36px);
     line-height: 1.1;
+}
+
+/* Текстовая ссылка вне кнопок: тот же вид, что у ссылок в шапке калькулятора. */
+.estimate-text-link{
+    color: var(--primary-color);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.estimate-text-link:hover{
+    color: var(--accent-color);
 }

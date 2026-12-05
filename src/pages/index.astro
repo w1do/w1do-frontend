@@ -13,6 +13,7 @@ import Feature from "../components/Feature.astro";
 import Footer from "../components/shared/Footer.astro";
 import Blog from "../components/blog/Blog.astro";
 import ExpertiseVideos from "../components/ExpertiseVideos.astro";
+import PartnerCardsBlock from "../components/partner/PartnerCardsBlock.astro";
 import Faqs from "../components/Faqs.astro";
 import Testimonials from "../components/Testimonials.astro";
 import Cta from "../components/Cta.astro";
@@ -223,6 +224,7 @@ const homeSchemas = [homeServiceSchema, homeProcessSchema, homeFaqSchema];
 	>
 		<AudienceDirections slot="after-hero" />
 		<ExpertiseVideos slot="after-hero" formId={offerFormId} />
+		<PartnerCardsBlock slot="after-hero" />
 	</Hero>
 	<Feature homeOriginal
 		subTitle="Основы"
@@ -356,23 +358,6 @@ const homeSchemas = [homeServiceSchema, homeProcessSchema, homeFaqSchema];
 </Layout>
 
 <style is:global>
-    @media (width > 991px) {
-        .home-page {
-            --home-section-width: min(1820px, calc(100% - 30px));
-        }
-
-        .home-page > .bg-section:not(.main-footer-prime) {
-            width: var(--home-section-width);
-            margin-inline: auto;
-        }
-
-        .home-page > :not(.bg-section, .hero-prime) > .container {
-            width: var(--home-section-width);
-            max-width: none;
-            padding-inline: 0;
-        }
-    }
-
     @media (768px <= width < 1200px) {
         .home-page .post-item-list > :last-child:nth-child(odd) {
             width: 100%;

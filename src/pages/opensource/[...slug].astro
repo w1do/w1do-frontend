@@ -2,6 +2,7 @@
 import { getOpenSourceProjectBySlug } from "../../lib/server/w1do/opensource";
 import Layout from "../../layouts/ProjectLayout.astro";
 import BaseLayout from "../../layouts/Layout.astro";
+import Section from "../../components/shared/Section.astro";
 
 export const prerender = false;
 
@@ -21,13 +22,19 @@ if (!entry) Astro.response.status = 404;
   </Layout>
 ) : (
   <BaseLayout robots="noindex,follow" title="OpenSource проект не найден" description="Такой проект не опубликован." image="/images/og-projects.jpg">
-    <main class="container" style="padding: 6rem 1rem;">
-      <h1>OpenSource проект не найден</h1>
-      <p>Возможно, материал снят с публикации.</p>
-      <a href="/opensource">Вернуться в OpenSource</a>
-    </main>
+    <Section as="main">
+      <div class="opensource-not-found">
+        <h1>OpenSource проект не найден</h1>
+        <p>Возможно, материал снят с публикации.</p>
+        <a class="estimate-text-link" href="/opensource">Вернуться в OpenSource</a>
+      </div>
+    </Section>
   </BaseLayout>
 )}
+
+<style>
+  .opensource-not-found { padding-block: 6rem; }
+</style>
 
 <script>
   document.querySelectorAll<HTMLPreElement>(".opensource-rich-content pre").forEach((terminal) => {

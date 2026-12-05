@@ -1,105 +1,143 @@
 ---
-import { formatPrice, getPackages, RETAINER } from "../../lib/pricing";
+import { formatPrice, getPackages, RETAINER, type PricingPackage } from "../../lib/pricing";
 
-const packages = getPackages();
+interface Props {
+    /** id секции-обёртки. */
+    id?: string;
+    subTitle?: string;
+    title?: string;
+    description?: string;
+    /** Основные карточки тарифов; по умолчанию — пакеты из lib/pricing. */
+    items?: PricingPackage[];
+    /** Карточка поддержки; null — не выводить. */
+    retainer?: PricingPackage | null;
+    featuresTitle?: string;
+    /** Необязательный текст под заголовком списка «что входит». */
+    featuresNote?: string;
+    benefits?: Array<{ icon: string; text: string }>;
+    contactHref?: string;
+    /** Общий текст кнопки для всех карточек вместо ctaLabel из данных. */
+    ctaLabel?: string;
+    calculatorNote?: string;
+    calculatorHref?: string;
+    calculatorLabel?: string;
+    showCalculator?: boolean;
+    secondaryHref?: string;
+    secondaryText?: string;
+}
+
+const {
+    id = "pricing-dev",
+    subTitle = "Тарифы и цены",
+    title = "Сколько стоит разработка и внедрение ИИ",
+    description = "Аудит процесса — от 2 500 ₽ за 1–3 дня, пилот ИИ-агента — от 5 000 ₽ за 2–3 недели. Внедрение в рабочие процессы считаем индивидуально: обычно 4–8 недель.",
+    items = getPackages(),
+    retainer = RETAINER,
+    featuresTitle = "Что входит:",
+    featuresNote,
+    benefits = [
+        { icon: "/images/icon-pricing-benefit-1.svg", text: "Разбор задачи перед стартом" },
+        { icon: "/images/icon-pricing-benefit-2.svg", text: "Никаких скрытых платежей" },
+        { icon: "/images/icon-pricing-benefit-3.svg", text: "Гибкое управление задачами" },
+    ],
+    contactHref = "/contact",
+    ctaLabel,
+    calculatorNote = "Выберите нужные услуги и оцените стоимость и сроки работ.",
+    calculatorHref = "/calculator",
+    calculatorLabel = "Рассчитать стоимость",
+    showCalculator = true,
+    secondaryHref,
+    secondaryText,
+} = Astro.props;
+
+const cards = retainer ? [...items, retainer] : items;
+const hasCards = cards.length > 0;
+
+const wowDelay = (index: number): string => `${Math.round(index * 2) / 10}s`;
 ---
+{hasCards && (
 <!-- Dev Pricing Section Start -->
-<div class="our-pricing-prime">
+<div class="our-pricing-prime" id={id}>
     <div class="container">
         <div class="row section-row">
             <div class="col-lg-12">
                 <div class="section-title section-title-center">
-                    <span class="section-sub-title wow fadeInUp">Стоимость услуг</span>
-                    <h2 class="text-anime-style-3" data-cursor="-opaque">Цены на разработку и внедрение ИИ</h2>
-                    <p class="wow fadeInUp" data-wow-delay="0.2s">Одна сетка для главной, услуг и этой страницы: от аудита до внедрения. Точную смету считаем после разбора задачи.</p>
+                    <span class="section-sub-title wow fadeInUp">{subTitle}</span>
+                    <h2 class="text-anime-style-3" data-cursor="-opaque">{title}</h2>
+                    <p class="wow fadeInUp" data-wow-delay="0.2s">{description}</p>
                 </div>
             </div>
         </div>
 
         <div class="row pricing-items-list">
-            {packages.map((pkg, index) => (
+            {cards.map((card, index) => (
                 <div class="col-xl-4 col-md-6">
-                    <div class="pricing-item box-border-gradiant wow fadeInUp" data-wow-delay={`${index * 0.2}s`}>
+                    <div class="pricing-item box-border-gradiant wow fadeInUp" data-wow-delay={wowDelay(index)}>
                         <div class="pricing-item-header">
                             <div class="icon-box">
-                                <img src={pkg.icon} alt={pkg.name} loading="lazy" decoding="async">
+                                <img src={card.icon} alt={card.name} loading="lazy" decoding="async">
                             </div>
                             <div class="pricing-item-header-title">
-                                <h2>{pkg.name}</h2>
+                                <h2>{card.name}</h2>
                             </div>
                         </div>
 
                         <div class="pricing-item-price">
-                            <h2 class:list={{ "pricing-estimate-basis": pkg.priceFrom === null }}>{formatPrice(pkg)}</h2>
-                            <p class="pricing-item-term">Срок: {pkg.term}</p>
-                            <p>{pkg.description}</p>
+                            <h2 class:list={{ "pricing-estimate-basis": card.priceFrom === null }}>{formatPrice(card)}</h2>
+                            <p class="pricing-item-term">Срок: {card.term}</p>
+                            <p>{card.description}</p>
+                            {card.priceNote && <p class="pricing-item-price-note">{card.priceNote}</p>}
+                            {card.audience && <p class="pricing-item-audience">Кому подходит: {card.audience}</p>}
                         </div>
 
                         <div class="pricing-item-btn">
-                            <a href="/contact" class="btn-default" data-cursor="-opaque">{pkg.ctaLabel}</a>
+                            <a href={contactHref} class="btn-default" data-cursor="-opaque">{ctaLabel ?? card.ctaLabel}</a>
                         </div>
 
                         <div class="pricing-item-list">
-                            <h3>Что входит:</h3>
+                            <h3>{featuresTitle}</h3>
+                            {featuresNote && <p class="pricing-item-list-note">{featuresNote}</p>}
                             <ul>
-                                {pkg.features.map((feature) => <li>{feature}</li>)}
+                                {card.features.map((feature) => (
+                                    <li class="pricing-feature">
+                                        <strong>{feature.title}</strong>
+                                        <p>{feature.description}</p>
+                                    </li>
+                                ))}
                             </ul>
                         </div>
                     </div>
                 </div>
             ))}
+        </div>
 
-            <div class="col-xl-4 col-md-6">
-                <div class="pricing-item box-border-gradiant wow fadeInUp" data-wow-delay="0.6s">
-                    <div class="pricing-item-header">
-                        <div class="icon-box">
-                            <img src="/images/icon-pricing-benefit-1.svg" alt={RETAINER.name} loading="lazy" decoding="async">
-                        </div>
-                        <div class="pricing-item-header-title">
-                            <h2>{RETAINER.name}</h2>
-                        </div>
-                    </div>
+        {showCalculator && (
+            <div class="pricing-calculator-cta">
+                <p>{calculatorNote}</p>
+                <a href={calculatorHref} class="btn-default" data-cursor="-opaque">{calculatorLabel}</a>
+                {secondaryHref && secondaryText && (
+                    <a href={secondaryHref} class="readmore-btn">{secondaryText}</a>
+                )}
+            </div>
+        )}
 
-                    <div class="pricing-item-price">
-                        <h2 class:list={{ "pricing-estimate-basis": RETAINER.priceFrom === null }}>{formatPrice(RETAINER)}</h2>
-                        <p class="pricing-item-term">Срок: {RETAINER.term}</p>
-                        <p>{RETAINER.description}</p>
-                    </div>
-
-                    <div class="pricing-item-btn">
-                        <a href="/contact" class="btn-default" data-cursor="-opaque">Обсудить поддержку</a>
-                    </div>
-
-                    <div class="pricing-item-list">
-                        <h3>Что входит:</h3>
+        {benefits.length > 0 && (
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="pricing-benefit-list wow fadeInUp" data-wow-delay={wowDelay(cards.length)}>
                         <ul>
-                            {RETAINER.features.map((feature) => <li>{feature}</li>)}
+                            {benefits.map((benefit) => (
+                                <li><img src={benefit.icon} alt="" loading="lazy">{benefit.text}</li>
+                            ))}
                         </ul>
                     </div>
                 </div>
             </div>
-        </div>
-
-        <div class="pricing-calculator-cta">
-            <p>Выберите нужные услуги и оцените стоимость и сроки работ.</p>
-            <a href="/calculator" class="btn-default" data-cursor="-opaque">Рассчитать стоимость</a>
-        </div>
-
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="pricing-benefit-list wow fadeInUp" data-wow-delay="0.8s">
-                    <ul>
-                        <li><img src="/images/icon-pricing-benefit-1.svg" alt="Гарантия" loading="lazy">Разбор задачи перед стартом</li>
-                        <li><img src="/images/icon-pricing-benefit-2.svg" alt="Прозрачность" loading="lazy">Никаких скрытых платежей</li>
-                        <li><img src="/images/icon-pricing-benefit-3.svg" alt="Гибкость" loading="lazy">Гибкое управление задачами</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
+        )}
     </div>
 </div>
 <!-- Dev Pricing Section End -->
-
+)}
 <style>
     .pricing-calculator-cta {
         display: flex;
@@ -114,5 +152,38 @@ const packages = getPackages();
         margin: 4px 0 12px;
         color: var(--accent-color);
         font-size: 15px;
+    }
+    .pricing-item-price-note {
+        margin: 8px 0 0;
+        color: var(--text-color);
+        font-size: 14px;
+        line-height: 1.5;
+        opacity: 0.72;
+    }
+    .pricing-item-audience {
+        margin: 6px 0 0;
+        color: var(--accent-color);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    .pricing-item-list-note {
+        margin: -8px 0 20px;
+        color: var(--text-color);
+        font-size: 14px;
+        line-height: 1.5;
+        opacity: 0.72;
+    }
+    .pricing-feature strong {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--primary-color);
+        font-weight: 500;
+    }
+    .pricing-feature p {
+        margin: 0;
+        color: var(--text-color);
+        font-size: 14px;
+        line-height: 1.5;
+        opacity: 0.72;
     }
 </style>

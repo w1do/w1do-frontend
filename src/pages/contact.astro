@@ -3,6 +3,8 @@ import Layout from "../layouts/Layout.astro";
 import Header from "../components/shared/Header.astro";
 import Breadcrumbs from "../components/shared/Breadcrumbs.astro";
 import Footer from "../components/shared/Footer.astro";
+import Section from "../components/shared/Section.astro";
+import SeoBlock from "../components/shared/SeoBlock.astro";
 import ContactForm from "../components/contact/ContactForm.tsx";
 import { CONTACT_EMAILS } from "../lib/contact-emails";
 import { REQUISITES } from "../lib/requisites";
@@ -26,7 +28,7 @@ const pageBreadcrumbs = breadcrumbSchema([
     ]}/>
     <!-- Page Contact Us Start -->
     <div class="page-contact-us">
-        <div class="container">
+        <Section>
             <div class="row">
                 <div class="col-xl-12">
                     <!-- Contact Image Form Box Start -->
@@ -112,14 +114,14 @@ const pageBreadcrumbs = breadcrumbSchema([
                     <!-- Contact Image Form Box End -->
                 </div>
             </div>
-        </div>
+        </Section>
     </div>
     <!-- Page Contact Us Start -->
 
 
     <!-- Google Map Start -->
     <div class="google-map">
-        <div class="container">
+        <Section>
             <div class="row section-row">
                 <div class="col-lg-12">
                     <!-- Section Title Start -->
@@ -142,9 +144,20 @@ const pageBreadcrumbs = breadcrumbSchema([
                     <!-- Google Map IFrame End -->
                 </div>
             </div>
-        </div>
+        </Section>
     </div>
     <!-- Google Map End -->
+
+    <SeoBlock
+        labelledBy="contact-seo-title"
+    >
+        <h2 id="contact-seo-title">Что прислать в первом сообщении</h2>
+        <p>Чтобы заказать ИИ-агента, достаточно описать задачу своими словами: кто выполняет её сейчас, сколько времени это занимает и что считается правильным результатом. Пригодятся примеры — скриншот из CRM, старый отчёт или типовое письмо клиенту.</p>
+        <blockquote><p>Закрытый доступ не мешает проекту, но меняет способ интеграции.</p></blockquote>
+        <p>Дальше уточняем <mark>системы</mark>: где хранятся данные, какие интерфейсы открыты и у кого есть права на их выдачу. Закрытый доступ не мешает проекту, но меняет способ интеграции, а значит и оценку.</p>
+        <p>Услуги внедрения ИИ мы не считаем по прайсу без контекста. В ответ присылаем состав первой очереди, список вопросов и порядок оценки; если задача не наша, говорим об этом сразу. Ориентиры по работам есть на странице <a href="/pricing">цен</a>.</p>
+        <p>Внедрение ИИ в бизнес под ключ начинается с того же письма, только к нему добавляется описание процесса целиком: участники, шаги, исключения и то, как результат проверяется сегодня. Чем больше контекста в первом сообщении, тем точнее будет оценка.</p>
+    </SeoBlock>
 
     <Footer/>
 </Layout>

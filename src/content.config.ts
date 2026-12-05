@@ -201,8 +201,13 @@ const landingBlocksSchema = {
   faqsDescription: z.string().optional(),
   showProjects: z.boolean().optional(),
   bgSections: z.boolean().optional(),
+  partnerBlock: z.boolean().optional(),
   spokesTitle: z.string().optional(),
   spokesDescription: z.string().optional(),
+  seoBlock: z.object({
+    titleId: z.string().optional(),
+    keys: z.array(z.string()).optional(),
+  }).optional(),
   cta: z.object({
     subTitle: z.string().optional(),
     title: z.string().optional(),

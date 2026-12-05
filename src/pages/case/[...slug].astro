@@ -2,6 +2,7 @@
 import { getCaseBySlug } from "../../lib/server/w1do/cases";
 import Layout from "../../layouts/ProjectLayout.astro";
 import BaseLayout from "../../layouts/Layout.astro";
+import Section from "../../components/shared/Section.astro";
 
 export const prerender = false;
 
@@ -15,10 +16,16 @@ if (!entry) Astro.response.status = 404;
   </Layout>
 ) : (
   <BaseLayout robots="noindex,follow" title="Кейс не найден" description="Такого проекта нет в опубликованных кейсах." image="/images/og-projects.jpg">
-    <main class="container" style="padding: 6rem 1rem;">
-      <h1>Кейс не найден</h1>
-      <p>Возможно, этот проект снят с публикации.</p>
-      <a href="/case">Вернуться ко всем кейсам</a>
-    </main>
+    <Section as="main">
+      <div class="case-not-found">
+        <h1>Кейс не найден</h1>
+        <p>Возможно, этот проект снят с публикации.</p>
+        <a class="estimate-text-link" href="/case">Вернуться ко всем кейсам</a>
+      </div>
+    </Section>
   </BaseLayout>
 )}
+
+<style>
+  .case-not-found { padding-block: 6rem; }
+</style>

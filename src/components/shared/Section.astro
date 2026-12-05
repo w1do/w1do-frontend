@@ -1,0 +1,38 @@
+---
+/**
+ * Секция страницы на общей сетке.
+ * Отвечает только за ширину и центрирование: вертикальные отступы задаёт вызывающая разметка.
+ * Ширину держит src/styles/sections.css, поэтому scoped-стили компоненту не нужны.
+ */
+interface Props {
+    /** Тег корня секции. */
+    as?: "section" | "div" | "main" | "article";
+    /** full — эталонная ширина страницы, center — узкая колонка по центру. */
+    mode?: "full" | "center";
+    class?: string;
+    id?: string;
+    /** id заголовка секции для aria-labelledby. */
+    labelledBy?: string;
+    ariaLabel?: string;
+}
+
+const {
+    as: Tag = "section",
+    mode = "full",
+    class: className,
+    id,
+    labelledBy,
+    ariaLabel,
+} = Astro.props;
+---
+
+<Tag
+    class:list={["section-shell", `section-shell--${mode}`, className]}
+    id={id}
+    aria-labelledby={labelledBy}
+    aria-label={ariaLabel}
+>
+    <div class="container">
+        <slot />
+    </div>
+</Tag>

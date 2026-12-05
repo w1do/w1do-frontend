@@ -7,6 +7,7 @@ import Footer from "../components/shared/Footer.astro";
 import Faqs from "../components/Faqs.astro";
 import Cta from "../components/Cta.astro";
 import Testimonials from "../components/Testimonials.astro";
+import Section from "../components/shared/Section.astro";
 
 const { frontmatter } = Astro.props;
 
@@ -78,8 +79,7 @@ const schema = [projectSchema, breadcrumbSchema, faqSchema].filter(Boolean);
     <Breadcrumbs title={frontmatter.title} breadcrumbItems={breadcrumbItems}/>
 
     <!-- Page Project Single Start -->
-    <div class="page-project-single">
-        <div class="container">
+        <Section class="page-project-single">
             <div class="row">
                 <div class="col-lg-4">
                     <!-- Page Single Sidebar Start -->
@@ -131,7 +131,7 @@ const schema = [projectSchema, breadcrumbSchema, faqSchema].filter(Boolean);
 
                         <!-- Project Entry Start -->
                         <div class="project-entry">
-                            <div class="wow fadeInUp">
+                            <div class="project-entry-text wow fadeInUp">
                                 <slot />
                             </div>
 
@@ -283,8 +283,7 @@ const schema = [projectSchema, breadcrumbSchema, faqSchema].filter(Boolean);
                     <!-- Project Single Content End -->
                 </div>
             </div>
-        </div>
-    </div>
+        </Section>
     <!-- Page Project Single End -->
     
     {frontmatter.projectFaqs?.length > 0 && <Faqs customFaqs={frontmatter.projectFaqs} />}
@@ -294,6 +293,13 @@ const schema = [projectSchema, breadcrumbSchema, faqSchema].filter(Boolean);
 </Layout>
 
 <style>
+    /* Читаемость: текст кейса держим в колонке --prose-max, карточки и медиа не сужаем. */
+    .project-entry-text :global(p),
+    .project-entry-text :global(ul),
+    .project-entry-text :global(ol),
+    .project-entry-text :global(blockquote) {
+        max-width: var(--prose-max);
+    }
     .sidebar-cta-content .btn-default {
         margin-top: 20px;
     }

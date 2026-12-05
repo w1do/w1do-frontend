@@ -4,6 +4,7 @@ import Breadcrumbs from "../../../components/shared/Breadcrumbs.astro";
 import Footer from "../../../components/shared/Footer.astro";
 import Header from "../../../components/shared/Header.astro";
 import Layout from "../../../layouts/Layout.astro";
+import Section from "../../../components/shared/Section.astro";
 import { getBlogCategories } from "../../../lib/server/w1do/blog-categories";
 import { getBlogPosts } from "../../../lib/server/w1do/blog";
 import { SITE_ORIGIN } from "../../../lib/site";
@@ -38,14 +39,20 @@ const schema = {
     { label: "Темы", href: "/blog/categories" },
     { label: category.name, active: true },
   ]} />
-  <div class="container category-intro">
-    <div class="category-intro-panel">
-      <p>{category.seoDescription}</p>
-      <a class="btn-default" href="/blog/categories">Все темы блога</a>
+  <Section>
+    <div class="category-intro">
+      <div class="category-intro-panel">
+        <p>{category.seoDescription}</p>
+        <a class="btn-default" href="/blog/categories">Все темы блога</a>
+      </div>
     </div>
-  </div>
+  </Section>
   <BlogList posts={posts} />
-  {posts.length === 0 && <p class="container">Статьи в этой категории пока не опубликованы.</p>}
+  {posts.length === 0 && (
+    <Section>
+      <p>Статьи в этой категории пока не опубликованы.</p>
+    </Section>
+  )}
   <Footer />
 </Layout>
 <style>
