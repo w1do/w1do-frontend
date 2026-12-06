@@ -1,0 +1,86 @@
+---
+/**
+ * Замок платного урока: пометка о подписке и кнопка оформления.
+ * Кнопка помечена data-courses-subscribe: модалку подписки открывает остров CourseAccess.
+ * Содержимое урока этот компонент не получает и не выводит.
+ */
+interface Props {
+    planCode: string;
+    priceLabel: string;
+    title?: string;
+    note?: string;
+    ctaLabel?: string;
+}
+
+const {
+    planCode,
+    priceLabel,
+    title = "Урок открывается по подписке",
+    note,
+    ctaLabel = "Оформить подписку",
+} = Astro.props;
+---
+
+<div class="courses-lock">
+    <span class="courses-lock__icon" aria-hidden="true">
+        <i class="fa-solid fa-lock"></i>
+    </span>
+    <div class="courses-lock__text">
+        <p class="courses-lock__title">{title}</p>
+        <p class="courses-lock__note">{note ?? `Полный доступ — ${priceLabel}.`}</p>
+    </div>
+    <button
+        type="button"
+        class="btn-default courses-lock__cta"
+        data-courses-subscribe
+        data-plan-code={planCode}
+    >{ctaLabel}</button>
+</div>
+
+<style>
+    .courses-lock {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 20px;
+        padding: 24px;
+        border: 1px solid var(--divider-color);
+        border-radius: 16px;
+        background-color: var(--dark-divider-color);
+    }
+
+    .courses-lock__icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 auto;
+        border-radius: 50%;
+        background-color: var(--divider-color);
+        color: var(--accent-color);
+        font-size: 18px;
+    }
+
+    .courses-lock__text {
+        flex: 1 1 240px;
+    }
+
+    .courses-lock__title {
+        margin: 0 0 4px;
+        font-size: 18px;
+        font-weight: 500;
+        color: var(--primary-color);
+    }
+
+    .courses-lock__note {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.6;
+        color: var(--text-color);
+    }
+
+    .courses-lock__cta {
+        flex: 0 0 auto;
+    }
+</style>

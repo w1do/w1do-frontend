@@ -1,0 +1,65 @@
+---
+/**
+ * Состояние «в кластере пока нет курсов». Страница остаётся доступной и индексируемой:
+ * вместо пустой сетки показываем описание под запрос и пометку о будущих уроках.
+ */
+import { VIDEO_SOON_NOTE } from "../../lib/courses/labels";
+
+interface Props {
+    title?: string;
+    description?: string;
+    note?: string;
+    hubLink?: string;
+    hubLabel?: string;
+}
+
+const {
+    title = "Курсы этого направления готовятся",
+    description,
+    note = VIDEO_SOON_NOTE,
+    hubLink = "/courses",
+    hubLabel = "Все курсы",
+} = Astro.props;
+---
+
+<div class="courses-empty box-border-gradiant wow fadeInUp">
+    <h2 class="courses-empty__title">{title}</h2>
+    {description && <p class="courses-empty__text">{description}</p>}
+    <p class="courses-empty__note">
+        <i class="fa-solid fa-video" aria-hidden="true"></i>
+        <span>{note}</span>
+    </p>
+    <a class="btn-default" href={hubLink}>{hubLabel}</a>
+</div>
+
+<style>
+    .courses-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 40px;
+    }
+
+    .courses-empty__title {
+        margin: 0;
+        font-size: clamp(22px, 2vw, 30px);
+        color: var(--primary-color);
+    }
+
+    .courses-empty__text {
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.7;
+        color: var(--text-color);
+    }
+
+    .courses-empty__note {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        font-size: 16px;
+        color: var(--accent-color);
+    }
+</style>

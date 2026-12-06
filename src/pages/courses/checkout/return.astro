@@ -1,0 +1,223 @@
+---
+/**
+ * Возврат после оплаты подписки: /courses/checkout/return.
+ * Страница служебная — noindex, в sitemap не входит. Сервер показывает текущий
+ * статус подписки, браузер опрашивает /api/courses/access каждые 3 секунды
+ * до двух минут и открывает доступ, когда платформа подтвердит grants_access.
+ */
+import Layout from "../../../layouts/Layout.astro";
+import Header from "../../../components/shared/Header.astro";
+import Footer from "../../../components/shared/Footer.astro";
+import Breadcrumbs from "../../../components/shared/Breadcrumbs.astro";
+import Section from "../../../components/shared/Section.astro";
+import Spacer from "../../../components/shared/Spacer.astro";
+import {
+    clearSessionCookie,
+    markPrivateHtml,
+    readAccessState,
+    readSessionToken,
+    sanitizeReturnPath,
+} from "../../../lib/server/w1do/courses-auth";
+
+export const prerender = false;
+
+const to = sanitizeReturnPath(Astro.url.searchParams.get("to"));
+const token = readSessionToken(Astro.cookies);
+const access = await readAccessState(token);
+if (token && !access.authenticated) clearSessionCookie(Astro.cookies, Astro.url);
+
+const granted = access.subscription?.grantsAccess === true;
+const pendingLink = access.subscription?.payment?.redirectUrl || "";
+// Страница личная: HTML зависит от cookie и не должен попадать в общий кеш.
+markPrivateHtml(Astro.response.headers);
+---
+
+<Layout
+    title="Возврат после оплаты подписки на курсы"
+    description="Проверяем оплату подписки и открываем уроки курса AiCRAFT."
+    robots="noindex,follow"
+>
+    <Header />
+    <Breadcrumbs
+        title="Возврат после оплаты"
+        breadcrumbItems={[
+            { label: "Главная", href: "/" },
+            { label: "Курсы", href: "/courses" },
+            { label: "Оплата", active: true },
+        ]}
+    />
+
+    <Section class="pt-5 mb-5" labelledBy="courses-return-title">
+        <div class="courses-return box-border-gradiant" data-return-page data-to={to} data-state={granted ? "active" : "checking"}>
+            <span class="courses-return__stage" data-return-stage>{granted ? "Подписка активна" : "Проверяем оплату…"}</span>
+            <h1 class="courses-return__title" id="courses-return-title">Оплата подписки на курсы</h1>
+            <p class="courses-return__lead" data-return-lead>
+                {granted
+                    ? "Оплата прошла, подписка активна. Платные уроки курса открыты."
+                    : "Проверяем статус подписки на платформе и обновляем его, пока оплата не подтвердится."}
+            </p>
+
+            <div class="courses-return__actions">
+                <a class="btn-default" href={to} data-return-link>Перейти к курсу</a>
+                <button type="button" class="courses-return__retry" data-return-retry hidden>Попробовать снова</button>
+                <a class="courses-return__retry" href={pendingLink || undefined} data-return-pay hidden={!pendingLink}>Завершить оплату</a>
+            </div>
+
+            <p class="courses-return__note">
+                Если оплата не подтвердилась, вернитесь на страницу оплаты или <a href="/contact">напишите нам</a> —
+                проверим статус подписки.
+            </p>
+        </div>
+    </Section>
+
+    <Spacer />
+    <Footer />
+</Layout>
+
+<script>
+    const POLL_INTERVAL_MS = 3000;
+    const POLL_LIMIT_MS = 120_000;
+    const TIMEOUT_MESSAGE = "Оплата не подтвердилась за две минуты. Если деньги списались, проверьте статус ещё раз или напишите нам — разберёмся и откроем доступ.";
+
+    const root = document.querySelector<HTMLElement>("[data-return-page]");
+
+    if (root) {
+        const stage = root.querySelector<HTMLElement>("[data-return-stage]");
+        const lead = root.querySelector<HTMLElement>("[data-return-lead]");
+        const retry = root.querySelector<HTMLElement>("[data-return-retry]");
+        const pay = root.querySelector<HTMLAnchorElement>("[data-return-pay]");
+        let startedAt = Date.now();
+        let timer = 0;
+        let stopped = false;
+
+        const setState = (state: string) => {
+            root.dataset.state = state;
+        };
+
+        const showActive = () => {
+            stopped = true;
+            window.clearTimeout(timer);
+            setState("active");
+            if (stage) stage.textContent = "Подписка активна";
+            if (lead) lead.textContent = "Оплата прошла, подписка активна. Платные уроки курса открыты.";
+            if (retry) retry.hidden = true;
+            if (pay) pay.hidden = true;
+        };
+
+        const showTimeout = () => {
+            stopped = true;
+            setState("failed");
+            if (stage) stage.textContent = "Оплата не завершена";
+            if (lead) lead.textContent = TIMEOUT_MESSAGE;
+            if (retry) retry.hidden = false;
+        };
+
+        const check = async () => {
+            if (stopped) return;
+            try {
+                const response = await fetch("/api/courses/access", {
+                    headers: { Accept: "application/json" },
+                    cache: "no-store",
+                    credentials: "same-origin",
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data?.authenticated === true && data?.subscription?.grantsAccess === true) {
+                        showActive();
+                        return;
+                    }
+                    const redirect = data?.subscription?.payment?.redirectUrl;
+                    if (pay && typeof redirect === "string" && redirect) {
+                        pay.href = redirect;
+                        pay.hidden = false;
+                    }
+                }
+            } catch {
+                // Сеть недоступна: пробуем ещё раз через интервал, пока не выйдет время.
+            }
+
+            if (Date.now() - startedAt >= POLL_LIMIT_MS) {
+                showTimeout();
+                return;
+            }
+            timer = window.setTimeout(check, POLL_INTERVAL_MS);
+        };
+
+        retry?.addEventListener("click", () => {
+            stopped = false;
+            startedAt = Date.now();
+            setState("checking");
+            if (stage) stage.textContent = "Проверяем оплату…";
+            if (lead) lead.textContent = "Проверяем статус подписки на платформе и обновляем его, пока оплата не подтвердится.";
+            retry.hidden = true;
+            void check();
+        });
+
+        if (root.dataset.state !== "active") void check();
+    }
+</script>
+
+<style>
+    .courses-return {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: clamp(24px, 3vw, 40px);
+    }
+
+    .courses-return__stage {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--accent-color);
+        text-transform: uppercase;
+    }
+
+    .courses-return[data-state="failed"] .courses-return__stage {
+        color: #f0a3a3;
+    }
+
+    .courses-return__title {
+        margin: 0;
+        font-size: clamp(26px, 2.6vw, 38px);
+        font-weight: 500;
+        line-height: 1.2;
+        color: var(--primary-color);
+    }
+
+    .courses-return__lead {
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.7;
+        color: var(--text-color);
+    }
+
+    .courses-return__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .courses-return__retry {
+        border: 0;
+        padding: 0;
+        background: transparent;
+        color: var(--accent-color);
+        font-size: 16px;
+        line-height: 1.4;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    .courses-return__note {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--text-color);
+    }
+
+    .courses-return__note a {
+        color: var(--accent-color);
+    }
+</style>

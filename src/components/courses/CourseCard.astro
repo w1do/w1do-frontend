@@ -1,0 +1,38 @@
+---
+/**
+ * Карточка курса в сетке кластера. Тем же компонентом на хабе выводятся категории:
+ * разметка одна, отличается только набор коротких меток.
+ * Контент приходит пропсами, сетку держит родитель (.page-services > .row).
+ */
+interface Props {
+    /** Номер карточки в списке: [ 01 ]. */
+    no?: string;
+    title: string;
+    description: string;
+    link: string;
+    /** Короткие метки: уровень, число уроков, пометка о видео. */
+    meta?: string[];
+    delay?: string;
+}
+
+const { no, title, description, link, meta = [], delay = "0s" } = Astro.props;
+---
+
+<div class="col-xl-4 col-md-6">
+    <div class="service-item box-border-gradiant wow fadeInUp" data-wow-delay={delay}>
+        <div class="service-item-header">
+            <div class="service-item-content">
+                {no && <span class="service-item-content-no">[ {no} ]</span>}
+                <h2><a href={link}>{title}</a></h2>
+                <p>{description}</p>
+            </div>
+        </div>
+        {meta.length > 0 && (
+            <div class="service-item-tag">
+                <ul>
+                    {meta.map(item => <li>{item}</li>)}
+                </ul>
+            </div>
+        )}
+    </div>
+</div>

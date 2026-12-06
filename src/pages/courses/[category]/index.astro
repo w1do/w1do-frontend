@@ -1,0 +1,154 @@
+---
+/**
+ * Кластер курсов: страница под запрос направления.
+ * H1 выводит shared/Breadcrumbs, текст кластера — данные категории из каталога.
+ * Пустой кластер остаётся доступным: вместо сетки показываем EmptyClusterNotice.
+ * Остров CourseAccess открывает модалку подписки по кнопкам оффера.
+ */
+import Layout from "../../../layouts/Layout.astro";
+import Header from "../../../components/shared/Header.astro";
+import Footer from "../../../components/shared/Footer.astro";
+import Breadcrumbs from "../../../components/shared/Breadcrumbs.astro";
+import Section from "../../../components/shared/Section.astro";
+import SeoBlock from "../../../components/shared/SeoBlock.astro";
+import Spacer from "../../../components/shared/Spacer.astro";
+import ClusterHero from "../../../components/courses/ClusterHero.astro";
+import CourseCard from "../../../components/courses/CourseCard.astro";
+import EmptyClusterNotice from "../../../components/courses/EmptyClusterNotice.astro";
+import SubscriptionOffer from "../../../components/courses/SubscriptionOffer.astro";
+import CourseAccess from "../../../components/courses/CourseAccess";
+import { getCategories, getCategory, getCourses, getCoursesPlan } from "../../../lib/server/w1do/courses";
+import { LEVEL_LABELS, coursesCountLabel, lessonsCountLabel, subscriptionPriceLabel } from "../../../lib/courses/labels";
+import { faqSchema } from "../../../lib/courses/schema";
+import { breadcrumbSchema } from "../../../lib/breadcrumbs";
+
+export const prerender = false;
+
+const categorySlug = Astro.params.category || "";
+const category = await getCategory(categorySlug);
+if (!category) return Astro.rewrite("/404");
+
+const [courses, plan, categories] = await Promise.all([
+    getCourses(category.slug),
+    getCoursesPlan(),
+    getCategories(),
+]);
+const priceLabel = subscriptionPriceLabel(plan);
+const pagePath = `/courses/${category.slug}`;
+const totalLessons = courses.reduce((sum, course) => sum + course.lessonSlugs.length, 0);
+const singleLevel = courses.length === 1 ? [LEVEL_LABELS[courses[0].level]] : [];
+const neighbourCategories = categories.filter(item => item.slug !== category.slug).slice(0, 3);
+const heroMeta = courses.length
+    ? [coursesCountLabel(courses.length), lessonsCountLabel(totalLessons), ...singleLevel]
+    : ["Курс готовится", "Первый урок появится первым"];
+const faq = category.faq || [];
+const hasSeoBlock = Boolean(category.seoText || faq.length);
+
+const cards = courses.map((course, index) => ({
+    no: String(index + 1).padStart(2, "0"),
+    title: course.title,
+    description: course.description,
+    link: `${pagePath}/${course.slug}`,
+    meta: [LEVEL_LABELS[course.level], lessonsCountLabel(course.lessonSlugs.length)],
+    delay: `${(index % 3) * 0.2}s`,
+}));
+
+const breadcrumbTrail = [
+    { name: "Главная", path: "/" },
+    { name: "Курсы", path: "/courses" },
+    { name: category.title, path: pagePath },
+];
+---
+
+<Layout
+    title={category.seoTitle}
+    description={category.seoDescription}
+    schema={[breadcrumbSchema(breadcrumbTrail), faqSchema(faq)].filter(Boolean)}
+>
+    <Header />
+    <Breadcrumbs
+        title={category.h1}
+        breadcrumbItems={[
+            { label: "Главная", href: "/" },
+            { label: "Курсы", href: "/courses" },
+            { label: category.title, active: true },
+        ]}
+    />
+
+    <Section class="mb-5">
+        <ClusterHero
+            description={category.description}
+            intro={category.intro}
+            meta={heroMeta}
+        />
+    </Section>
+
+    <Section class="mb-5" labelledBy={courses.length ? "courses-cluster-title" : undefined}>
+        {courses.length ? (
+            <>
+                <div class="section-title">
+                    <span class="section-sub-title wow fadeInUp">Курсы направления</span>
+                    <h2 id="courses-cluster-title" class="text-anime-style-3" data-cursor="-opaque">{category.title} в AiCRAFT</h2>
+                </div>
+                <div class="page-services">
+                    <div class="row">
+                        {cards.map((card) => <CourseCard {...card} />)}
+                    </div>
+                </div>
+            </>
+        ) : (
+            <EmptyClusterNotice
+                title={`${category.title}: курсы готовятся`}
+                description={category.description}
+                hubLink="/courses"
+                hubLabel="Все курсы"
+            />
+        )}
+    </Section>
+
+    <Section class="mb-5">
+        <SubscriptionOffer
+            plan={plan}
+            title="Подписка на курсы AiCRAFT"
+            description={`Один доступ ко всем курсам раздела, включая уроки направления «${category.title}». Новые уроки и видео входят в подписку.`}
+            note="Первый урок каждого курса открыт без подписки."
+        />
+    </Section>
+
+    {hasSeoBlock && (
+        <SeoBlock labelledBy={category.seoText ? "courses-seo-title" : undefined}>
+            {category.seoText && <Fragment set:html={category.seoText} />}
+            {faq.length > 0 && (
+                <>
+                    <h2 id="courses-faq-title">Вопросы по направлению</h2>
+                    {faq.map(item => (
+                        <Fragment>
+                            <h3>{item.question}</h3>
+                            <p>{item.answer}</p>
+                        </Fragment>
+                    ))}
+                </>
+            )}
+            {courses.length > 0 && (
+                <p>Курс этого направления: {courses.map((course, index) => (
+                    <>
+                        {index > 0 && ", "}
+                        <a href={`${pagePath}/${course.slug}`}>{course.title}</a>
+                    </>
+                ))}. Первый урок открыт без подписки, остальные уроки — по подписке {priceLabel}.</p>
+            )}
+            {neighbourCategories.length > 0 && (
+                <p>Другие направления обучения: {neighbourCategories.map((item, index) => (
+                    <>
+                        {index > 0 && ", "}
+                        <a href={`/courses/${item.slug}`}>{item.title}</a>
+                    </>
+                ))}.</p>
+            )}
+        </SeoBlock>
+    )}
+
+    <Spacer />
+    <Footer />
+    <CourseAccess client:load returnPath={pagePath} />
+</Layout>

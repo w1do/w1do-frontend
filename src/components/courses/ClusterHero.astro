@@ -1,0 +1,58 @@
+---
+/**
+ * Вводный блок кластера курсов: описание под запрос и короткие метки.
+ * H1 кластера выводит shared/Breadcrumbs (title) — второй H1 странице не нужен.
+ * Ключевые фразы кластера сюда не передаются: они остаются в данных для текстов.
+ */
+interface Props {
+    description: string;
+    intro?: string;
+    /** Короткие метки: число курсов, уроков, уровень. */
+    meta?: string[];
+}
+
+const { description, intro, meta = [] } = Astro.props;
+---
+
+<div class="courses-cluster">
+    <div class="section-title">
+        <p class="wow fadeInUp">{description}</p>
+    </div>
+    {intro && <p class="courses-cluster__intro">{intro}</p>}
+    {meta.length > 0 && (
+        <ul class="courses-cluster__meta">
+            {meta.map(item => <li>{item}</li>)}
+        </ul>
+    )}
+</div>
+
+<style>
+    .courses-cluster {
+        padding-block-start: clamp(64px, 7vw, 120px);
+    }
+
+    .courses-cluster__intro {
+        margin: 0 0 24px;
+        font-size: 20px;
+        line-height: 1.7;
+        color: var(--text-color);
+    }
+
+    .courses-cluster__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .courses-cluster__meta li {
+        padding: 10px 18px;
+        border: 1px solid var(--divider-color);
+        border-radius: 100px;
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--primary-color);
+    }
+</style>

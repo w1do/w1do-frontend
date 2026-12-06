@@ -1,0 +1,173 @@
+---
+/**
+ * Страница курса: описание, программа уроков, цена подписки и переходы по кластеру.
+ * Первый урок открыт целиком, остальные закрыты замком: тело и ссылку на видео
+ * закрытых уроков отсекает publicLessonView, до разметки они не доходят.
+ * Доступ проверяется по cookie сессии: подписчику уроки приходят сразу в HTML,
+ * гостю — только заголовки и замок. Разблокировку без перезагрузки и модалку
+ * подписки ведёт остров CourseAccess.
+ */
+import Layout from "../../../layouts/Layout.astro";
+import Header from "../../../components/shared/Header.astro";
+import Footer from "../../../components/shared/Footer.astro";
+import Breadcrumbs from "../../../components/shared/Breadcrumbs.astro";
+import Section from "../../../components/shared/Section.astro";
+import Spacer from "../../../components/shared/Spacer.astro";
+import ClusterHero from "../../../components/courses/ClusterHero.astro";
+import CourseCard from "../../../components/courses/CourseCard.astro";
+import LessonList from "../../../components/courses/LessonList.astro";
+import SubscriptionOffer from "../../../components/courses/SubscriptionOffer.astro";
+import CourseAccess from "../../../components/courses/CourseAccess";
+import { getCategory, getCourse, getCourseLessons, getCourses, getCoursesPlan, publicLessonView } from "../../../lib/server/w1do/courses";
+import { clearSessionCookie, hasCourseAccess, markPrivateHtml, readSessionToken } from "../../../lib/server/w1do/courses-auth";
+import { LEVEL_LABELS, lessonsCountLabel, subscriptionPriceLabel } from "../../../lib/courses/labels";
+import { breadcrumbSchema } from "../../../lib/breadcrumbs";
+import { SITE_ORIGIN } from "../../../lib/site";
+
+export const prerender = false;
+
+const categorySlug = Astro.params.category || "";
+const courseSlug = Astro.params.course || "";
+const category = await getCategory(categorySlug);
+if (!category) return Astro.rewrite("/404");
+
+const course = await getCourse(category.slug, courseSlug);
+if (!course) return Astro.rewrite("/404");
+
+const [lessons, plan, siblings] = await Promise.all([
+    getCourseLessons(course.slug),
+    getCoursesPlan(),
+    getCourses(category.slug),
+]);
+
+// Доступ подписчика: токен живёт в httpOnly-cookie, сервер сам спрашивает платформу.
+const sessionToken = readSessionToken(Astro.cookies);
+const accessCheck = await hasCourseAccess(sessionToken);
+const grantsAccess = accessCheck.grantsAccess;
+if (sessionToken && accessCheck.sessionExpired) clearSessionCookie(Astro.cookies, Astro.url);
+// Страница с платным содержимым собрана под посетителя: в общий HTML-кеш её не отдаём.
+if (grantsAccess || (sessionToken && accessCheck.sessionExpired)) markPrivateHtml(Astro.response.headers);
+
+const lessonViews = lessons.map(lesson => publicLessonView(lesson, { grantsAccess }));
+const priceLabel = subscriptionPriceLabel(plan);
+const pagePath = `/courses/${category.slug}/${course.slug}`;
+const otherCourses = siblings.filter(item => item.slug !== course.slug);
+const totalMinutes = lessons.reduce((sum, lesson) => sum + (lesson.durationMinutes || 0), 0);
+
+const meta = [
+    LEVEL_LABELS[course.level],
+    lessonsCountLabel(lessons.length),
+    totalMinutes > 0 ? `около ${totalMinutes} мин` : "",
+].filter(Boolean);
+
+const siblingCards = otherCourses.map((item, index) => ({
+    no: String(index + 1).padStart(2, "0"),
+    title: item.title,
+    description: item.description,
+    link: `/courses/${category.slug}/${item.slug}`,
+    meta: [LEVEL_LABELS[item.level], lessonsCountLabel(item.lessonSlugs.length)],
+    delay: `${(index % 3) * 0.2}s`,
+}));
+
+const breadcrumbTrail = [
+    { name: "Главная", path: "/" },
+    { name: "Курсы", path: "/courses" },
+    { name: category.title, path: `/courses/${category.slug}` },
+    { name: course.title, path: pagePath },
+];
+
+const courseSchema = {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    "name": course.title,
+    "description": course.description,
+    "url": new URL(pagePath, SITE_ORIGIN).href,
+    "inLanguage": "ru-RU",
+    "educationalLevel": LEVEL_LABELS[course.level],
+    "provider": { "@id": `${SITE_ORIGIN}/#organization` },
+    "offers": {
+        "@type": "Offer",
+        "category": "Подписка на курсы",
+        "price": plan.priceMinor / 100,
+        "priceCurrency": plan.currency,
+        "url": new URL("/courses", SITE_ORIGIN).href,
+    },
+};
+---
+
+<Layout
+    title={course.seoTitle}
+    description={course.seoDescription}
+    schema={[courseSchema, breadcrumbSchema(breadcrumbTrail)]}
+>
+    <Header />
+    <Breadcrumbs
+        title={course.title}
+        breadcrumbItems={[
+            { label: "Главная", href: "/" },
+            { label: "Курсы", href: "/courses" },
+            { label: category.title, href: `/courses/${category.slug}` },
+            { label: course.title, active: true },
+        ]}
+    />
+
+    <Section class="mb-5">
+        <ClusterHero
+            description={course.description}
+            intro={course.summary}
+            meta={meta}
+        />
+    </Section>
+
+    <Section class="mb-5">
+        <LessonList
+            lessons={lessonViews}
+            categorySlug={category.slug}
+            courseSlug={course.slug}
+            planCode={plan.code}
+            priceLabel={priceLabel}
+            grantsAccess={grantsAccess}
+        />
+    </Section>
+
+    <Section class="mb-5">
+        <SubscriptionOffer
+            plan={plan}
+            title="Подписка на курсы AiCRAFT"
+            description="Подписка открывает уроки этого курса и остальных курсов раздела: ChatGPT, нейросети, видео, сайты, автоматизация и агенты с MCP."
+            note="Первый урок открыт без подписки."
+        />
+    </Section>
+
+    <Section class="mb-5" labelledBy={siblingCards.length ? "courses-siblings-title" : undefined}>
+        {siblingCards.length ? (
+            <>
+                <div class="section-title">
+                    <span class="section-sub-title wow fadeInUp">Курсы направления</span>
+                    <h2 id="courses-siblings-title" class="text-anime-style-3" data-cursor="-opaque">Что ещё есть в разделе «{category.title}»</h2>
+                </div>
+                <div class="page-services">
+                    <div class="row">
+                        {siblingCards.map((card) => <CourseCard {...card} />)}
+                    </div>
+                </div>
+            </>
+        ) : (
+            <p class="courses-back">
+                Другие курсы направления — <a href={`/courses/${category.slug}`}>{category.title}</a>.
+            </p>
+        )}
+    </Section>
+
+    <Spacer />
+    <Footer />
+    <CourseAccess client:load returnPath={pagePath} />
+</Layout>
+
+<style>
+    .courses-back {
+        margin: 0;
+        font-size: 18px;
+        color: var(--text-color);
+    }
+</style>

@@ -1,0 +1,129 @@
+---
+/**
+ * Хаб курсов: вводный блок, оффер подписки, сетка кластеров и SEO-блок с вопросами.
+ * Данные приходят из коллекций CMS с откатом на встроенный набор (lib/server/w1do/courses.ts),
+ * текст хаба — из lib/courses/hub.ts. Остров CourseAccess открывает модалку подписки.
+ */
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/shared/Header.astro";
+import Footer from "../../components/shared/Footer.astro";
+import Breadcrumbs from "../../components/shared/Breadcrumbs.astro";
+import Section from "../../components/shared/Section.astro";
+import SeoBlock from "../../components/shared/SeoBlock.astro";
+import Spacer from "../../components/shared/Spacer.astro";
+import ClusterHero from "../../components/courses/ClusterHero.astro";
+import CourseCard from "../../components/courses/CourseCard.astro";
+import SubscriptionOffer from "../../components/courses/SubscriptionOffer.astro";
+import CourseAccess from "../../components/courses/CourseAccess";
+import { getCategories, getCourses, getCoursesPlan } from "../../lib/server/w1do/courses";
+import { coursesCountLabel, lessonsCountLabel, pluralize, subscriptionPriceLabel } from "../../lib/courses/labels";
+import { COURSES_HUB } from "../../lib/courses/hub";
+import { faqSchema } from "../../lib/courses/schema";
+import { breadcrumbSchema } from "../../lib/breadcrumbs";
+import { SITE_ORIGIN } from "../../lib/site";
+
+export const prerender = false;
+
+const [categories, courses, plan] = await Promise.all([getCategories(), getCourses(), getCoursesPlan()]);
+const priceLabel = subscriptionPriceLabel(plan);
+const pagePath = "/courses";
+
+const countByCategory = new Map<string, number>();
+for (const course of courses) {
+    countByCategory.set(course.categorySlug, (countByCategory.get(course.categorySlug) || 0) + 1);
+}
+const totalLessons = courses.reduce((sum, course) => sum + course.lessonSlugs.length, 0);
+
+const cards = categories.map((category, index) => {
+    const count = countByCategory.get(category.slug) || 0;
+    return {
+        no: String(index + 1).padStart(2, "0"),
+        title: category.title,
+        description: category.description,
+        link: `${pagePath}/${category.slug}`,
+        meta: [count ? coursesCountLabel(count) : "Курс готовится"],
+        delay: `${(index % 3) * 0.2}s`,
+    };
+});
+
+const breadcrumbTrail = [
+    { name: "Главная", path: "/" },
+    { name: "Курсы", path: pagePath },
+];
+const courseListSchema = courses.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": "Курсы AiCRAFT по ИИ",
+        "itemListElement": courses.map((course, index) => ({
+            "@type": "ListItem",
+            "position": index + 1,
+            "name": course.title,
+            "url": new URL(`${pagePath}/${course.categorySlug}/${course.slug}`, SITE_ORIGIN).href,
+        })),
+    }
+    : null;
+---
+
+<Layout
+    title={COURSES_HUB.seoTitle}
+    description={COURSES_HUB.seoDescription}
+    schema={[breadcrumbSchema(breadcrumbTrail), courseListSchema, faqSchema(COURSES_HUB.faq)].filter(Boolean)}
+>
+    <Header />
+    <Breadcrumbs
+        title={COURSES_HUB.h1}
+        breadcrumbItems={[
+            { label: "Главная", href: "/" },
+            { label: "Курсы", active: true },
+        ]}
+    />
+
+    <Section class="mb-5">
+        <ClusterHero
+            description={COURSES_HUB.intro}
+            meta={[coursesCountLabel(courses.length), lessonsCountLabel(totalLessons), `${categories.length} ${pluralize(categories.length, ["направление", "направления", "направлений"])}`]}
+        />
+    </Section>
+
+    <Section class="mb-5">
+        <SubscriptionOffer
+            plan={plan}
+            title="Подписка на курсы AiCRAFT"
+            description="Один доступ ко всем курсам раздела: ChatGPT, нейросети с нуля, видео, сайты, автоматизация, агенты с MCP и промпты. Новые уроки входят в подписку."
+            note="Первый урок каждого курса открыт без подписки."
+        />
+    </Section>
+
+    <Section class="mb-5" labelledBy="courses-catalog-title">
+        <div class="section-title">
+            <span class="section-sub-title wow fadeInUp">Каталог</span>
+            <h2 id="courses-catalog-title" class="text-anime-style-3" data-cursor="-opaque">Направления обучения</h2>
+            <p class="wow fadeInUp" data-wow-delay="0.2s">Направления от первого запроса к ChatGPT до агента с инструментами MCP. В каждом курсе первый урок открыт без подписки — его можно пройти целиком, прежде чем оформлять доступ.</p>
+        </div>
+        <div class="page-services">
+            <div class="row">
+                {cards.map((card) => <CourseCard {...card} />)}
+            </div>
+        </div>
+    </Section>
+
+    <SeoBlock labelledBy="courses-seo-title">
+        <Fragment set:html={COURSES_HUB.seoText} />
+        {COURSES_HUB.faq.length > 0 && (
+            <>
+                <h2 id="courses-faq-title">Вопросы о курсах и подписке</h2>
+                {COURSES_HUB.faq.map(item => (
+                    <Fragment>
+                        <h3>{item.question}</h3>
+                        <p>{item.answer}</p>
+                    </Fragment>
+                ))}
+            </>
+        )}
+    </SeoBlock>
+
+    <Spacer />
+    <Footer />
+    <CourseAccess client:load returnPath={pagePath} />
+</Layout>

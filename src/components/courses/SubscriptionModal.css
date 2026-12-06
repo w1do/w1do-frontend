@@ -1,0 +1,232 @@
+/* Модалка подписки на курсы: отдельный файл, как shared/VoiceInput.css.
+   Стили глобальные: разметку собирает React-остров, scoped-стили Astro на неё не попадают. */
+
+body.courses-modal-open {
+    overflow: hidden;
+}
+
+.courses-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(4, 5, 4, 0.76);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.courses-modal__dialog {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: min(560px, 100%);
+    max-height: min(92vh, 720px);
+    padding: clamp(24px, 4vw, 36px);
+    border: 1px solid var(--divider-color);
+    border-radius: 24px;
+    background: #141514;
+    color: var(--white-color);
+    overflow: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6);
+}
+
+.courses-modal__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--divider-color);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--white-color);
+    font-size: 16px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.courses-modal__close:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+.courses-modal__title {
+    margin: 0;
+    padding-right: 48px;
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--primary-color);
+}
+
+.courses-modal__lead {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-color);
+}
+
+.courses-modal__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+}
+
+.courses-modal__price-value {
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 600;
+    color: var(--accent-color);
+}
+
+.courses-modal__price-plan {
+    font-size: 15px;
+    color: var(--text-color);
+}
+
+.courses-modal__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 4px;
+    border: 1px solid var(--divider-color);
+    border-radius: 999px;
+}
+
+.courses-modal__tab {
+    flex: 1 1 120px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-color);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.courses-modal__tab[aria-selected="true"] {
+    background: var(--accent-color);
+    color: var(--black-color);
+}
+
+.courses-modal__fields {
+    display: grid;
+    gap: 14px;
+}
+
+.courses-modal__field {
+    display: grid;
+    gap: 6px;
+}
+
+.courses-modal__label {
+    font-size: 14px;
+    color: var(--text-color);
+}
+
+.courses-modal__input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--divider-color);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--white-color);
+    font-size: 16px;
+    line-height: 1.4;
+    outline: none;
+    color-scheme: dark;
+}
+
+.courses-modal__input::placeholder {
+    color: var(--text-color);
+    opacity: 0.7;
+}
+
+.courses-modal__input:focus-visible {
+    border-color: var(--accent-color);
+}
+
+.courses-modal__input[aria-invalid="true"] {
+    border-color: #f08b8b;
+}
+
+.courses-modal__field-error {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #f0a3a3;
+}
+
+.courses-modal__error {
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid rgba(240, 139, 139, 0.45);
+    border-radius: 12px;
+    background: rgba(240, 139, 139, 0.08);
+    font-size: 15px;
+    line-height: 1.5;
+    color: #f5c0c0;
+}
+
+.courses-modal__notice {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--accent-color);
+}
+
+.courses-modal__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.courses-modal__actions .btn-default {
+    padding-right: 56px;
+}
+
+.courses-modal__link {
+    border: 0;
+    background: transparent;
+    color: var(--text-color);
+    font-size: 15px;
+    line-height: 1.4;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.courses-modal__link:hover {
+    color: var(--accent-color);
+}
+
+.courses-modal__status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-color);
+}
+
+.courses-modal__status i {
+    color: var(--accent-color);
+}
+
+@media (max-width: 767px) {
+    .courses-modal__dialog {
+        padding: 24px;
+    }
+}

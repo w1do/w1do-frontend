@@ -1,0 +1,97 @@
+/* Разметка, которую остров CourseAccess вставляет после разблокировки урока.
+   Scoped-стили LessonList и ProseText на неё не распространяются, поэтому
+   содержимое повторяет их типографику под маркером .courses-lesson__unlocked. */
+
+.courses-lesson__unlocked {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.courses-lesson__unlocked .courses-lesson__summary {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--text-color);
+}
+
+.courses-lesson__unlocked .courses-lesson__video {
+    width: 100%;
+    border-radius: 16px;
+    background-color: var(--black-color);
+}
+
+.courses-lesson__unlocked .courses-lesson__note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 16px;
+    color: var(--accent-color);
+}
+
+.courses-lesson__unlocked .courses-lesson__body {
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--text-color);
+}
+
+.courses-lesson__unlocked .courses-lesson__body p {
+    margin: 0 0 20px;
+}
+
+.courses-lesson__unlocked .courses-lesson__body p:last-child {
+    margin-bottom: 0;
+}
+
+.courses-lesson__unlocked .courses-lesson__body h2 {
+    margin: 32px 0 16px;
+    font-size: clamp(24px, 2.2vw, 32px);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--primary-color);
+}
+
+.courses-lesson__unlocked .courses-lesson__body h3 {
+    margin: 24px 0 10px;
+    font-size: clamp(20px, 1.7vw, 26px);
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--primary-color);
+}
+
+.courses-lesson__unlocked .courses-lesson__body ul,
+.courses-lesson__unlocked .courses-lesson__body ol {
+    margin: 0 0 20px;
+    padding-left: 24px;
+}
+
+.courses-lesson__unlocked .courses-lesson__body li {
+    margin-bottom: 10px;
+}
+
+.courses-lesson__unlocked .courses-lesson__body strong {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.courses-lesson__unlocked .courses-lesson__body em {
+    color: var(--accent-color);
+    font-style: normal;
+}
+
+.courses-lesson__unlocked .courses-lesson__body a {
+    color: var(--accent-color);
+    text-decoration: none;
+}
+
+.courses-lesson__unlocked .courses-lesson__body a:hover {
+    text-decoration: underline;
+}
+
+.courses-lesson__unlocked .courses-lesson__body blockquote {
+    margin: 24px 0;
+    padding: 4px 0 4px 24px;
+    border-left: 2px solid var(--accent-color);
+    color: var(--primary-color);
+}

@@ -1,0 +1,171 @@
+---
+/**
+ * Программа курса: уроки по порядку.
+ * Открытый урок (первый бесплатный или любой при grantsAccess) выводится целиком:
+ * заголовок, описание, видео или пометка о нём и тело урока.
+ * Закрытый урок показывает только название, длительность и замок: тело и ссылку
+ * на видео компонент не получает — их отсекает publicLessonView в серверном загрузчике.
+ * Урок размечен data-lesson-slot: остров CourseAccess заменяет замок на содержимое,
+ * когда платформа подтвердит grants_access. Адреса урока лежат в data-атрибутах.
+ */
+import ProseText from "../shared/ProseText.astro";
+import LessonLock from "./LessonLock.astro";
+import { VIDEO_SOON_NOTE, lessonsCountLabel } from "../../lib/courses/labels";
+import type { PublicLesson } from "../../lib/courses/types";
+
+interface Props {
+    lessons: PublicLesson[];
+    categorySlug: string;
+    courseSlug: string;
+    planCode: string;
+    priceLabel: string;
+    grantsAccess?: boolean;
+    videoNote?: string;
+    title?: string;
+}
+
+const {
+    lessons,
+    categorySlug,
+    courseSlug,
+    planCode,
+    priceLabel,
+    grantsAccess = false,
+    videoNote = VIDEO_SOON_NOTE,
+    title = "Программа курса",
+} = Astro.props;
+---
+
+<div class="courses-lessons">
+    <div class="section-title">
+        <span class="section-sub-title wow fadeInUp">{lessonsCountLabel(lessons.length)}</span>
+        <h2 class="text-anime-style-3" data-cursor="-opaque">{title}</h2>
+    </div>
+
+    <ol class="courses-lessons__list">
+        {lessons.map((lesson) => {
+            const unlocked = lesson.isFree || grantsAccess;
+            return (
+                <li
+                    class="courses-lesson box-border-gradiant wow fadeInUp"
+                    data-lesson-slot
+                    data-lesson-slug={lesson.slug}
+                    data-course-slug={courseSlug}
+                    data-category-slug={categorySlug}
+                    data-lesson-locked={unlocked ? undefined : ""}
+                    data-courses-subscribe={unlocked ? undefined : ""}
+                    data-plan-code={unlocked ? undefined : planCode}
+                >
+                    <div class="courses-lesson__head">
+                        <span class="courses-lesson__no">[ {String(lesson.order).padStart(2, "0")} ]</span>
+                        <h3 class="courses-lesson__title">{lesson.title}</h3>
+                        <span class="courses-lesson__meta">
+                            {lesson.isFree ? "Бесплатный урок" : lesson.durationMinutes ? `${lesson.durationMinutes} мин` : null}
+                        </span>
+                    </div>
+
+                    {unlocked ? (
+                        <>
+                            <p class="courses-lesson__summary">{lesson.summary}</p>
+                            {lesson.videoUrl ? (
+                                <video class="courses-lesson__video" controls preload="none" src={lesson.videoUrl}></video>
+                            ) : (
+                                <p class="courses-lesson__note">
+                                    <i class="fa-solid fa-video" aria-hidden="true"></i>
+                                    <span>{videoNote}</span>
+                                </p>
+                            )}
+                            {lesson.body && (
+                                <ProseText class="courses-lesson__body">
+                                    <Fragment set:html={lesson.body} />
+                                </ProseText>
+                            )}
+                        </>
+                    ) : (
+                        <div data-lesson-lock>
+                            <LessonLock planCode={planCode} priceLabel={priceLabel} />
+                        </div>
+                    )}
+                </li>
+            );
+        })}
+    </ol>
+</div>
+
+<style>
+    .courses-lessons__list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .courses-lesson {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 32px;
+    }
+
+    .courses-lesson__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 12px;
+    }
+
+    .courses-lesson__no {
+        color: var(--accent-color);
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+    }
+
+    .courses-lesson__title {
+        flex: 1 1 280px;
+        margin: 0;
+        font-size: clamp(20px, 1.8vw, 26px);
+        font-weight: 500;
+        line-height: 1.3;
+        color: var(--primary-color);
+    }
+
+    .courses-lesson__meta {
+        font-size: 15px;
+        color: var(--text-color);
+    }
+
+    .courses-lesson__summary {
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.7;
+        color: var(--text-color);
+    }
+
+    .courses-lesson__video {
+        width: 100%;
+        border-radius: 16px;
+        background-color: var(--black-color);
+    }
+
+    .courses-lesson__note {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+        font-size: 16px;
+        color: var(--accent-color);
+    }
+
+    .courses-lesson__body {
+        font-size: 18px;
+    }
+
+    @media (max-width: 767px) {
+        .courses-lesson {
+            padding: 24px;
+        }
+    }
+</style>

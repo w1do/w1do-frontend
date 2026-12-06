@@ -199,6 +199,11 @@ const landingBlocksSchema = {
   faqsSubTitle: z.string().optional(),
   faqsTitle: z.string().optional(),
   faqsDescription: z.string().optional(),
+  projects: z.object({
+    subTitle: z.string().optional(),
+    title: z.string().optional(),
+    description: z.string().optional(),
+  }).optional(),
   showProjects: z.boolean().optional(),
   bgSections: z.boolean().optional(),
   partnerBlock: z.boolean().optional(),

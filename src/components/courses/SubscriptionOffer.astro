@@ -1,0 +1,118 @@
+---
+/**
+ * Оффер подписки на курсы: цена берётся из каталога планов бэкенда (getCoursesPlan).
+ * Кнопка помечена data-courses-subscribe: модалку подписки открывает остров CourseAccess.
+ * Сетевых вызовов у самого компонента нет.
+ */
+import { subscriptionPriceLabel } from "../../lib/courses/labels";
+import type { CoursesPlan } from "../../lib/courses/types";
+
+interface Props {
+    plan: CoursesPlan;
+    title?: string;
+    description?: string;
+    note?: string;
+    ctaLabel?: string;
+    /** id заголовка для aria-labelledby секции. */
+    headingId?: string;
+}
+
+const {
+    plan,
+    title = "Подписка на курсы",
+    description,
+    note,
+    ctaLabel = "Оформить подписку",
+    headingId = "courses-subscription",
+} = Astro.props;
+
+const priceLabel = subscriptionPriceLabel(plan);
+---
+
+<div class="courses-offer box-border-gradiant wow fadeInUp">
+    <div class="courses-offer__content">
+        <h2 class="courses-offer__title" id={headingId}>{title}</h2>
+        {description && <p class="courses-offer__text">{description}</p>}
+        {note && <p class="courses-offer__note">{note}</p>}
+    </div>
+    <div class="courses-offer__aside">
+        <p class="courses-offer__price">
+            <span class="courses-offer__value">{priceLabel}</span>
+            <span class="courses-offer__plan">{plan.name}</span>
+        </p>
+        <button
+            type="button"
+            class="btn-default"
+            data-courses-subscribe
+            data-plan-code={plan.code}
+        >{ctaLabel}</button>
+    </div>
+</div>
+
+<style>
+    .courses-offer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+        padding: 40px;
+    }
+
+    .courses-offer__content {
+        flex: 1 1 420px;
+    }
+
+    .courses-offer__title {
+        margin: 0 0 12px;
+        font-size: clamp(24px, 2.2vw, 34px);
+        font-weight: 500;
+        line-height: 1.2;
+        color: var(--primary-color);
+    }
+
+    .courses-offer__text,
+    .courses-offer__note {
+        margin: 0;
+        font-size: 18px;
+        line-height: 1.7;
+        color: var(--text-color);
+    }
+
+    .courses-offer__note {
+        margin-top: 10px;
+        font-size: 16px;
+        color: var(--accent-color);
+    }
+
+    .courses-offer__aside {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 24px;
+    }
+
+    .courses-offer__price {
+        margin: 0;
+    }
+
+    .courses-offer__value {
+        display: block;
+        font-size: clamp(26px, 2.4vw, 36px);
+        font-weight: 600;
+        color: var(--accent-color);
+    }
+
+    .courses-offer__plan {
+        display: block;
+        margin-top: 4px;
+        font-size: 15px;
+        color: var(--text-color);
+    }
+
+    @media (max-width: 767px) {
+        .courses-offer {
+            padding: 24px;
+        }
+    }
+</style>

@@ -6,22 +6,8 @@ import { regionalHtml } from "./lib/server/regional-html";
 import { legacyContentPath } from "./lib/server/w1do/sitemap";
 import { HTML_CACHE_CONTROL, htmlCacheKey, readHtml, writeHtml } from "./lib/server/html-cache";
 import { getServiceHubs } from "./lib/server/w1do/services";
-
-// Старые адреса шаблона и файлов .html: постоянные редиректы на актуальные страницы.
-const LEGACY_REDIRECTS: Record<string, string> = {
-  "/index.html": "/",
-  "/projects": "/case",
-  "/projects.html": "/case",
-  "/team": "/about",
-  "/team.html": "/about",
-  "/faqs": "/knowledge",
-  "/faqs.html": "/knowledge",
-  "/services.html": "/services",
-  "/about.html": "/about",
-  "/pricing.html": "/pricing",
-  "/blog.html": "/blog",
-  "/testimonials.html": "/testimonials",
-};
+import { COURSES_SESSION_COOKIE } from "./lib/server/w1do/courses-auth";
+import { LEGACY_REDIRECTS } from "./lib/legacy-redirects";
 
 function legacyPagePath(path: string): string {
   return LEGACY_REDIRECTS[path] || canonicalSitePath(path);
@@ -36,10 +22,20 @@ function htmlHeaders(source?: Headers): Headers {
   return headers;
 }
 
-/** Отдаёт HTML из кеша, а промах кеширует: только 200 text/html и только для чтения. */
+/** Ответ запрещает кеширование: его нельзя ни отдавать из кеша, ни класть в него. */
+function isNoStore(response: Response): boolean {
+  return /(?:^|[\s,])no-store(?:[\s,]|$)/i.test(response.headers.get("Cache-Control") || "");
+}
+
+/**
+ * Отдаёт HTML из кеша, а промах кеширует: только 200 text/html и только для чтения.
+ * Страницы с сессией курсов и ответы с Cache-Control: no-store собраны под посетителя,
+ * поэтому общий кеш по пути к ним не применяется.
+ */
 async function cachedHtmlResponse(context: APIContext, produce: () => Promise<Response>): Promise<Response> {
   const method = context.request.method;
-  const cacheable = method === "GET" || method === "HEAD";
+  const sessionScoped = Boolean(context.cookies.get(COURSES_SESSION_COOKIE)?.value);
+  const cacheable = (method === "GET" || method === "HEAD") && !sessionScoped;
   const key = htmlCacheKey(context.url.pathname, context.url.search);
 
   if (cacheable) {
@@ -54,7 +50,7 @@ async function cachedHtmlResponse(context: APIContext, produce: () => Promise<Re
     return new Response(response.body, { status: response.status, headers: htmlHeaders(response.headers) });
   }
   const isHtml = response.headers.get("Content-Type")?.includes("text/html") ?? false;
-  if (!cacheable || response.status !== 200 || !isHtml) return response;
+  if (!cacheable || response.status !== 200 || !isHtml || isNoStore(response)) return response;
 
   const html = await response.text();
   await writeHtml(key, html);

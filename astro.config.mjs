@@ -33,6 +33,12 @@ export default defineConfig({
       RAG_API_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
       RAG_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       RAG_PROJECT_ID: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Курсы: код плана подписки и слаги коллекций CMS. Значения по умолчанию заданы
+      // в src/lib/server/w1do/courses.ts, переменные нужны для смены без правки кода.
+      COURSES_PLAN_CODE: envField.string({ context: 'server', access: 'secret', optional: true }),
+      COURSES_CATEGORIES_COLLECTION: envField.string({ context: 'server', access: 'secret', optional: true }),
+      COURSES_COLLECTION: envField.string({ context: 'server', access: 'secret', optional: true }),
+      COURSES_LESSONS_COLLECTION: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
   output: 'server',
