@@ -78,7 +78,18 @@ async function request(path: string, cursor?: string, category?: number, localiz
 }
 
 export async function getBlogPosts(category?: number): Promise<BlogPost[]> {
-  return cached(`w1do:posts:${category ?? "all"}`, { ttlMs: 300_000, staleMs: 86_400_000 }, () => loadBlogPosts(category));
+  const posts = await cached(`w1do:posts:${category ?? "all"}`, { ttlMs: 300_000, staleMs: 86_400_000 }, () => loadBlogPosts(category));
+  return posts.map(restoreDates);
+}
+
+// Из Redis кеш приходит разобранным JSON: дата публикации теряет тип Date и становится строкой.
+// Возвращаем Date на чтении, чтобы страницы блога и sitemap работали с одним типом.
+function restoreDates(post: BlogPost): BlogPost {
+  const cachedDate: unknown = post.data.pubDate;
+  if (cachedDate instanceof Date) return post;
+  const parsed = new Date(typeof cachedDate === "string" || typeof cachedDate === "number" ? cachedDate : NaN);
+  // Битое значение не роняем: подставляем эпоху, остальные поля поста остаются как есть.
+  return { ...post, data: { ...post.data, pubDate: Number.isNaN(parsed.getTime()) ? new Date(0) : parsed } };
 }
 
 async function loadBlogPosts(category?: number): Promise<BlogPost[]> {

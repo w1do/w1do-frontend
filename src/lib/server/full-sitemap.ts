@@ -6,7 +6,9 @@ import { getBlogCategories } from "./w1do/blog-categories";
 import { getCases } from "./w1do/cases";
 import { getOpenSourceProjects } from "./w1do/opensource";
 import { getServices } from "./w1do/services";
+import { getCategories as getCourseCategories, getCourses as getCourseEntries } from "./w1do/courses";
 import { mergeSitemapPages } from "./sitemap-merge.ts";
+import { LEGACY_REDIRECTS } from "../legacy-redirects";
 
 let cache: { pages: SitemapPage[]; expiresAt: number } | undefined;
 let pending: Promise<SitemapPage[]> | undefined;
@@ -22,10 +24,21 @@ export async function getFullSitemapPages(): Promise<SitemapPage[]> {
 }
 
 async function collectPages(): Promise<SitemapPage[]> {
-  const [cms, posts, categories, cases, projects, services, hubs, spokes] = await Promise.all([
+  const [cms, posts, categories, cases, projects, services, hubs, spokes, courseCategories, courseEntries] = await Promise.all([
     getCmsSitemapPages(), getBlogPosts(), getBlogCategories(), getCases(), getOpenSourceProjects(), getServices(),
     getCollection("landingCluster", ({ data }) => data.hub === true), getCollection("landingSpoke"),
+    getCourseCategories(), getCourseEntries(),
   ]);
+  // Курсы: хаб, кластеры и страницы курсов. Уроки своих URL не имеют и в карту не попадают.
+  const coursePages: SitemapPage[] = courseCategories.length ? [
+    { path: "/courses", changefreq: "weekly", priority: 0.8 },
+    ...courseCategories.map(category => ({ path: `/courses/${category.slug}`, changefreq: "weekly", priority: 0.7 })),
+    ...courseEntries.map(course => ({
+      path: `/courses/${course.categorySlug}/${course.slug}`,
+      changefreq: "monthly",
+      priority: 0.6,
+    })),
+  ] : [];
   const paths = ["/", "/about", "/contact", "/services", "/pricing", "/calculator", "/testimonials", "/knowledge", "/chat",
     "/blog", "/case", "/blog/categories", "/opensource",
     ...Array.from({ length: Math.max(0, Math.ceil(posts.length / 10) - 1) }, (_, i) => `/blog/page/${i + 2}`),
@@ -39,10 +52,13 @@ async function collectPages(): Promise<SitemapPage[]> {
   const excludedPaths = [
     ...categories.filter(category => !category.isIndex).map(category => `/blog/categories/${category.slug}`),
     ...posts.filter(post => !post.data.isIndex).map(post => post.url),
+    // Адреса из LEGACY_REDIRECTS отвечают 301, поэтому в карту сайта не попадают.
+    ...Object.keys(LEGACY_REDIRECTS),
   ];
   const postPaths = new Map(posts.map(post => [`/blog/${post.id}`, post.url]));
   return mergeSitemapPages([
     ...paths.map(path => ({ path, changefreq: "weekly", priority: path === "/" ? 1 : 0.7 })),
+    ...coursePages,
     ...cms.map(page => ({ ...page, path: postPaths.get(page.path) || page.path })),
     ...posts.filter(post => post.data.isIndex).map(post => ({ path: post.url,
       lastmod: post.data.modifiedDate || post.data.pubDate.toISOString(), changefreq: "monthly", priority: 0.7 })),

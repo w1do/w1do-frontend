@@ -4,6 +4,7 @@ import { getCollection } from "astro:content";
 import { regionalSitemap } from "../lib/server/regional-sitemap";
 import { getCmsSitemapPages } from "../lib/server/w1do/sitemap";
 import { getBlogPosts } from "../lib/server/w1do/blog";
+import { LEGACY_REDIRECTS } from "../lib/legacy-redirects";
 
 export const GET: APIRoute = async () => {
   const [cmsPages, posts, hubs, spokes] = await Promise.all([
@@ -15,6 +16,6 @@ export const GET: APIRoute = async () => {
     ...hubs.map(hub => `/${hub.id}`),
     ...spokes.map(entry => `/${entry.data.cluster}/${entry.id.split("/").pop()}`),
   ];
-  return regionalSitemap(paths.filter(path => !cmsPaths.has(path)).map(path => ({ path, changefreq: "weekly", priority: path === "/" ? 1 : 0.7 })),
+  return regionalSitemap(paths.filter(path => !cmsPaths.has(path) && !(path in LEGACY_REDIRECTS)).map(path => ({ path, changefreq: "weekly", priority: path === "/" ? 1 : 0.7 })),
     SITE_ORIGIN, true);
 };

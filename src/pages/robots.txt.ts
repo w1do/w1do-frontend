@@ -118,6 +118,7 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/
+Disallow: /courses/checkout/return
 Disallow: /node_modules/
 Disallow: /Dockerfile
 Disallow: /package.json
