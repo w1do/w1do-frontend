@@ -10,13 +10,20 @@ interface Spoke {
     url: string;
 }
 
+interface HubLink {
+    title: string;
+    description?: string;
+    url: string;
+}
+
 interface Props {
     spokes: Spoke[];
     title?: string;
     description?: string;
+    hubLink?: HubLink;
 }
 
-const { spokes, title = "Другие услуги", description } = Astro.props;
+const { spokes, title = "Другие услуги", description, hubLink } = Astro.props;
 ---
 
 {spokes.length > 0 && (
@@ -37,6 +44,15 @@ const { spokes, title = "Другие услуги", description } = Astro.props
                     delay={`${0.4 + index * 0.2}s`}
                 />
             ))}
+            {hubLink && (
+                <SpokeCard
+                    title={hubLink.title}
+                    description={hubLink.description || ""}
+                    icon="/images/icon-service-offer-list-1.svg"
+                    link={hubLink.url}
+                    delay={`${0.4 + spokes.length * 0.2}s`}
+                />
+            )}
         </div>
     </div>
 )}

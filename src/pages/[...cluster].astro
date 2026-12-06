@@ -2,21 +2,21 @@
 import { getCollection, render } from 'astro:content';
 import LandingClusterLayout from '../layouts/LandingClusterLayout.astro';
 
+const uniqueByUrl = <T extends { url: string }>(items: T[]): T[] => {
+  const urls = new Set();
+  return items.filter((item) => {
+    const normalizedUrl = item.url.replace(/\/$/, '');
+    if (urls.has(normalizedUrl)) {
+      return false;
+    }
+    urls.add(normalizedUrl);
+    return true;
+  });
+};
+
 async function getLandingPaths() {
   const hubs = await getCollection('landingCluster', ({ data }) => data.hub === true);
   const spokes = await getCollection('landingSpoke');
-
-  const uniqueByUrl = <T extends { url: string }>(items: T[]): T[] => {
-    const urls = new Set();
-    return items.filter((item) => {
-      const normalizedUrl = item.url.replace(/\/$/, '');
-      if (urls.has(normalizedUrl)) {
-        return false;
-      }
-      urls.add(normalizedUrl);
-      return true;
-    });
-  };
 
   return hubs.map((pillar) => {
     const pillarSpokes = spokes
@@ -51,14 +51,37 @@ async function getLandingPaths() {
 
 const path = Astro.params.cluster || "";
 const match = (await getLandingPaths()).find(item => item.params.cluster === path);
-const entry = match ? undefined : (await getCollection('landingSpoke')).find(item =>
+const spokeEntries = match ? [] : await getCollection('landingSpoke');
+const entry = match ? undefined : spokeEntries.find(item =>
   `${item.data.cluster}/${item.id.split('/').pop()}` === path);
 if (!match && !entry) return Astro.rewrite("/404");
 const frontmatter = match ? match.props.pillar.data : entry!.data;
 const spokes = match?.props.spokes || [];
+const siblingSpokes = entry
+  ? uniqueByUrl(
+      spokeEntries
+        .filter(({ data }) => data.cluster === entry!.data.cluster)
+        .map((item) => ({
+          title: item.data.title,
+          description: item.data.description,
+          excerpt: item.data.excerpt,
+          order: item.data.order,
+          url: `/${item.data.cluster}/${item.id.split('/').pop()}`,
+        }))
+    )
+      .filter((item) => item.url !== `/${path}`)
+      .sort((a, b) => a.order - b.order)
+  : [];
+const hub = entry
+  ? (await getCollection('landingCluster')).find((item) => item.data.hub && item.id === entry!.data.cluster)
+  : undefined;
+const hubLink = hub
+  ? { title: hub.data.title, description: hub.data.description, url: `/${hub.id}` }
+  : undefined;
 const rendered = match && match.props.pillar.body?.trim() ? await render(match.props.pillar) : null;
-const Content = rendered?.Content;
+const renderedSpoke = entry && entry.body?.trim() ? await render(entry) : null;
+const Content = rendered?.Content ?? renderedSpoke?.Content;
 ---
-<LandingClusterLayout frontmatter={frontmatter} spokes={spokes}>
+<LandingClusterLayout frontmatter={frontmatter} spokes={spokes} siblingSpokes={siblingSpokes} hubLink={hubLink}>
   {Content && <Content />}
 </LandingClusterLayout>

@@ -1,6 +1,6 @@
 # Карта компонентов
 
-Документ описывает все компоненты в `src/components/` (61 компонент). Стилевой файл `shared/VoiceInput.css` не входит в карту.
+Документ описывает все компоненты в `src/components/` (70 компонентов `.astro`/`.tsx`: 62 вне `courses/` и 8 в `courses/`). Стилевые файлы (`.css`) и `shared/VoiceInput.css` в счёт не входят; `courses/CourseAccess.css` и `courses/SubscriptionModal.css` упомянуты в разделе курсов.
 
 Ширину и центрирование секций задаёт `src/styles/sections.css`. Компоненты не задают свой `max-width` и не создают собственный `.container` для ширины; вертикальные отступы остаются за вызывающей разметкой.
 
@@ -602,14 +602,15 @@ import ServiceShowDetail from "../components/services/ServiceShowDetail.astro";
 ### services/cluster/ClusterSpokes.astro
 - **Путь**: `src/components/services/cluster/ClusterSpokes.astro`
 - **Статус**: активен (`src/layouts/ServiceLayout.astro`, `src/layouts/LandingClusterLayout.astro`)
-- **Назначение**: список дочерних страниц кластера (spokes).
-- **Props**: `spokes: Spoke[]` (required), `title?`, `description?`.
+- **Назначение**: список дочерних страниц кластера (spokes); на странице спицы — блок «Другие направления» со ссылкой на хаб.
+- **Props**: `spokes: Spoke[]` (required), `title?`, `description?`, `hubLink?: { title, description?, url }` — карточка-ссылка на хаб в конце списка.
 - **Пример**:
 ```astro
 ---
 import ClusterSpokes from "../components/services/cluster/ClusterSpokes.astro";
 ---
 <ClusterSpokes spokes={spokes} title="Смежные услуги" />
+<ClusterSpokes spokes={siblingSpokes} title="Другие направления" hubLink={{ title: "Консультации", url: "/consultation" }} />
 ```
 
 ### services/cluster/SpokeCard.astro
@@ -860,7 +861,7 @@ import CookieNotice from "../components/shared/CookieNotice.astro";
 ### shared/Footer.astro
 - **Путь**: `src/components/shared/Footer.astro`
 - **Статус**: активен
-- **Назначение**: Подвал сайта: навигация, список услуг, юридические ссылки и реквизиты.
+- **Назначение**: Подвал сайта: навигация, список услуг, юридические ссылки и реквизиты. Раздел `/vibe-coding` в подвале подписан «Вайб-кодинг».
 - **Props**: `description?: string`.
 - **Пример**:
 ```astro
@@ -873,7 +874,16 @@ import Footer from "../components/shared/Footer.astro";
 ### shared/Header.astro
 - **Путь**: `src/components/shared/Header.astro`
 - **Статус**: активен
-- **Назначение**: Шапка сайта: навигация, меню услуг из `getServiceHubs()` и выбор города.
+- **Назначение**: Шапка сайта: главная навигация, выбор города (`CitySelector`) и три mega menu с превью на общем компоненте `shared/MegaMenu.astro`.
+  - Пункты верхнего уровня: «Главная», «Услуги» (mega menu), «Консультации» (`/consultation`, mega menu), «Вайб-кодинг» (`/vibe-coding`, mega menu), «Курсы», «ИИ-агенты», «Агентство», «Кейсы», «Блог», «Контакты». Пункт «ИИ-инженерия» (`/vibe-coding`) из выпадающего меню «Агентство» убран. Ссылки «Консультация по ИИ» (`/consultation`) из «Агентства» и «Инфраструктура Claude Code» (`/consultation/claude-cursor-setup`) из «ИИ-агентов» убраны: они дублируют mega menu «Консультации».
+  - **Mega menu «Услуг»**: данные из `getServiceHubs()`; у каждой услуги иконка, заголовок, короткое описание и превью с изображением и текстом (`excerpt || description`, короткая подпись до 50 символов по границе слова). Активный пункт превью по умолчанию — `/ai-agents`.
+  - **Mega menu «Консультации»**: не хардкодится. Хаб берётся из `getCollection('landingCluster')` (`id === 'consultation'`, подпись — `breadcrumbLabel || title`, описание — `description`), спицы — из `getCollection('landingSpoke')` с фильтром `data.cluster === 'consultation'` и сортировкой по `data.order` (заголовок — `breadcrumbLabel || title`, описание — `excerpt || description`). Ссылки: хаб — `/{id}`, спица — `/{cluster}/{slug}`. Превью без изображения.
+  - **Mega menu «Вайб-кодинг»**: не хардкодится. Хаб берётся из `getCollection('landingCluster')` (`id === 'vibe-coding'`, подпись — `breadcrumbLabel || title`), спицы — из `getCollection('landingSpoke')` с фильтром `data.cluster === 'vibe-coding'` и сортировкой по `data.order`. Превью без изображения.
+  - **Общий каркас классов**: `ul.mega-menu` с модификаторами `mega-menu--services`, `mega-menu--consultations` и `mega-menu--vibe-coding`; старый класс `services-mega-menu` сохранён как алиас. Ссылки — `mega-menu-link` с `mega-menu-link__icon | __text | __title | __description`; превью — `mega-menu-preview` с `__image | __content | __title`. Старые `service-menu-*` селекторы оставлены алиасами.
+  - **Колонки**: переменная `--mega-menu-columns` выставляется компонентом inline (3 у услуг, 3 у консультаций, 2 у вайб-кодинга); ширина панели и превью общие.
+  - **Стили**: `src/styles/custom.css` (блок `.main-menu ul.mega-menu`, `mega-menu-*`, `mega-menu-preview*`). Скриптовые стили и адаптив шапки — в `<style>` самого компонента (`nav-cases`, `nav-blog`).
+  - **Превью**: скрипт в `<script>` работает для всех `.main-menu .mega-menu`: активация по `pointerenter`/`focusin`, сброс на `pointerleave`/`focusout` (по `:focus-within`/`:hover` или первому активному пункту), прокрутка превью через `--service-preview-scroll`, класс `has-preview-control`.
+  - **Адаптив**: пункты «Кейсы» (`nav-cases`) и «Блог» (`nav-blog`) скрываются на средних ширинах, чтобы меню не переполнялось; точные брейкпоинты — в `<style>` компонента.
 - **Props**: нет.
 - **Пример**:
 ```astro
@@ -881,6 +891,40 @@ import Footer from "../components/shared/Footer.astro";
 import Header from "../components/shared/Header.astro";
 ---
 <Header />
+```
+
+### shared/MegaMenu.astro
+- **Путь**: `src/components/shared/MegaMenu.astro`
+- **Статус**: активен (`src/components/shared/Header.astro` — «Услуги», «Консультации», «Вайб-кодинг»)
+- **Назначение**: Мегаменю шапки: сетка ссылок с заголовком и коротким описанием и превью активного пункта. Разметка и классы совпадают с текущими `.mega-menu*` из `src/styles/custom.css`, поэтому стили работают без переписывания; `--mega-menu-columns` задаётся inline на `ul`. Описание в ссылке сокращается до 50 символов по границе слова, полное описание выводится в превью. Активацию превью при hover/focus выполняет скрипт из `shared/Header.astro` (по `is-preview-active` и `has-preview-control`).
+- **Props**:
+
+| Пропс | Тип | Обязательный | Значение по умолчанию |
+|---|---|---|---|
+| items | `{ title: string; description?: string; link: string; icon?: string; image?: string }[]` | да | — |
+| columns | number | нет | 3 |
+| menuClass | string | нет | — |
+| preview | boolean | нет | true |
+| previewDefault | number | нет | 0 |
+
+- **Пример**:
+```astro
+---
+import MegaMenu from "../components/shared/MegaMenu.astro";
+---
+<ul class="navbar-nav">
+  <li class="nav-item submenu has-mega-menu">
+    <a class="nav-link" href="/consultation">Консультации</a>
+    <MegaMenu
+      items={[
+        { title: "Консультации", link: "/consultation", description: "Разбираем задачу и данные." },
+        { title: "Онлайн-консультация", link: "/consultation/online-ai-consultation" },
+      ]}
+      columns={3}
+      menuClass="mega-menu--consultations"
+    />
+  </li>
+</ul>
 ```
 
 ### shared/JsonLd.astro
@@ -1027,6 +1071,132 @@ import FaqSidebar from "../components/shared/faq/FaqSidebar.astro";
 ---
 <FaqSidebar categories={categories} />
 ```
+
+---
+
+## courses/ — раздел курсов по ИИ
+
+Компоненты раздела `/courses`. Данные приходят из серверного слоя `src/lib/server/w1do/courses.ts`, на страницах передаются готовыми пропсами. Все перечисленные компоненты активны и используются страницами `src/pages/courses/`.
+
+### courses/ClusterHero.astro
+- **Путь**: `src/components/courses/ClusterHero.astro`
+- **Статус**: активен — `courses/[category]/index.astro`, `courses/[category]/[course].astro`.
+- **Назначение**: заголовок кластера (категории) и вводный текст.
+- **Props**:
+  - `description: string` — required, описание кластера.
+  - `intro?: string` — опционально, вступительный абзац.
+  - `meta?: string[]` — опционально, строки мета-информации (количество курсов, уровни).
+- **Пример**:
+  ```astro
+  <ClusterHero description={category.description} intro={category.intro} meta={[coursesCountLabel(courses.length)]} />
+  ```
+
+### courses/CourseCard.astro
+- **Путь**: `src/components/courses/CourseCard.astro`
+- **Статус**: активен — `courses/index.astro`, `courses/[category]/index.astro`, `courses/[category]/[course].astro`.
+- **Назначение**: карточка курса в сетке (номер, название, описание, ссылка).
+- **Props**:
+  - `title: string` — required.
+  - `description: string` — required.
+  - `link: string` — required, URL курса.
+  - `no?: string` — опционально, номер в карточке.
+  - `meta?: string[]` — опционально, строки мета-информации.
+  - `delay?: string` — опционально, задержка анимации появления.
+- **Пример**:
+  ```astro
+  <CourseCard no="01" title={course.title} description={course.summary ?? course.description} link={`/courses/${category.slug}/${course.slug}`} meta={[lessonsCountLabel(course.lessonSlugs.length)]} />
+  ```
+
+### courses/EmptyClusterNotice.astro
+- **Путь**: `src/components/courses/EmptyClusterNotice.astro`
+- **Статус**: активен — `courses/[category]/index.astro` (состояние «кластер без курсов»).
+- **Назначение**: заглушка для кластера без опубликованных курсов со ссылкой назад в хаб.
+- **Props** (все опциональные):
+  - `title?: string` — заголовок.
+  - `description?: string` — текст.
+  - `note?: string` — пояснение, например про видео.
+  - `hubLink?: string` — ссылка на хаб.
+  - `hubLabel?: string` — текст ссылки на хаб.
+- **Пример**:
+  ```astro
+  <EmptyClusterNotice title="Скоро добавится видео" hubLink="/courses" hubLabel="Все курсы" />
+  ```
+
+### courses/LessonList.astro
+- **Путь**: `src/components/courses/LessonList.astro`
+- **Статус**: активен — `courses/[category]/[course].astro`.
+- **Назначение**: программа курса: список уроков. Первый бесплатный урок выводится полностью (текст и видео), платные — через `LessonLock`. Тело платного урока и ссылка на видео в список не передаются.
+- **Props**:
+  - `lessons: PublicLesson[]` — required, уроки в публичном виде из `publicLessonView`.
+  - `categorySlug: string` — required.
+  - `courseSlug: string` — required.
+  - `planCode: string` — required, код плана для модалки подписки.
+  - `priceLabel: string` — required, например «2 500 ₽/мес».
+  - `grantsAccess?: boolean` — опционально, `false` (по умолчанию): доступ к платным урокам есть у подписчика.
+  - `videoNote?: string` — опционально, текст при пустом видео.
+  - `title?: string` — опционально, заголовок списка.
+- **Пример**:
+  ```astro
+  <LessonList lessons={lessons} categorySlug={category.slug} courseSlug={course.slug} planCode={plan.code} priceLabel={subscriptionPriceLabel(plan)} grantsAccess={access.subscription?.grantsAccess} videoNote={VIDEO_SOON_NOTE} />
+  ```
+
+### courses/LessonLock.astro
+- **Путь**: `src/components/courses/LessonLock.astro`
+- **Статус**: активен — внутри `LessonList.astro` для платных уроков.
+- **Назначение**: блок-замок на месте платного урока с CTA на оформление подписки. Клик открывает `SubscriptionModal` через `CourseAccess`.
+- **Props**:
+  - `planCode: string` — required.
+  - `priceLabel: string` — required.
+  - `title?: string` — опционально, заголовок блока.
+  - `note?: string` — опционально, пояснение.
+  - `ctaLabel?: string` — опционально, текст кнопки.
+- **Пример**:
+  ```astro
+  <LessonLock planCode={plan.code} priceLabel="2 500 ₽/мес" />
+  ```
+
+### courses/SubscriptionOffer.astro
+- **Путь**: `src/components/courses/SubscriptionOffer.astro`
+- **Статус**: активен — `courses/index.astro`, `courses/[category]/index.astro`, `courses/[category]/[course].astro`.
+- **Назначение**: блок оффера подписки с ценой плана и CTA.
+- **Props**:
+  - `plan: CoursesPlan` — required, план из `getCoursesPlan()`.
+  - `title?: string` — опционально.
+  - `description?: string` — опционально.
+  - `note?: string` — опционально.
+  - `ctaLabel?: string` — опционально.
+  - `headingId?: string` — опционально, `id` заголовка для `aria-labelledby`.
+- **Пример**:
+  ```astro
+  <SubscriptionOffer plan={plan} headingId="subscription-offer" />
+  ```
+
+### courses/CourseAccess.tsx
+- **Путь**: `src/components/courses/CourseAccess.tsx`
+- **Стили**: `src/components/courses/CourseAccess.css`
+- **Статус**: активен — React-остров `client:load` на `courses/index.astro`, `courses/[category]/index.astro`, `courses/[category]/[course].astro`. На `courses/checkout/return.astro` не подключён.
+- **Назначение**: клиентский остров доступа. Запрашивает `GET /api/courses/access`, на странице курса открывает платные уроки через `POST /api/courses/lesson`, открывает `SubscriptionModal` по клику на `LessonLock`.
+- **Props**:
+  - `returnPath?: string` — опционально, путь возврата после оформления подписки (по умолчанию текущая страница).
+- **Пример**:
+  ```astro
+  <CourseAccess client:load returnPath={pagePath} />
+  ```
+
+### courses/SubscriptionModal.tsx
+- **Путь**: `src/components/courses/SubscriptionModal.tsx`
+- **Стили**: `src/components/courses/SubscriptionModal.css`
+- **Статус**: активен — рендерится внутри `CourseAccess.tsx`, отдельно не подключается.
+- **Назначение**: модалка входа или регистрации посетителя и оформления подписки. Оформление через `POST /api/courses/subscribe` с `planCode` и `return_url`.
+- **Props** (внутренние, передаёт `CourseAccess`):
+  - `open: boolean` — required.
+  - `planCode: string` — required.
+  - `plan?: CoursesPlan` — опционально.
+  - `access: CoursesAccess | null` — required.
+  - `returnPath: string` — required.
+  - `onClose: () => void` — required.
+  - `refreshAccess: () => Promise<CoursesAccess | null>` — required.
+  - `onAccessGranted: (access: CoursesAccess) => void` — required.
 
 ---
 

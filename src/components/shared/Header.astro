@@ -1,28 +1,59 @@
 ---
+import { getCollection } from 'astro:content';
 import { getServiceHubs } from '../../lib/server/w1do/services';
 import CitySelector from './CitySelector.astro';
-
-function shortDescription(description: string): string {
-    const normalized = description.replace(/\s+/g, ' ').trim();
-    const graphemes = Array.from(new Intl.Segmenter('ru', { granularity: 'grapheme' }).segment(normalized),
-        ({ segment }) => segment);
-
-    if (graphemes.length <= 50) return normalized;
-
-    const excerpt = graphemes.slice(0, 49).join('').trimEnd();
-    const lastWordBoundary = excerpt.lastIndexOf(' ');
-
-    return `${lastWordBoundary > 0 ? excerpt.slice(0, lastWordBoundary) : excerpt}…`;
-}
+import MegaMenu from './MegaMenu.astro';
 
 const services = (await getServiceHubs()).map((service) => ({
     title: service.title,
     link: service.url,
     image: service.image,
     description: service.excerpt || service.description,
-    shortDescription: shortDescription(service.excerpt || service.description),
 }));
-const defaultService = services.find((service) => service.link === '/ai-agents') || services[0];
+const defaultServiceIndex = Math.max(services.findIndex((service) => service.link === '/ai-agents'), 0);
+
+const landingClusters = await getCollection('landingCluster');
+const landingSpokes = await getCollection('landingSpoke');
+
+const vibeCodingHub = landingClusters.find((entry) => entry.id === 'vibe-coding');
+const vibeCodingSpokes = landingSpokes
+    .filter((entry) => entry.data.cluster === 'vibe-coding')
+    .sort((first, second) => first.data.order - second.data.order);
+
+const vibeCoding = [
+    ...(vibeCodingHub
+        ? [{
+            title: vibeCodingHub.data.breadcrumbLabel || vibeCodingHub.data.title,
+            description: vibeCodingHub.data.description,
+            link: `/${vibeCodingHub.id}`,
+        }]
+        : []),
+    ...vibeCodingSpokes.map((entry) => ({
+        title: entry.data.title,
+        description: entry.data.excerpt || entry.data.description,
+        link: `/${entry.data.cluster}/${entry.id.split('/').pop()}`,
+    })),
+];
+
+const consultationHub = landingClusters.find((entry) => entry.id === 'consultation');
+const consultationSpokes = landingSpokes
+    .filter((entry) => entry.data.cluster === 'consultation')
+    .sort((first, second) => first.data.order - second.data.order);
+
+const consultations = [
+    ...(consultationHub
+        ? [{
+            title: consultationHub.data.breadcrumbLabel || consultationHub.data.title,
+            description: consultationHub.data.description,
+            link: `/${consultationHub.id}`,
+        }]
+        : []),
+    ...consultationSpokes.map((entry) => ({
+        title: entry.data.breadcrumbLabel || entry.data.title,
+        description: entry.data.excerpt || entry.data.description,
+        link: `/${entry.data.cluster}/${entry.id.split('/').pop()}`,
+    })),
+];
 ---
 <!-- Header Start -->
 <header class="main-header">
@@ -41,41 +72,26 @@ const defaultService = services.find((service) => service.link === '/ai-agents')
                         <ul class="navbar-nav mr-auto" id="menu">
                             <li class="nav-item nav-home"><a class="nav-link" href="/">Главная</a></li>
                             <li class="nav-item submenu has-mega-menu"><a class="nav-link" href="/services">Услуги</a>
-                                <ul class="services-mega-menu">
-                                    {services.map((service) => (
-                                        <li class:list={['nav-item', { 'is-preview-active': service === defaultService }]}>
-                                            <a class="nav-link service-menu-link" href={service.link}>
-                                                <span class="service-menu-link__icon" aria-hidden="true">
-                                                    {service.image && <img src={service.image} alt="" loading="lazy" />}
-                                                </span>
-                                                <span class="service-menu-link__text">
-                                                    <span class="service-menu-link__title">{service.title}</span>
-                                                    {service.shortDescription && (
-                                                        <span class="service-menu-link__description">{service.shortDescription}</span>
-                                                    )}
-                                                </span>
-                                            </a>
-                                            <div class="service-menu-preview">
-                                                {service.image && (
-                                                    <div class="service-menu-preview__image">
-                                                        <img src={service.image} alt="" loading="lazy" />
-                                                    </div>
-                                                )}
-                                                <div class="service-menu-preview__content">
-                                                    <span class="service-menu-preview__title">{service.title}</span>
-                                                    {service.description && <p>{service.description}</p>}
-                                                </div>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
+                                <MegaMenu
+                                    items={services}
+                                    columns={3}
+                                    menuClass="mega-menu--services services-mega-menu"
+                                    previewDefault={defaultServiceIndex}
+                                />
                             </li>
+                            <li class="nav-item submenu has-mega-menu"><a class="nav-link" href="/consultation">Консультации</a>
+                                <MegaMenu items={consultations} columns={3} menuClass="mega-menu--consultations" />
+                            </li>
+                            <li class="nav-item submenu has-mega-menu"><a class="nav-link" href="/vibe-coding">Вайб-кодинг</a>
+                                <MegaMenu items={vibeCoding} columns={2} menuClass="mega-menu--vibe-coding" />
+                            </li>
+                            <li class="nav-item"><a class="nav-link" href="/courses">Курсы</a></li>
                             <li class="nav-item submenu"><a class="nav-link" href="/ai-agents">ИИ-агенты</a>
                                 <ul>
                                     <li class="nav-item"><a class="nav-link" href="/ai-agents">Разработка ИИ-агентов</a></li>
                                     <li class="nav-item"><a class="nav-link" href="/services/ai-solution-architecture/ai-agent-development">Разработка agent harness</a></li>
-                                    <li class="nav-item"><a class="nav-link" href="/consultation/claude-cursor-setup">Инфраструктура Claude Code</a></li>
                                     <li class="nav-item"><a class="nav-link" href="/ai-agents/ai-agent-implementation">Внедрение в процессы</a></li>
+                                    <li class="nav-item"><a class="nav-link" href="/vnedrenie-ii">Внедрение ИИ</a></li>
                                 </ul>
                             </li>
                             <li class="nav-item submenu"><a class="nav-link" href="/about">Агентство</a>
@@ -83,15 +99,13 @@ const defaultService = services.find((service) => service.link === '/ai-agents')
                                     <li class="nav-item"><a class="nav-link" href="/about">Об AiCRAFT</a></li>
                                     <li class="nav-item"><a class="nav-link" href="/pricing">Цены</a></li>
                                     <li class="nav-item"><a class="nav-link" href="/calculator">Калькулятор</a></li>
-                                    <li class="nav-item"><a class="nav-link" href="/consultation">Консультация по ИИ</a></li>
-                                    <li class="nav-item"><a class="nav-link" href="/vibe-coding">ИИ-инженерия</a></li>
                                     <li class="nav-item"><a class="nav-link" href="/ai-training">Обучение разработке с ИИ</a></li>
                                     <li class="nav-item"><a class="nav-link" href="/opensource">Открытые проекты</a></li>
                                     <li class="nav-item"><a class="nav-link" href="/knowledge">База знаний</a></li>
                                 </ul>
                             </li>
-                            <li class="nav-item"><a class="nav-link" href="/case">Кейсы</a></li>
-                            <li class="nav-item"><a class="nav-link" href="/blog">Блог</a></li>
+                            <li class="nav-item nav-cases"><a class="nav-link" href="/case">Кейсы</a></li>
+                            <li class="nav-item nav-blog"><a class="nav-link" href="/blog">Блог</a></li>
                             <li class="nav-item nav-contact"><a class="nav-link" href="/contact">Контакты</a></li>
                         </ul>
                     </div>
@@ -113,7 +127,7 @@ const defaultService = services.find((service) => service.link === '/ai-agents')
 <!-- Header End -->
 
 <script>
-    document.querySelectorAll<HTMLElement>('.main-menu .services-mega-menu').forEach((menu) => {
+    document.querySelectorAll<HTMLElement>('.main-menu .mega-menu').forEach((menu) => {
         const items = Array.from(menu.querySelectorAll<HTMLElement>(':scope > li'));
         const defaultItem = items.find((item) => item.classList.contains('is-preview-active')) || null;
 
@@ -209,7 +223,22 @@ const defaultService = services.find((service) => service.link === '/ai-agents')
         }
 
         header.main-header .header-sticky #menu > .nav-item {
-            margin-inline: 6px;
+            margin-inline: 2px;
         }
+    }
+
+    @media (min-width: 992px) and (max-width: 1199px) {
+        #menu > .nav-blog,
+        #menu > .nav-cases { display: none; }
+    }
+
+    @media (min-width: 992px) and (max-width: 1339px) {
+        #menu > .nav-blog { display: none; }
+    }
+
+    @media (min-width: 992px) and (max-width: 1599px) {
+        header.main-header .header-sticky #menu > .nav-item { margin-inline: 0; }
+        #menu > .nav-item > .nav-link { padding-inline: 5px !important; }
+        header.main-header .header-sticky .main-menu .nav-menu-wrapper { margin-left: 16px; }
     }
 </style>

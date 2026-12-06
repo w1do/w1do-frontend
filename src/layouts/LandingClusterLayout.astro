@@ -28,7 +28,7 @@ import Section from "../components/shared/Section.astro";
 import PartnerCardsBlock from "../components/partner/PartnerCardsBlock.astro";
 import { getStartingProjectOffer } from "../lib/service-pricing";
 
-const { frontmatter, spokes = [] } = Astro.props;
+const { frontmatter, spokes = [], siblingSpokes = [], hubLink } = Astro.props;
 const {
   seo,
   title,
@@ -53,6 +53,7 @@ const {
   spokesDescription,
   cta = {},
   seoBlock = {},
+  projects = {},
   pricing: customPricing,
   faqs: customFaqs,
   faqsSubTitle,
@@ -101,7 +102,20 @@ const faqJsonLd = Array.isArray(customFaqs) && customFaqs.length
       }))
     }
   : null;
-const pageSchemas = [serviceSchema, breadcrumbSchema(breadcrumbTrail), faqJsonLd].filter(Boolean);
+const spokesJsonLd = spokes.length > 0
+  ? {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": spokesTitle ?? "Направления",
+      "itemListElement": spokes.map((spoke: { title: string; url: string }, index: number) => ({
+        "@type": "ListItem",
+        "position": index + 1,
+        "name": spoke.title,
+        "url": new URL(spoke.url, SITE_ORIGIN).href
+      }))
+    }
+  : null;
+const pageSchemas = [serviceSchema, breadcrumbSchema(breadcrumbTrail), faqJsonLd, spokesJsonLd].filter(Boolean);
 ---
 
 <Layout title={metaTitle} description={metaDescription} keywords={keywords} image={image} schema={pageSchemas}>
@@ -211,6 +225,21 @@ const pageSchemas = [serviceSchema, breadcrumbSchema(breadcrumbTrail), faqJsonLd
     </>
   )}
 
+  {siblingSpokes && siblingSpokes.length > 0 && (
+    <>
+      <Spacer height="120px" />
+      <Section>
+        <ClusterSpokes
+          spokes={siblingSpokes}
+          title={spokesTitle || "Другие направления"}
+          description={spokesDescription}
+          hubLink={hubLink}
+        />
+      </Section>
+      <Spacer height="120px" />
+    </>
+  )}
+
   {pricingVariant === "consultation" && <ConsultationPricing />}
   {pricingVariant === "hire" && <HirePricing />}
   {pricingVariant === "training" && <TrainingPricing />}
@@ -245,7 +274,11 @@ const pageSchemas = [serviceSchema, breadcrumbSchema(breadcrumbTrail), faqJsonLd
   {showProjects && (
     <>
       <Spacer height="120px" />
-      <Projects />
+      <Projects
+        subTitle={projects.subTitle || undefined}
+        title={projects.title || undefined}
+        description={projects.description || undefined}
+      />
       <Spacer height="120px" />
     </>
   )}

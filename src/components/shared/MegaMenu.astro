@@ -1,0 +1,87 @@
+---
+/**
+ * Мегаменю шапки: сетка ссылок с превью активного пункта.
+ * Разметка и классы совпадают с `src/styles/custom.css` (`.mega-menu*`), вид задаёт CSS.
+ */
+export interface MegaMenuItem {
+    title: string;
+    description?: string;
+    link: string;
+    icon?: string;
+    image?: string;
+}
+
+interface Props {
+    items: MegaMenuItem[];
+    /** Колонок в сетке; попадает в `--mega-menu-columns`. */
+    columns?: number;
+    /** Дополнительные классы `ul.mega-menu`. */
+    menuClass?: string;
+    /** Превью активного пункта. */
+    preview?: boolean;
+    /** Индекс пункта с активным превью по умолчанию. */
+    previewDefault?: number;
+}
+
+const {
+    items,
+    columns = 3,
+    menuClass,
+    preview = true,
+    previewDefault = 0,
+} = Astro.props;
+
+function shortDescription(description: string): string {
+    const normalized = description.replace(/\s+/g, ' ').trim();
+    const graphemes = Array.from(new Intl.Segmenter('ru', { granularity: 'grapheme' }).segment(normalized),
+        ({ segment }) => segment);
+
+    if (graphemes.length <= 50) return normalized;
+
+    const excerpt = graphemes.slice(0, 49).join('').trimEnd();
+    const lastWordBoundary = excerpt.lastIndexOf(' ');
+
+    return `${lastWordBoundary > 0 ? excerpt.slice(0, lastWordBoundary) : excerpt}…`;
+}
+
+const activeIndex = items.length
+    ? Math.min(Math.max(previewDefault, 0), items.length - 1)
+    : -1;
+---
+
+<ul class:list={['mega-menu', menuClass]} style={`--mega-menu-columns: ${columns}`}>
+    {items.map((item, index) => {
+        const icon = item.icon || item.image;
+
+        return (
+            <li class:list={['nav-item', { 'is-preview-active': preview && index === activeIndex }]}>
+                <a class="nav-link mega-menu-link" href={item.link}>
+                    {icon && (
+                        <span class="mega-menu-link__icon" aria-hidden="true">
+                            <img src={icon} alt="" loading="lazy" />
+                        </span>
+                    )}
+                    <span class="mega-menu-link__text">
+                        <span class="mega-menu-link__title">{item.title}</span>
+                        {item.description && (
+                            <span class="mega-menu-link__description">{shortDescription(item.description)}</span>
+                        )}
+                    </span>
+                </a>
+                {preview && (
+                    <div class="mega-menu-preview">
+                        {item.image && (
+                            <div class="mega-menu-preview__image">
+                                <img src={item.image} alt="" loading="lazy" />
+                            </div>
+                        )}
+                        <div class="mega-menu-preview__content">
+                            <span class="mega-menu-preview__title">{item.title}</span>
+                            {item.description && <p>{item.description}</p>}
+                        </div>
+                    </div>
+                )}
+            </li>
+        );
+    })}
+</ul>
