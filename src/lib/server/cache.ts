@@ -25,7 +25,7 @@ const DEFAULT_TTL_MS = 300_000;
 const DEFAULT_STALE_MS = 86_400_000;
 const MAX_MEMORY_ENTRIES = 500;
 const REDIS_TIMEOUT_MS = 250;
-const REDIS_PREFIX = "aicraft:cache:v1:";
+const REDIS_PREFIX = "aicraft:cache:v2:";
 
 const memory = new Map<string, MemoryEntry>();
 const inflight = new Map<string, Promise<unknown>>();
