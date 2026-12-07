@@ -4,6 +4,8 @@ interface Props {
 	title?: string;
 	description?: string;
 	keywords?: string;
+	ogTitle?: string;
+	ogDescription?: string;
 	image?: string;
 	canonical?: string;
 	robots?: string;
@@ -44,6 +46,8 @@ const {
     title: suppliedTitle,
     description: suppliedDescription,
     keywords: suppliedKeywords,
+    ogTitle: suppliedOgTitle,
+    ogDescription: suppliedOgDescription,
     image: suppliedImage,
     canonical: suppliedCanonical,
     robots: suppliedRobots,
@@ -63,8 +67,8 @@ const robots = /\bnoindex\b/i.test(suppliedRobots || "") ? suppliedRobots
     : suppliedRobots || citySeo?.robots;
 const canonical = region ? new URL(cityPath(region.city.slug, region.defaultCitySlug), SITE_ORIGIN).href
     : suppliedCanonical || new URL(pagePath, SITE_ORIGIN).href;
-const ogTitle = brandName((isCityHome && metadataCitySeo?.og_title) || title);
-const ogDescription = brandName((isCityHome && metadataCitySeo?.og_description) || description);
+const ogTitle = brandName((isCityHome && metadataCitySeo?.og_title) || suppliedOgTitle || title);
+const ogDescription = brandName((isCityHome && metadataCitySeo?.og_description) || suppliedOgDescription || description);
 let image = (isCityHome ? metadataCitySeo?.og_image : undefined) || suppliedImage || DEFAULT_OG_IMAGE;
 if (image.startsWith("/images/og-")) image = DEFAULT_OG_IMAGE;
 if (image.startsWith("/images/blog/") && image.endsWith(".svg")) {

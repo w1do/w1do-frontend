@@ -2,6 +2,7 @@
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
 import { parseFragment, serialize, type DefaultTreeAdapterMap } from "parse5";
 import { canonicalCmsHtml } from "../../lib/server/regional-html";
+import { faqToAccordion } from "../../lib/server/blog-faq";
 import { getBlogCanonicalPaths, getBlogPostBySlug } from "../../lib/server/w1do/blog";
 import BlogLayout from "../../layouts/BlogLayout.astro";
 import Layout from "../../layouts/Layout.astro";
@@ -47,6 +48,7 @@ if (!entry) Astro.response.status = failed ? 502 : 404;
 const processor = entry ? await createMarkdownProcessor() : undefined;
 let bodyHtml = entry && processor ? (await processor.render(entry.body)).code : "";
 const sections: Array<{ id: string; title: string }> = [];
+let faq: Array<{ question: string; answer: string }> = [];
 if (entry) {
   bodyHtml = canonicalCmsHtml(bodyHtml, entry.url, await getBlogCanonicalPaths());
   const fallbackIds = new Map<string, string>();
@@ -56,6 +58,7 @@ if (entry) {
     if (title && sectionIdPattern.test(id) && !fallbackIds.has(title)) fallbackIds.set(title, id);
   }
   const fragment = parseFragment(bodyHtml);
+  faq = faqToAccordion(fragment, entry.id).items;
   const elements = [...htmlElements(fragment)];
   const headings = elements.filter((element) => headingTagPattern.test(element.tagName));
   const explicitHeadings = new Map<HtmlElement, string>();
@@ -80,7 +83,7 @@ if (entry) {
     sectionHeadings.set(id, heading);
     if (title) sections.push({ id, title });
   }
-  if (sectionHeadings.size) {
+  if (sectionHeadings.size || faq.length) {
     for (const element of elements) {
       element.attrs = element.attrs.filter((attribute) => {
         const heading = attribute.name === "id" && sectionHeadings.get(attribute.value);
@@ -93,7 +96,7 @@ if (entry) {
 ---
 
 {entry ? (
-  <BlogLayout frontmatter={entry.data}>
+  <BlogLayout frontmatter={entry.data} faqItems={faq}>
     {sections.length > 0 && (
       <nav class="article-toc" aria-label="Содержание статьи">
         <p class="article-toc__title">Содержание</p>

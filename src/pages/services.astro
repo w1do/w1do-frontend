@@ -20,7 +20,7 @@ import Testimonials from "../components/Testimonials.astro";
 import Cta from "../components/Cta.astro";
 import SeoBlock from "../components/shared/SeoBlock.astro";
 import Section from "../components/shared/Section.astro";
-import { formatRubleAmount, STARTING_PROJECT_PRICE } from "../lib/pricing";
+import { formatRubleAmount, STARTING_AUDIT_PRICE } from "../lib/pricing";
 
 const entries = await getServiceHubs();
 const services = entries.map((service) => ({
@@ -186,7 +186,7 @@ const offerFormId = "services-offer-request";
         benefit2Desc="Если в справочнике нет ответа или клиент сообщает противоречивые данные, агент передаёт вопрос сотруднику вместе с историей обращения."
         priceTitle="Аудит процесса"
         priceDesc="Начинаем с разбора одной операции: фиксируем шаги, данные и критерии результата, чтобы проверить сценарий до разработки."
-        priceValue={formatRubleAmount(STARTING_PROJECT_PRICE)}
+        priceValue={formatRubleAmount(STARTING_AUDIT_PRICE)}
     />
     <Process
         subTitle="Порядок работы"

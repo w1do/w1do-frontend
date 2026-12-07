@@ -13,6 +13,9 @@ import { LEGACY_REDIRECTS } from "../legacy-redirects";
 let cache: { pages: SitemapPage[]; expiresAt: number } | undefined;
 let pending: Promise<SitemapPage[]> | undefined;
 
+// Страницы пагинации блога отдают robots noindex,follow, поэтому в карту сайта не входят.
+const BLOG_PAGINATION_PATH = /^\/blog\/page\/\d+$/;
+
 export async function getFullSitemapPages(): Promise<SitemapPage[]> {
   if (cache && cache.expiresAt > Date.now()) return cache.pages;
   if (pending) return pending;
@@ -41,14 +44,19 @@ async function collectPages(): Promise<SitemapPage[]> {
   ] : [];
   const paths = ["/", "/about", "/contact", "/services", "/pricing", "/calculator", "/testimonials", "/knowledge", "/chat",
     "/blog", "/case", "/blog/categories", "/opensource",
-    ...Array.from({ length: Math.max(0, Math.ceil(posts.length / 10) - 1) }, (_, i) => `/blog/page/${i + 2}`),
     ...categories.filter(category => category.isIndex).map(category => `/blog/categories/${category.slug}`),
     ...cases.map(entry => `/case/${encodeURIComponent(entry.id)}`),
     ...projects.map(entry => `/opensource/${encodeURIComponent(entry.id)}`),
-    ...services.map(service => service.url),
     ...hubs.map(hub => `/${hub.id}`),
     ...spokes.map(entry => `/${entry.data.cluster}/${entry.id.split("/").pop()}`),
   ];
+  // Дата обновления услуги приходит из CMS; без неё lastmod не выводится.
+  const servicePages: SitemapPage[] = services.map(service => ({
+    path: service.url,
+    ...(service.updatedAt ? { lastmod: service.updatedAt } : {}),
+    changefreq: "weekly",
+    priority: 0.7,
+  }));
   const excludedPaths = [
     ...categories.filter(category => !category.isIndex).map(category => `/blog/categories/${category.slug}`),
     ...posts.filter(post => !post.data.isIndex).map(post => post.url),
@@ -58,8 +66,10 @@ async function collectPages(): Promise<SitemapPage[]> {
   const postPaths = new Map(posts.map(post => [`/blog/${post.id}`, post.url]));
   return mergeSitemapPages([
     ...paths.map(path => ({ path, changefreq: "weekly", priority: path === "/" ? 1 : 0.7 })),
+    ...servicePages,
     ...coursePages,
-    ...cms.map(page => ({ ...page, path: postPaths.get(page.path) || page.path })),
+    ...cms.filter(page => !BLOG_PAGINATION_PATH.test(page.path))
+      .map(page => ({ ...page, path: postPaths.get(page.path) || page.path })),
     ...posts.filter(post => post.data.isIndex).map(post => ({ path: post.url,
       lastmod: post.data.modifiedDate || post.data.pubDate.toISOString(), changefreq: "monthly", priority: 0.7 })),
   ], excludedPaths);

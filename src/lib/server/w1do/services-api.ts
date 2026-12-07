@@ -9,6 +9,8 @@ export interface ServiceApiEntry {
   slug?: string;
   seo_title?: string | null;
   seo_description?: string | null;
+  // Дата обновления записи. CMS отдаёт её не во всех версиях API, поэтому поле опциональное.
+  updated_at?: string | null;
   values?: Record<string, unknown>;
 }
 

@@ -1,6 +1,7 @@
 ---
 import { brandName } from "../lib/brand";
 import { SITE_ORIGIN } from "../lib/regions";
+import { mergeJsonLd } from "../lib/seo";
 import { getStartingProjectOffer } from "../lib/service-pricing";
 import Layout from "./Layout.astro";
 import Header from "../components/shared/Header.astro";
@@ -21,6 +22,8 @@ const { frontmatter, spokes } = Astro.props;
 
 const seoTitle = brandName(frontmatter.seo?.title || frontmatter.title);
 const seoDescription = brandName(frontmatter.seo?.description || frontmatter.description);
+const seoCanonical = frontmatter.seoCanonical ? new URL(frontmatter.seoCanonical, SITE_ORIGIN).href : undefined;
+const seoKeywords = frontmatter.seoKeywords?.join(", ") || undefined;
 
 const breadcrumbItems = [
     { label: "Главная", href: "/" },
@@ -80,10 +83,20 @@ const faqSchema = frontmatter.faqs && frontmatter.faqs.length > 0 ? {
     }))
 } : null;
 
-const schema = [serviceSchema, breadcrumbSchema, faqSchema].filter(Boolean);
+const schema = mergeJsonLd([serviceSchema, breadcrumbSchema, faqSchema], frontmatter.seoJsonLd);
 ---
 
-<Layout title={seoTitle} description={seoDescription} schema={schema} image={frontmatter.image}>
+<Layout
+    title={seoTitle}
+    description={seoDescription}
+    ogTitle={frontmatter.seoOgTitle}
+    ogDescription={frontmatter.seoOgDescription}
+    keywords={seoKeywords}
+    canonical={seoCanonical}
+    robots={frontmatter.seoRobots}
+    schema={schema}
+    image={frontmatter.seoOgImage || frontmatter.image}
+>
     <Header/>
     <Breadcrumbs title={frontmatter.title} breadcrumbItems={breadcrumbItems}/>
     {startingOffer && <ServicePriceNote offer={startingOffer} cluster={frontmatter.cluster} />}

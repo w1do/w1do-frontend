@@ -127,6 +127,8 @@ Disallow: /package-lock.json
 # Яндекс: не индексировать дубли с UTM-метками
 Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&yclid&gclid /
 
+# Объявляем только индекс: он ссылается на sitemap.xml, где собраны все URL сайта.
+# Живые карты sitemap-0, blog-, case-, cms- и content-sitemap — legacy-дубли sitemap.xml, в индексе их нет.
 Sitemap: ${SITE_ORIGIN}/sitemap-index.xml
 `;
 

@@ -1,5 +1,7 @@
-export const STARTING_CONSULTATION_PRICE = 2500;
-export const STARTING_PROJECT_PRICE = 5000;
+/** Аудит — единственная услуга с ценой ниже 15 000 ₽. */
+export const STARTING_AUDIT_PRICE = 5000;
+export const STARTING_CONSULTATION_PRICE = 15000;
+export const STARTING_PROJECT_PRICE = 15000;
 export const INDIVIDUAL_PRICE_LABEL = "Индивидуально";
 
 export type PriceUnit = "project" | "month";
@@ -32,7 +34,7 @@ export const PACKAGES: PricingPackage[] = [
     {
         id: "audit",
         name: "Аудит процесса и оценка ИИ",
-        priceFrom: STARTING_CONSULTATION_PRICE,
+        priceFrom: STARTING_AUDIT_PRICE,
         unit: "project",
         term: "1–3 дня",
         description: "Разбираем процесс, находим точку роста и считаем эффект до разработки.",
@@ -69,7 +71,7 @@ export const PACKAGES: PricingPackage[] = [
         audience: "Если ещё не выбрали, что автоматизировать",
         icon: "/images/icon-pricing-1.svg",
         ctaLabel: "Заказать аудит",
-        priceNote: "Аудит стоит от 2 500 ₽ и занимает 1–3 дня. Интеграции, лицензии и эксплуатация в эту сумму не входят.",
+        priceNote: "Аудит стоит от 5 000 ₽ и занимает 1–3 дня. Интеграции, лицензии и эксплуатация в эту сумму не входят.",
         keys: ["сколько стоит ии", "оценка ии", "цена ии", "ии автоматизация"],
     },
     {
@@ -113,7 +115,7 @@ export const PACKAGES: PricingPackage[] = [
         icon: "/images/icon-pricing-2.svg",
         highlighted: true,
         ctaLabel: "Обсудить пилот",
-        priceNote: "Пилот стоит от 5 000 ₽ и занимает 2–3 недели. База знаний, интеграции и запуск считаются отдельно — по этому составу видно, сколько стоит создать ИИ-агента и сколько стоит разработка ИИ-агента в вашем процессе.",
+        priceNote: "Пилот стоит от 15 000 ₽ и занимает 2–3 недели. База знаний, интеграции и запуск считаются отдельно — по этому составу видно, сколько стоит создать ИИ-агента и сколько стоит разработка ИИ-агента в вашем процессе.",
         keys: ["сколько стоит ии агент", "сколько стоит создать ии агента", "сколько стоит создать ии", "стоимость разработки ии", "ai агент", "сколько стоит разработка ии-агента"],
     },
     {
@@ -215,12 +217,12 @@ export const PRICING_SERVICES: readonly PricingService[] = [
     {
         name: "Настройка локальных LLM под бизнес",
         description: "Подбираем модель, разворачиваем её на вашей инфраструктуре и проверяем на рабочих задачах.",
-        priceFrom: 10200,
+        priceFrom: 15000,
     },
     {
         name: "Дообучение LLM под бизнес",
         description: "Готовим примеры, адаптируем модель под нужный формат или стиль и замеряем качество.",
-        priceFrom: 14800,
+        priceFrom: 15000,
     },
     {
         name: "Пилот ИИ-агента",

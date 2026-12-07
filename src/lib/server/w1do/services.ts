@@ -45,12 +45,22 @@ export interface ServiceEntry {
   title: string;
   description: string;
   seo: { title: string; description: string };
+  /** SEO-поля из CMS: необязательные, без них страница отдаёт прежние мета. */
+  seoKeywords?: string[];
+  seoOgTitle?: string;
+  seoOgDescription?: string;
+  seoOgImage?: string;
+  seoRobots?: string;
+  seoCanonical?: string;
+  seoJsonLd?: unknown;
   hub: boolean;
   cluster: string;
   postSlug: string;
   publicPath: string;
   url: string;
   cmsPath: string;
+  /** Дата обновления записи из CMS; пусто, если API её не отдаёт. */
+  updatedAt?: string;
   bodyHtml: string;
   image?: string;
   imageAlt?: string;
@@ -100,6 +110,23 @@ function json<T>(value: unknown, fallback: T): T {
   }
 }
 
+// Ключевые слова приходят текстом: разделяем запятой, точкой с запятой или переносом строки.
+function keywords(value: unknown): string[] | undefined {
+  const items = text(value).split(/[\n,;]+/).map((item) => item.trim()).filter(Boolean);
+  return items.length ? items : undefined;
+}
+
+// JSON-LD из CMS: невалидный JSON не должен ломать страницу услуги.
+function jsonLd(value: unknown): unknown {
+  const raw = text(value).trim();
+  if (!raw) return undefined;
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
 function mapEntry(entry: Awaited<ReturnType<typeof fetchServiceEntries>>[number]): ServiceEntry | undefined {
   const values = entry.values || {};
   const cluster = text(values.cluster_slug);
@@ -117,12 +144,20 @@ function mapEntry(entry: Awaited<ReturnType<typeof fetchServiceEntries>>[number]
       title: text(entry.seo_title, entry.title),
       description: text(entry.seo_description, text(values.description)),
     },
+    seoKeywords: keywords(values.seo_keywords),
+    seoOgTitle: text(values.seo_og_title) || undefined,
+    seoOgDescription: text(values.seo_og_description) || undefined,
+    seoOgImage: text(values.seo_og_image) || undefined,
+    seoRobots: text(values.seo_robots) || undefined,
+    seoCanonical: text(values.seo_canonical) || undefined,
+    seoJsonLd: jsonLd(values.seo_json_ld),
     hub,
     cluster,
     postSlug,
     publicPath,
     url: canonicalServicePath(publicPath),
     cmsPath: `/services/${entry.slug}`,
+    updatedAt: text(entry.updated_at) || undefined,
     bodyHtml: canonicalCmsHtml(cleanText(text(values.body_html)), publicPath),
     image: resolveImage(values, cluster),
     imageAlt: text(values.image_alt) || undefined,

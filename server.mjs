@@ -1,6 +1,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { handler as ssrHandler } from "./dist/server/entry.mjs";
 
@@ -82,6 +83,126 @@ function parseRange(header, size) {
     return { start, end };
 }
 
+// Сжимаем только текст. Уже сжатые форматы (woff2, png, jpeg, webp, avif, mp4) не трогаем:
+// от gzip они становятся больше и тратят процессор.
+const COMPRESSIBLE_TYPES = [
+    /^text\//,
+    /^application\/(?:[\w.+-]*\+)?(?:json|xml)$/,
+    /^application\/(?:javascript|ecmascript|x-javascript)$/,
+    /^image\/svg\+xml$/,
+];
+const BROTLI_OPTIONS = {
+    params: {
+        [zlib.constants.BROTLI_PARAM_QUALITY]: 4,
+        [zlib.constants.BROTLI_PARAM_MODE]: zlib.constants.BROTLI_MODE_TEXT,
+    },
+};
+const GZIP_OPTIONS = { level: 6 };
+
+function isCompressible(type) {
+    const mime = String(type || "").split(";")[0].trim().toLowerCase();
+    return COMPRESSIBLE_TYPES.some(pattern => pattern.test(mime));
+}
+
+/** Кодировка из Accept-Encoding: br предпочтительнее gzip, q=0 и отсутствие кодировок отключают сжатие. */
+function negotiateEncoding(header) {
+    if (!header) return undefined;
+    const qualities = new Map();
+    for (const part of String(header).split(",")) {
+        const [rawName, ...params] = part.trim().toLowerCase().split(";");
+        const name = rawName.trim();
+        if (!name) continue;
+        let quality = 1;
+        for (const param of params) {
+            const [key, value] = param.split("=");
+            if (key?.trim() === "q") quality = Number(value);
+        }
+        if (!(quality > 0)) continue;
+        qualities.set(name, Math.max(qualities.get(name) ?? 0, quality));
+    }
+    const brotli = qualities.get("br");
+    const gzip = qualities.get("gzip") ?? qualities.get("x-gzip");
+    if (brotli && (!gzip || brotli >= gzip)) return "br";
+    return gzip ? "gzip" : undefined;
+}
+
+function headerKey(headers, name) {
+    return Object.keys(headers).find(key => key.toLowerCase() === name);
+}
+
+function mergeVary(value, addition) {
+    const items = String(value || "").split(",").map(item => item.trim()).filter(Boolean);
+    const known = items.map(item => item.toLowerCase());
+    return known.includes(addition.toLowerCase()) ? items.join(", ") : [...items, addition].join(", ");
+}
+
+/**
+ * Сжимает ответ SSR на лету: подменяет writeHead/write/end у res, тело идёт через zlib-поток.
+ * Чанки проходят по одному, поэтому стриминг страницы не буферизуется целиком.
+ * Ответы без тела (204/205/304, HEAD) и нетекстовые типы остаются как есть.
+ */
+function enableCompression(req, res) {
+    if (req.method === "HEAD") return;
+    const encoding = negotiateEncoding(req.headers["accept-encoding"]);
+    if (!encoding) return;
+
+    const write = res.write.bind(res);
+    const end = res.end.bind(res);
+    const writeHead = res.writeHead;
+    let compressor;
+
+    res.writeHead = function (status, ...args) {
+        const statusMessage = typeof args[0] === "string" ? args.shift() : undefined;
+        const headers = args[0] && typeof args[0] === "object" ? args[0] : {};
+        const type = headerKey(headers, "content-type")
+            ? headers[headerKey(headers, "content-type")]
+            : res.getHeader("content-type");
+
+        if (status >= 200 && status < 300 && status !== 204 && status !== 205 && isCompressible(type)) {
+            const encodingKey = headerKey(headers, "content-encoding") || "Content-Encoding";
+            const lengthKey = headerKey(headers, "content-length");
+            const varyKey = headerKey(headers, "vary") || "Vary";
+            if (lengthKey) delete headers[lengthKey];
+            headers[encodingKey] = encoding;
+            headers[varyKey] = mergeVary(headers[varyKey], "Accept-Encoding");
+            res.removeHeader("content-length");
+            res.setHeader("content-encoding", encoding);
+            res.setHeader("vary", headers[varyKey]);
+
+            compressor = encoding === "br"
+                ? zlib.createBrotliCompress(BROTLI_OPTIONS)
+                : zlib.createGzip(GZIP_OPTIONS);
+            compressor.on("data", chunk => write(chunk));
+            compressor.on("end", () => end());
+            compressor.on("error", error => {
+                console.error("[server] compression error:", error);
+                res.destroy();
+            });
+            res.on("close", () => {
+                if (!compressor.destroyed) compressor.destroy();
+            });
+            res.write = function (chunk, chunkEncoding, callback) {
+                if (chunk === undefined || chunk === null) return true;
+                const done = typeof chunkEncoding === "function" ? chunkEncoding : callback;
+                return compressor.write(chunk, typeof chunkEncoding === "string" ? chunkEncoding : undefined, done);
+            };
+            res.end = function (chunk, chunkEncoding, callback) {
+                const done = typeof chunkEncoding === "function" ? chunkEncoding : callback;
+                if (chunk !== undefined && chunk !== null) {
+                    compressor.write(chunk, typeof chunkEncoding === "string" ? chunkEncoding : undefined);
+                }
+                if (typeof done === "function") compressor.once("end", done);
+                compressor.end();
+                return res;
+            };
+        }
+
+        return statusMessage === undefined
+            ? writeHead.call(res, status, headers)
+            : writeHead.call(res, status, statusMessage, headers);
+    };
+}
+
 /** Отдаёт статику с долгим кешем, ETag и поддержкой Range. Возвращает true, если запрос обработан. */
 function serveStatic(req, res, pathname) {
     if (req.method !== "GET" && req.method !== "HEAD") return false;
@@ -134,6 +255,7 @@ const server = http.createServer((req, res) => {
     const pathname = url.split("?")[0].split("#")[0];
     if (serveStatic(req, res, pathname)) return;
     try {
+        enableCompression(req, res);
         ssrHandler(req, res, () => {
             res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
             res.end("Not found");

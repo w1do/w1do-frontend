@@ -10,7 +10,7 @@ import { getBlogCategories } from "../lib/server/w1do/blog-categories";
 import BlogBreadcrumbs from "../components/blog/BlogBreadcrumbs.astro";
 import Section from "../components/shared/Section.astro";
 
-const { frontmatter } = Astro.props;
+const { frontmatter, faqItems = [] } = Astro.props;
 
 const seoTitle = brandName(frontmatter.seo?.title || frontmatter.title);
 const seoDescription = brandName(frontmatter.seo?.description || frontmatter.description);
@@ -55,7 +55,17 @@ const breadcrumbSchema = {
     }))
 };
 
-const schema = [articleSchema, breadcrumbSchema];
+const faqSchema = faqItems.length > 0 ? {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": faqItems.map((item: { question: string; answer: string }) => ({
+        "@type": "Question",
+        "name": item.question,
+        "acceptedAnswer": { "@type": "Answer", "text": item.answer }
+    }))
+} : undefined;
+
+const schema = faqSchema ? [articleSchema, breadcrumbSchema, faqSchema] : [articleSchema, breadcrumbSchema];
 ---
 
 <Layout title={seoTitle} description={seoDescription} keywords={frontmatter.tags?.join(", ")} schema={schema} type="article" image={frontmatter.image} canonical={pageUrl} robots={frontmatter.isIndex === false ? "noindex,follow" : undefined}>

@@ -23,7 +23,7 @@ export const pageSeo: Record<string, { title: string; description: string; keywo
   },
   "/pricing": {
     title: "Сколько стоит внедрение ИИ: цены и состав работ | AiCRAFT",
-    description: "Стоимость ИИ считаем по этапам: аудит процесса от 2 500 ₽, пилот от 5 000 ₽, внедрение — по объёму работ. Оценка ИИ начинается с аудита, эксплуатация — отдельно.",
+    description: "Стоимость ИИ считаем по этапам: аудит процесса от 5 000 ₽, пилот от 15 000 ₽, внедрение — по объёму работ. Оценка ИИ начинается с аудита, эксплуатация — отдельно.",
     keywords: "стоимость ии, цена ии, сколько стоит ии, сколько стоит внедрение ии, внедрение ии, оценка ии, стоимость внедрения ии",
   },
   "/calculator": {
@@ -67,3 +67,77 @@ export const pageSeo: Record<string, { title: string; description: string; keywo
     keywords: "ИИ-консультант AiCRAFT, онлайн-чат AiCRAFT, вопросы об услугах AiCRAFT",
   },
 };
+
+const isSchemaObject = (value: unknown): value is Record<string, unknown> =>
+    typeof value === "object" && value !== null && !Array.isArray(value);
+
+const schemaTypes = (item: Record<string, unknown>): string[] => {
+    const type = item["@type"];
+    return Array.isArray(type) ? type.map(String) : typeof type === "string" ? [type] : [];
+};
+
+// Ключ элемента для склейки массивов: разметка одного объекта узнаётся по @type и @id.
+const schemaItemKey = (item: unknown): string | undefined => {
+    if (!isSchemaObject(item)) return undefined;
+    const type = schemaTypes(item).join(",");
+    const id = typeof item["@id"] === "string" ? item["@id"] : "";
+    if (!id && !type) return undefined;
+    return `${type}|${id}`;
+};
+
+const mergeSchemaArrays = (codeItems: unknown[], cmsItems: unknown[]): unknown[] => {
+    const merged = [...codeItems];
+    const positions = new Map<string, number>();
+    merged.forEach((item, position) => {
+        const key = schemaItemKey(item);
+        if (key) positions.set(key, position);
+    });
+    for (const cmsItem of cmsItems) {
+        const key = schemaItemKey(cmsItem);
+        const position = key ? positions.get(key) : undefined;
+        if (key && position !== undefined) {
+            merged[position] = mergeSchemaItem(merged[position] as Record<string, unknown>, cmsItem as Record<string, unknown>);
+        } else if (key) {
+            positions.set(key, merged.length);
+            merged.push(cmsItem);
+        } else if (!merged.some((existing) => JSON.stringify(existing) === JSON.stringify(cmsItem))) {
+            merged.push(cmsItem);
+        }
+    }
+    return merged;
+};
+
+// Поля CMS приоритетнее, но поля кода, которых нет в CMS (offers, priceRange, areaServed, provider), сохраняются.
+function mergeSchemaItem(code: Record<string, unknown>, cms: Record<string, unknown>): Record<string, unknown> {
+    const merged: Record<string, unknown> = { ...code };
+    for (const [key, cmsValue] of Object.entries(cms)) {
+        const codeValue = merged[key];
+        if (isSchemaObject(codeValue) && isSchemaObject(cmsValue)) {
+            merged[key] = mergeSchemaItem(codeValue, cmsValue);
+        } else if (Array.isArray(codeValue) && Array.isArray(cmsValue)) {
+            merged[key] = mergeSchemaArrays(codeValue, cmsValue);
+        } else {
+            merged[key] = cmsValue;
+        }
+    }
+    return merged;
+}
+
+// JSON-LD из CMS дополняет собранную кодом разметку того же @type: один объект на тип, без дублей Schema.org.
+export function mergeJsonLd(
+    codeSchema: Array<Record<string, unknown> | null | undefined>,
+    cmsSchema: unknown,
+): Array<Record<string, unknown>> {
+    const cmsItems = (Array.isArray(cmsSchema) ? cmsSchema : cmsSchema ? [cmsSchema] : [])
+        .filter((item): item is Record<string, unknown> => typeof item === "object" && item !== null);
+    const codeItems = codeSchema.filter((item): item is Record<string, unknown> => Boolean(item));
+    const pending = [...cmsItems];
+    const merged = codeItems.map((item) => {
+        const types = schemaTypes(item);
+        const cmsIndex = pending.findIndex((cmsItem) => schemaTypes(cmsItem).some((type) => types.includes(type)));
+        if (cmsIndex < 0) return item;
+        const [cmsItem] = pending.splice(cmsIndex, 1);
+        return mergeSchemaItem(item, cmsItem);
+    });
+    return [...merged, ...pending];
+}
