@@ -4109,26 +4109,38 @@ header.main-header .header-sticky.active{
 }
 
 .post-entry h2{
-	font-size: 54px;
+	font-size: 32px;
     font-weight: 500;
-    line-height: 1.1em;
+    line-height: 1.25em;
     letter-spacing: -0.01em;
+    margin: 1.6em 0 0.6em;
 }
 
 .post-entry h3{
-	font-size: 40px;
+	font-size: 24px;
+	line-height: 1.3em;
+	margin: 1.4em 0 0.5em;
 }
 
 .post-entry h4{
-	font-size: 30px;
+	font-size: 20px;
 }
 
 .post-entry h5{
-	font-size: 24px;
+	font-size: 18px;
 }
 
 .post-entry h6{
-	font-size: 20px;
+	font-size: 16px;
+}
+
+.post-entry > :first-child{
+	margin-top: 0;
+}
+
+/* FAQ из тела поста: заголовок-вопрос не наследует отступы h2 статьи. */
+.post-entry .faqs-accordion .accordion-header{
+	margin: 0;
 }
 
 .post-entry p{
@@ -6301,7 +6313,11 @@ header.main-header .header-sticky.active{
     }
     
     .post-entry h2{
-        font-size: 38px;
+        font-size: 28px;
+    }
+    
+    .post-entry h3{
+        font-size: 21px;
     }
     
     .post-entry p{
@@ -7097,7 +7113,11 @@ header.main-header .header-sticky.active{
 	}
 
 	.post-entry h2{
-		font-size: 26px;
+		font-size: 24px;
+	}
+	
+	.post-entry h3{
+		font-size: 19px;
 	}
 	
 	.post-entry blockquote{
