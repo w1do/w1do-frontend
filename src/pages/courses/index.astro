@@ -1,8 +1,8 @@
 ---
 /**
- * Хаб курсов: вводный блок, оффер подписки, сетка кластеров и SEO-блок с вопросами.
+ * Хаб курсов: вводный блок, оффер, сетка кластеров, роли, шаги обучения, FAQ и SEO-блок.
  * Данные приходят из коллекций CMS с откатом на встроенный набор (lib/server/w1do/courses.ts),
- * текст хаба — из lib/courses/hub.ts. Остров CourseAccess открывает модалку подписки.
+ * текст хаба, роли и шаги — из lib/courses/hub.ts. Остров CourseAccess открывает модалку подписки.
  */
 import Layout from "../../layouts/Layout.astro";
 import Header from "../../components/shared/Header.astro";
@@ -11,13 +11,17 @@ import Breadcrumbs from "../../components/shared/Breadcrumbs.astro";
 import Section from "../../components/shared/Section.astro";
 import SeoBlock from "../../components/shared/SeoBlock.astro";
 import Spacer from "../../components/shared/Spacer.astro";
+import FaqItem from "../../components/shared/faq/FaqItem.astro";
+import FaqSection from "../../components/shared/faq/FaqSection.astro";
 import ClusterHero from "../../components/courses/ClusterHero.astro";
 import CourseCard from "../../components/courses/CourseCard.astro";
+import CourseSteps from "../../components/courses/CourseSteps.astro";
+import RoleTracks from "../../components/courses/RoleTracks.astro";
 import SubscriptionOffer from "../../components/courses/SubscriptionOffer.astro";
 import CourseAccess from "../../components/courses/CourseAccess";
 import { getCategories, getCourses, getCoursesPlan } from "../../lib/server/w1do/courses";
 import { coursesCountLabel, lessonsCountLabel, pluralize, subscriptionPriceLabel } from "../../lib/courses/labels";
-import { COURSES_HUB } from "../../lib/courses/hub";
+import { COURSES_HUB, COURSES_RELATED_LINKS } from "../../lib/courses/hub";
 import { faqSchema } from "../../lib/courses/schema";
 import { breadcrumbSchema } from "../../lib/breadcrumbs";
 import { SITE_ORIGIN } from "../../lib/site";
@@ -45,6 +49,15 @@ const cards = categories.map((category, index) => {
         delay: `${(index % 3) * 0.2}s`,
     };
 });
+
+const categoryBySlug = new Map(categories.map(category => [category.slug, category]));
+const roleTracks = COURSES_HUB.roleTracks.flatMap((track) => {
+    const category = categoryBySlug.get(track.categorySlug);
+    if (!category) return [];
+    return [{ role: track.role, task: track.task, cluster: category.title, link: `${pagePath}/${category.slug}` }];
+});
+const steps = COURSES_HUB.steps(priceLabel);
+const relatedLinks = COURSES_RELATED_LINKS.hub || [];
 
 const breadcrumbTrail = [
     { name: "Главная", path: "/" },
@@ -108,18 +121,47 @@ const courseListSchema = courses.length
         </div>
     </Section>
 
+    {roleTracks.length > 0 && (
+        <Section class="mb-5">
+            <RoleTracks
+                subTitle="По вашей роли"
+                title="Курсы по ИИ для вашей роли"
+                description="Выбираем направление по рабочей задаче: в каждой карточке — роль, что разбираем на уроках и подходящий кластер."
+                items={roleTracks}
+            />
+        </Section>
+    )}
+
+    <Section class="mb-5">
+        <CourseSteps title="Как проходит обучение" steps={steps} />
+    </Section>
+
+    {COURSES_HUB.faq.length > 0 && (
+        <Section class="mb-5">
+            <FaqSection id="courses-faq" title="Вопросы о курсах и подписке">
+                {COURSES_HUB.faq.map((item, index) => (
+                    <FaqItem
+                        id={`courses-faq-${index + 1}`}
+                        parentId="accordion_courses-faq"
+                        question={item.question}
+                        answer={item.answer}
+                        active={index === 0}
+                        delay={`${index * 0.2}s`}
+                    />
+                ))}
+            </FaqSection>
+        </Section>
+    )}
+
     <SeoBlock labelledBy="courses-seo-title">
         <Fragment set:html={COURSES_HUB.seoText} />
-        {COURSES_HUB.faq.length > 0 && (
-            <>
-                <h2 id="courses-faq-title">Вопросы о курсах и подписке</h2>
-                {COURSES_HUB.faq.map(item => (
-                    <Fragment>
-                        <h3>{item.question}</h3>
-                        <p>{item.answer}</p>
-                    </Fragment>
-                ))}
-            </>
+        {relatedLinks.length > 0 && (
+            <p>Материалы по теме: {relatedLinks.map((item, index) => (
+                <>
+                    {index > 0 && ", "}
+                    <a href={item.href}>{item.title}</a>
+                </>
+            ))}.</p>
         )}
     </SeoBlock>
 

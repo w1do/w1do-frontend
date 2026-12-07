@@ -12,13 +12,17 @@ import Breadcrumbs from "../../../components/shared/Breadcrumbs.astro";
 import Section from "../../../components/shared/Section.astro";
 import SeoBlock from "../../../components/shared/SeoBlock.astro";
 import Spacer from "../../../components/shared/Spacer.astro";
+import FaqItem from "../../../components/shared/faq/FaqItem.astro";
+import FaqSection from "../../../components/shared/faq/FaqSection.astro";
 import ClusterHero from "../../../components/courses/ClusterHero.astro";
 import CourseCard from "../../../components/courses/CourseCard.astro";
+import CourseSteps from "../../../components/courses/CourseSteps.astro";
 import EmptyClusterNotice from "../../../components/courses/EmptyClusterNotice.astro";
 import SubscriptionOffer from "../../../components/courses/SubscriptionOffer.astro";
 import CourseAccess from "../../../components/courses/CourseAccess";
 import { getCategories, getCategory, getCourses, getCoursesPlan } from "../../../lib/server/w1do/courses";
 import { LEVEL_LABELS, coursesCountLabel, lessonsCountLabel, subscriptionPriceLabel } from "../../../lib/courses/labels";
+import { COURSES_HUB, COURSES_RELATED_LINKS } from "../../../lib/courses/hub";
 import { faqSchema } from "../../../lib/courses/schema";
 import { breadcrumbSchema } from "../../../lib/breadcrumbs";
 
@@ -42,7 +46,9 @@ const heroMeta = courses.length
     ? [coursesCountLabel(courses.length), lessonsCountLabel(totalLessons), ...singleLevel]
     : ["Курс готовится", "Первый урок появится первым"];
 const faq = category.faq || [];
-const hasSeoBlock = Boolean(category.seoText || faq.length);
+const relatedLinks = COURSES_RELATED_LINKS[category.slug] || [];
+const hasSeoBlock = Boolean(category.seoText || faq.length || relatedLinks.length);
+const steps = COURSES_HUB.steps(priceLabel);
 
 const cards = courses.map((course, index) => ({
     no: String(index + 1).padStart(2, "0"),
@@ -115,20 +121,30 @@ const breadcrumbTrail = [
         />
     </Section>
 
+    <Section class="mb-5">
+        <CourseSteps title="Как проходит обучение" steps={steps} />
+    </Section>
+
+    {faq.length > 0 && (
+        <Section class="mb-5">
+            <FaqSection id="courses-faq" title="Вопросы по направлению">
+                {faq.map((item, index) => (
+                    <FaqItem
+                        id={`courses-faq-${index + 1}`}
+                        parentId="accordion_courses-faq"
+                        question={item.question}
+                        answer={item.answer}
+                        active={index === 0}
+                        delay={`${index * 0.2}s`}
+                    />
+                ))}
+            </FaqSection>
+        </Section>
+    )}
+
     {hasSeoBlock && (
         <SeoBlock labelledBy={category.seoText ? "courses-seo-title" : undefined}>
             {category.seoText && <Fragment set:html={category.seoText} />}
-            {faq.length > 0 && (
-                <>
-                    <h2 id="courses-faq-title">Вопросы по направлению</h2>
-                    {faq.map(item => (
-                        <Fragment>
-                            <h3>{item.question}</h3>
-                            <p>{item.answer}</p>
-                        </Fragment>
-                    ))}
-                </>
-            )}
             {courses.length > 0 && (
                 <p>Курс этого направления: {courses.map((course, index) => (
                     <>
@@ -142,6 +158,14 @@ const breadcrumbTrail = [
                     <>
                         {index > 0 && ", "}
                         <a href={`/courses/${item.slug}`}>{item.title}</a>
+                    </>
+                ))}.</p>
+            )}
+            {relatedLinks.length > 0 && (
+                <p>Материалы по теме: {relatedLinks.map((item, index) => (
+                    <>
+                        {index > 0 && ", "}
+                        <a href={item.href}>{item.title}</a>
                     </>
                 ))}.</p>
             )}

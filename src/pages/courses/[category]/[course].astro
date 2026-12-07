@@ -1,6 +1,6 @@
 ---
 /**
- * Страница курса: описание, программа уроков, цена подписки и переходы по кластеру.
+ * Страница курса: описание, программа уроков, цена подписки, FAQ, SEO-блок и переходы по кластеру.
  * Первый урок открыт целиком, остальные закрыты замком: тело и ссылку на видео
  * закрытых уроков отсекает publicLessonView, до разметки они не доходят.
  * Доступ проверяется по cookie сессии: подписчику уроки приходят сразу в HTML,
@@ -12,15 +12,20 @@ import Header from "../../../components/shared/Header.astro";
 import Footer from "../../../components/shared/Footer.astro";
 import Breadcrumbs from "../../../components/shared/Breadcrumbs.astro";
 import Section from "../../../components/shared/Section.astro";
+import SeoBlock from "../../../components/shared/SeoBlock.astro";
 import Spacer from "../../../components/shared/Spacer.astro";
+import FaqItem from "../../../components/shared/faq/FaqItem.astro";
+import FaqSection from "../../../components/shared/faq/FaqSection.astro";
 import ClusterHero from "../../../components/courses/ClusterHero.astro";
 import CourseCard from "../../../components/courses/CourseCard.astro";
 import LessonList from "../../../components/courses/LessonList.astro";
 import SubscriptionOffer from "../../../components/courses/SubscriptionOffer.astro";
 import CourseAccess from "../../../components/courses/CourseAccess";
-import { getCategory, getCourse, getCourseLessons, getCourses, getCoursesPlan, publicLessonView } from "../../../lib/server/w1do/courses";
+import { getCategories, getCategory, getCourse, getCourseLessons, getCourses, getCoursesPlan, publicLessonView } from "../../../lib/server/w1do/courses";
 import { clearSessionCookie, hasCourseAccess, markPrivateHtml, readSessionToken } from "../../../lib/server/w1do/courses-auth";
 import { LEVEL_LABELS, lessonsCountLabel, subscriptionPriceLabel } from "../../../lib/courses/labels";
+import { COURSES_RELATED_LINKS } from "../../../lib/courses/hub";
+import { faqSchema } from "../../../lib/courses/schema";
 import { breadcrumbSchema } from "../../../lib/breadcrumbs";
 import { SITE_ORIGIN } from "../../../lib/site";
 
@@ -34,10 +39,11 @@ if (!category) return Astro.rewrite("/404");
 const course = await getCourse(category.slug, courseSlug);
 if (!course) return Astro.rewrite("/404");
 
-const [lessons, plan, siblings] = await Promise.all([
+const [lessons, plan, siblings, categories] = await Promise.all([
     getCourseLessons(course.slug),
     getCoursesPlan(),
     getCourses(category.slug),
+    getCategories(),
 ]);
 
 // Доступ подписчика: токен живёт в httpOnly-cookie, сервер сам спрашивает платформу.
@@ -52,6 +58,12 @@ const lessonViews = lessons.map(lesson => publicLessonView(lesson, { grantsAcces
 const priceLabel = subscriptionPriceLabel(plan);
 const pagePath = `/courses/${category.slug}/${course.slug}`;
 const otherCourses = siblings.filter(item => item.slug !== course.slug);
+const neighbourCategories = categories.filter(item => item.slug !== category.slug).slice(0, 3);
+const faq = course.faq || [];
+// На странице курса — только статьи блога: маршруты услуг уже есть в кластере.
+const relatedLinks = (COURSES_RELATED_LINKS[category.slug] || [])
+    .filter(item => item.href.startsWith("/blog/"))
+    .slice(0, 2);
 const totalMinutes = lessons.reduce((sum, lesson) => sum + (lesson.durationMinutes || 0), 0);
 
 const meta = [
@@ -98,7 +110,7 @@ const courseSchema = {
 <Layout
     title={course.seoTitle}
     description={course.seoDescription}
-    schema={[courseSchema, breadcrumbSchema(breadcrumbTrail)]}
+    schema={[courseSchema, breadcrumbSchema(breadcrumbTrail), faqSchema(faq)].filter(Boolean)}
 >
     <Header />
     <Breadcrumbs
@@ -114,7 +126,7 @@ const courseSchema = {
     <Section class="mb-5">
         <ClusterHero
             description={course.description}
-            intro={course.summary}
+            intro={course.intro || course.summary}
             meta={meta}
         />
     </Section>
@@ -158,6 +170,44 @@ const courseSchema = {
             </p>
         )}
     </Section>
+
+    {faq.length > 0 && (
+        <Section class="mb-5">
+            <FaqSection id="courses-faq" title="Вопросы о курсе">
+                {faq.map((item, index) => (
+                    <FaqItem
+                        id={`courses-faq-${index + 1}`}
+                        parentId="accordion_courses-faq"
+                        question={item.question}
+                        answer={item.answer}
+                        active={index === 0}
+                        delay={`${index * 0.2}s`}
+                    />
+                ))}
+            </FaqSection>
+        </Section>
+    )}
+
+    <SeoBlock labelledBy={course.seoText ? "courses-seo-title" : undefined}>
+        {course.seoText && <Fragment set:html={course.seoText} />}
+        <p>Курс этого направления — <a href={`/courses/${category.slug}`}>{category.title}</a>. Первый урок открыт без подписки, остальные уроки — по подписке {priceLabel}.</p>
+        {neighbourCategories.length > 0 && (
+            <p>Другие направления обучения: {neighbourCategories.map((item, index) => (
+                <>
+                    {index > 0 && ", "}
+                    <a href={`/courses/${item.slug}`}>{item.title}</a>
+                </>
+            ))}.</p>
+        )}
+        {relatedLinks.length > 0 && (
+            <p>Материалы по теме: {relatedLinks.map((item, index) => (
+                <>
+                    {index > 0 && ", "}
+                    <a href={item.href}>{item.title}</a>
+                </>
+            ))}.</p>
+        )}
+    </SeoBlock>
 
     <Spacer />
     <Footer />

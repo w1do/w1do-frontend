@@ -15,11 +15,27 @@
 
 ## Хаб и SEO
 
-- Контент хаба — `COURSES_HUB` в `src/lib/courses/hub.ts`: `h1`, `seoTitle`, `seoDescription`, `intro`, `seoText` (HTML: h2/h3/p/ul/li/a), `faq`, `keywords`.
+- Контент хаба — `COURSES_HUB` в `src/lib/courses/hub.ts`: `h1`, `seoTitle`, `seoDescription`, `intro`, `seoText` (HTML: h2/h3/p/ul/li/a), `faq`, `keywords`, `roleTracks`, `steps`.
+- `seoText` хаба — 7 `<h2>` (первый с `id="courses-seo-title"`, на него ссылается `SeoBlock labelledBy`), абзацы, один `<ul>`; около 4900 знаков без разметки. Кластер «обучение ии» покрыт в естественных формулировках: `обучение ии`, `обучение нейросетям`, `обучение ии и нейросетям`, `искусственный интеллект обучение`, `курсы по ии`, `курсы по нейросетям`, `курсы онлайн обучения`, `обучение ai`, `курсы ии с нуля`, `курсы ии бесплатно`. Сертификаты, трудоустройство, сроки и гео в тексте не обещаются; из цен только «подписка 2 500 ₽/мес» и «первый урок каждого курса бесплатно».
+- `keywords` хаба — 20 фраз кластера «обучение ии» и направлений; в DOM не выводятся.
+- `faq` хаба — 6 пар: подписка и первый урок, один курс или все, видео, старт без опыта, направление против курса, практика на своей задаче. Ответы — обычный текст без HTML: `FaqItem` выводит их через `set:html`.
+- `roleTracks` — роли слушателей и подходящий кластер (`categorySlug`). Хаб подставляет название кластера из каталога и выводит карточки через `courses/RoleTracks.astro`; ссылка строится как `/courses/{slug}`. Кластеры, которых нет в каталоге, отбрасываются.
+- `steps` — шаги «Как проходит обучение» (`courseSteps(priceLabel)`): выбор направления, бесплатный первый урок, подписка, практика на своей задаче. Текст подписки собирается из `subscriptionPriceLabel(plan)`, цена в тексте не хардкодится. Шаги общие для хаба и кластеров (`courses/CourseSteps.astro`), каждый шаг — 1–2 предложения голосом команды. Факт бесплатного первого урока подтверждён полем `is_free = true` у первых уроков всех курсов в CMS.
 - Ключи в хабе попадают в покрытие текстом и в DOM не выводятся.
 - FAQ-разметка: `faqSchema(faq)` в `src/lib/courses/schema.ts` возвращает `FAQPage` JSON-LD; без валидных вопросов возвращает `null`, и пустая схема не выводится. Передаётся пропсом `schema` в `JsonLd.astro`.
+- FAQ выводится отдельной секцией через `shared/Section.astro` перед SEO-блоком: `shared/faq/FaqSection.astro` + `shared/faq/FaqItem.astro` (Bootstrap-аккордеон, первый ответ раскрыт). Вопросы и ответы приходят в SSR-HTML: клиентский JS только раскрывает и прячет пункты. Хаб, кластер и курс используют один `id` секции — `courses-faq`.
 - Нижний SEO-блок выводится через `shared/SeoBlock.astro`, хлебные крошки — через `shared/Breadcrumbs.astro`.
+- В SEO-блоке кластера и курса после текста идут ссылки: курс направления и соседние направления обучения (`neighbourCategories` — до трёх кластеров, кроме текущего).
+- Перелинковка с блогом и услугами — `COURSES_RELATED_LINKS` в `hub.ts`: `Record<string, { title, href }[]>`, ключ `hub` для `/courses` и по ключу на каждый слаг кластера. В `SeoBlock` хаба и кластера список выводится абзацем «Материалы по теме» (та же разметка ссылок, что у «Других направлений»); на странице курса — только статьи блога из списка своего кластера (до двух). Маршруты: `/blog/ai-career/kursy-po-ii-besplatno`, `/blog/ai-agents/ii-assistent-vs-ii-agent`, `/blog/ai-career/besplatnye-neyroseti`, `/services/ai-assistants-chatbots`, `/services/ai-integration`.
 - Кластеры: семь категорий из `seed.ts` (chatgpt, start, video, sites, automation, agents, prompts). Кластер `prompts` в seed есть, курсов в нём нет: страница кластера открыта и индексируется, выводится `EmptyClusterNotice` с пометкой «Скоро появится видео».
+
+## Страница курса
+
+- Первый экран: `ClusterHero` с `description`, `intro` (вводный абзац курса; если он пуст — `summary`) и метками (уровень, число уроков, длительность).
+- FAQ курса (`course.faq`) выводится секцией-аккордеоном перед SEO-блоком; при пустом `faq` секция и `FAQPage` JSON-LD не выводятся.
+- SEO-блок курса (`course.seoText`) выводится через `shared/SeoBlock.astro`; при пустом тексте блок показывает только ссылки на кластер и соседние направления.
+- В SEO-блоке курса после текста идут ссылки на кластер, соседние направления и «Материалы по теме» (статьи блога из `COURSES_RELATED_LINKS[category.slug]`).
+- Программа уроков не меняется: гость видит только заголовки и замок, тело платного урока и `videoUrl` отсекает `publicLessonView`.
 
 ## Модель данных
 
@@ -28,7 +44,7 @@
 | Сущность | Ключевые поля |
 |---|---|
 | `CourseCategory` (кластер) | `slug`, `title`, `h1`, `description`, `seoTitle`, `seoDescription`, `order`, `seoText?`, `faq?`, `keywords` (обязательно, может быть пустым), `intro?` |
-| `Course` | `slug`, `categorySlug`, `title`, `description`, `seoTitle`, `seoDescription`, `level` (`beginner` / `middle` / `advanced`), `order`, `summary?`, `lessonSlugs` |
+| `Course` | `slug`, `categorySlug`, `title`, `description`, `seoTitle`, `seoDescription`, `level` (`beginner` / `middle` / `advanced`), `order`, `summary?`, `seoText?`, `faq?`, `keywords?`, `intro?`, `lessonSlugs` |
 | `Lesson` | `slug`, `courseSlug`, `title`, `summary`, `order`, `isFree`, `durationMinutes?`, `videoUrl?`, `body?` |
 | `CoursesPlan` | `code`, `name`, `priceMinor`, `currency` |
 
@@ -42,18 +58,18 @@
 | Коллекция | id | `url_segment` | Записей | Полей | Назначение |
 |---|---|---|---|---|---|
 | `course-categories` | 17 | `courses` | 7 | 7 | кластеры (категории) |
-| `courses` | 19 | `course` | 6 | 6 | курсы |
+| `courses` | 19 | `course` | 6 | 10 | курсы |
 | `course-lessons` | 18 | `lessons` | 24 | 7 | уроки, `has_entry_pages` = false |
 
 - `url_segment=course` у коллекции курсов — вынужденное отклонение: сегмент `courses` занят категориями, платформа требует уникальности. На URL сайта не влияет: адреса строятся из слагов.
 - Имена коллекций берутся из дефолтов кода (`src/lib/server/w1do/courses.ts`): `course-categories`, `courses`, `course-lessons`. Переменные `COURSES_*_COLLECTION` в окружении не заданы и не обязательны.
-- Поля категории: `order`, `h1`, `description`, `intro`, `seo_text`, `keywords`, `faq`. Поля курса: `order`, `category_slug`, `level` (select: beginner / middle / advanced), `summary`, `description`, `lesson_slugs`. Поля урока: `course_slug`, `order`, `summary`, `is_free`, `duration_minutes`, `video_url`, `body`.
+- Поля категории: `order`, `h1`, `description`, `intro`, `seo_text`, `keywords`, `faq`. Поля курса: `order`, `category_slug`, `level` (select: beginner / middle / advanced), `summary`, `description`, `lesson_slugs`, `intro`, `seo_text`, `keywords`, `faq`. Поля урока: `course_slug`, `order`, `summary`, `is_free`, `duration_minutes`, `video_url`, `body`.
 - `seo_title` и `seo_description` — встроенные поля записи платформы, передаются параметрами записи, а не полями коллекции.
 - Размер страницы выборки: `PAGE_SIZE = 48`. Бэкенд отвечает 422 при большем значении.
 - Источник выбирается целиком: либо CMS, либо seed из `src/lib/courses/seed.ts`. Смешивания нет.
 - Seed — только аварийный откат: если CMS недоступна или пуста (нет категорий или курсов), страницы строятся из seed (семь кластеров, шесть курсов, по четыре урока на курс; первый урок каждого курса бесплатный). В штатном режиме каталог читается из CMS.
-- Маппинг полей CMS (`src/lib/server/w1do/courses.ts`): у категории `seo_text`, `seo_title`, `seo_description`, `faq`, `keywords` берутся из `values` (кроме `seo_title`/`seo_description` — из полей записи, с фолбэком на `values`); `faq` — массив объектов или JSON-строка, пустые пары отбрасываются; `keywords` — строчные и без повторов.
-- Кеш каталога: ключ `w1do:courses-catalog:v2` (TTL 300 с, stale 86400 с). Версия `v2` сменилась из-за новых полей категории (`seoText`, `faq`, `keywords`): старый кеш другой формы. `w1do:courses-plan` — план подписки.
+- Маппинг полей CMS (`src/lib/server/w1do/courses.ts`): у категории и курса `intro`, `seo_text`, `seo_title`, `seo_description`, `faq`, `keywords` берутся из `values` (кроме `seo_title`/`seo_description` — из полей записи, с фолбэком на `values`); `faq` — массив объектов или JSON-строка, пустые пары отбрасываются; `keywords` — строчные и без повторов.
+- Кеш каталога: ключ `w1do:courses-catalog:v3` (TTL 300 с, stale 86400 с). Версия менялась при добавлении полей: `v2` — поля категории (`seoText`, `faq`, `keywords`), `v3` — поля курса (`intro`, `seoText`, `faq`, `keywords`). Старый кеш другой формы. `w1do:courses-plan` — план подписки.
 
 ### План подписки
 

@@ -1,0 +1,74 @@
+---
+/**
+ * Карточки ролей: рабочая задача слушателя, подходящий кластер и ссылка на него.
+ * Сетку держит вызывающая секция (shared/Section), ширину компонент не задаёт.
+ */
+interface RoleTrack {
+    role: string;
+    task: string;
+    /** Название кластера для ссылки. */
+    cluster: string;
+    link: string;
+}
+
+interface Props {
+    subTitle?: string;
+    title: string;
+    description?: string;
+    items: RoleTrack[];
+}
+
+const { subTitle = "По вашей роли", title, description, items } = Astro.props;
+---
+
+<div class="role-tracks">
+    <div class="section-title">
+        <span class="section-sub-title wow fadeInUp">{subTitle}</span>
+        <h2 class="text-anime-style-3" data-cursor="-opaque">{title}</h2>
+        {description && <p class="wow fadeInUp" data-wow-delay="0.2s">{description}</p>}
+    </div>
+
+    <div class="service-offer-item-list">
+        {items.map((item, index) => (
+            <article class="service-offer-item box-border-gradiant role-card wow fadeInUp" data-wow-delay={`${(index % 3) * 0.2}s`}>
+                <div class="service-offer-item-content">
+                    <h3>{item.role}</h3>
+                    <p>{item.task}</p>
+                </div>
+                <a class="role-card__link" href={item.link}>Подходит: {item.cluster}</a>
+            </article>
+        ))}
+    </div>
+</div>
+
+<style>
+    .role-card {
+        width: calc(33.333% - 20px);
+    }
+
+    .role-card p {
+        margin: 0;
+    }
+
+    .role-card__link {
+        font-weight: 500;
+        color: var(--accent-color);
+        transition: color 0.4s ease-in-out;
+    }
+
+    .role-card__link:hover {
+        color: var(--primary-color);
+    }
+
+    @media (max-width: 1199px) {
+        .role-card {
+            width: calc(50% - 15px);
+        }
+    }
+
+    @media (max-width: 767px) {
+        .role-card {
+            width: 100%;
+        }
+    }
+</style>

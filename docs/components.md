@@ -1,6 +1,6 @@
 # Карта компонентов
 
-Документ описывает все компоненты в `src/components/` (70 компонентов `.astro`/`.tsx`: 62 вне `courses/` и 8 в `courses/`). Стилевые файлы (`.css`) и `shared/VoiceInput.css` в счёт не входят; `courses/CourseAccess.css` и `courses/SubscriptionModal.css` упомянуты в разделе курсов.
+Документ описывает все компоненты в `src/components/` (72 компонента `.astro`/`.tsx`: 62 вне `courses/` и 10 в `courses/`). Стилевые файлы (`.css`) и `shared/VoiceInput.css` в счёт не входят; `courses/CourseAccess.css` и `courses/SubscriptionModal.css` упомянуты в разделе курсов.
 
 Ширину и центрирование секций задаёт `src/styles/sections.css`. Компоненты не задают свой `max-width` и не создают собственный `.container` для ширины; вертикальные отступы остаются за вызывающей разметкой.
 
@@ -1022,7 +1022,7 @@ import Spacer from "../components/shared/Spacer.astro";
 
 ### shared/faq/FaqItem.astro
 - **Путь**: `src/components/shared/faq/FaqItem.astro`
-- **Статус**: активен (`src/components/Faqs.astro`, `src/pages/knowledge/index.astro`)
+- **Статус**: активен (`src/components/Faqs.astro`, `src/pages/knowledge/index.astro`, страницы `src/pages/courses/`)
 - **Назначение**: Один пункт аккордеона FAQ (вопрос и ответ) с Bootstrap-коллапсом.
 - **Props**: `id` (required), `question` (required), `answer` (required), `parentId?`, `active?`, `delay?`.
 - **Пример**:
@@ -1048,7 +1048,7 @@ import FaqPageContent from "../components/shared/faq/FaqPageContent.astro";
 
 ### shared/faq/FaqSection.astro
 - **Путь**: `src/components/shared/faq/FaqSection.astro`
-- **Статус**: активен (`src/pages/knowledge/index.astro`)
+- **Статус**: активен (`src/pages/knowledge/index.astro`; в `src/pages/courses/` — FAQ хаба, кластера и курса внутри `shared/Section.astro`)
 - **Назначение**: Именованная секция FAQ с заголовком и аккордеоном; внутрь передаются пункты `FaqItem`.
 - **Props**: `id` (required), `title` (required).
 - **Пример**:
@@ -1107,6 +1107,23 @@ import FaqSidebar from "../components/shared/faq/FaqSidebar.astro";
   <CourseCard no="01" title={course.title} description={course.summary ?? course.description} link={`/courses/${category.slug}/${course.slug}`} meta={[lessonsCountLabel(course.lessonSlugs.length)]} />
   ```
 
+### courses/CourseSteps.astro
+- **Путь**: `src/components/courses/CourseSteps.astro`
+- **Статус**: активен — `courses/index.astro`, `courses/[category]/index.astro`.
+- **Назначение**: блок «Как проходит обучение»: заголовок секции и ряд карточек-шагов на классах `.process-item-list` / `.process-item`. Ширину и отступы задаёт вызывающая `shared/Section.astro`, своих контейнеров компонент не создаёт.
+- **Props**:
+  - `title: string` — required, заголовок секции.
+  - `steps: { title: string; description: string }[]` — required, шаги по порядку.
+  - `subTitle?: string` — опционально, `«Как проходит обучение»`.
+  - `description?: string` — опционально, абзац под заголовком.
+- **Иконки**: берутся из набора `/images/icon-process-item-1..4.svg` по индексу шага (циклически), поэтому шагов может быть больше четырёх.
+- **Пример**:
+  ```astro
+  <Section class="mb-5">
+      <CourseSteps title="Как проходит обучение" steps={COURSES_HUB.steps(priceLabel)} />
+  </Section>
+  ```
+
 ### courses/EmptyClusterNotice.astro
 - **Путь**: `src/components/courses/EmptyClusterNotice.astro`
 - **Статус**: активен — `courses/[category]/index.astro` (состояние «кластер без курсов»).
@@ -1153,6 +1170,25 @@ import FaqSidebar from "../components/shared/faq/FaqSidebar.astro";
 - **Пример**:
   ```astro
   <LessonLock planCode={plan.code} priceLabel="2 500 ₽/мес" />
+  ```
+
+### courses/RoleTracks.astro
+- **Путь**: `src/components/courses/RoleTracks.astro`
+- **Статус**: активен — `courses/index.astro`.
+- **Назначение**: блок «Курсы по ИИ для вашей роли»: заголовок секции и карточки с ролью, задачей и ссылкой на подходящий кластер. Сетка на классах `.service-offer-item-list` / `.service-offer-item` (3 колонки, 2 на планшете, 1 на телефоне); ширину держит вызывающая `shared/Section.astro`.
+- **Props**:
+  - `title: string` — required, заголовок секции.
+  - `items: { role: string; task: string; cluster: string; link: string }[]` — required: роль, что разбираем на уроках, название кластера и ссылка `/courses/{slug}`.
+  - `subTitle?: string` — опционально, `«По вашей роли»`.
+  - `description?: string` — опционально, абзац под заголовком.
+- **Пример**:
+  ```astro
+  <Section class="mb-5">
+      <RoleTracks
+          title="Курсы по ИИ для вашей роли"
+          items={roleTracks}
+      />
+  </Section>
   ```
 
 ### courses/SubscriptionOffer.astro

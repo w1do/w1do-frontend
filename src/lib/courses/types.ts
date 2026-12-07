@@ -38,6 +38,14 @@ export interface Course {
     level: CourseLevel;
     order: number;
     summary?: string;
+    /** HTML-текст SEO-блока страницы курса: h2/h3/p/ul/li/a. */
+    seoText?: string;
+    /** Вопросы страницы курса: выводятся в FAQ-секции и в FAQPage JSON-LD. */
+    faq?: CourseFaq[];
+    /** Ключевые фразы курса: только для текстов, в разметку не выводятся. */
+    keywords?: string[];
+    /** Вводный абзац первого экрана страницы курса. */
+    intro?: string;
     lessonSlugs: string[];
 }
 

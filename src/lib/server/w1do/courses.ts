@@ -28,8 +28,8 @@ import type {
 const DEFAULT_API_URL = "https://backend.w1do.ru";
 // Бэкенд ограничивает per_page: при значении больше 48 отвечает 422.
 const PAGE_SIZE = 48;
-// v2: у категорий появились seoText, faq и keywords — старый кеш в Redis другой формы.
-const CATALOG_KEY = "w1do:courses-catalog:v2";
+// v3: у курсов появились seoText, faq, keywords и intro — старый кеш в Redis другой формы.
+const CATALOG_KEY = "w1do:courses-catalog:v3";
 const PLAN_KEY = "w1do:courses-plan";
 const CACHE_TTL_MS = 300_000;
 const CACHE_STALE_MS = 86_400_000;
@@ -163,6 +163,7 @@ function mapCourse(entry: ContentEntry): Course | null {
     const categorySlug = slugOf((entry.values || {}).category_slug);
     if (!slug || !title || !categorySlug) return null;
     const values = entry.values || {};
+    const faq = faqList(values.faq);
 
     return {
         slug,
@@ -174,6 +175,10 @@ function mapCourse(entry: ContentEntry): Course | null {
         level: normalizeLevel(values.level),
         order: orderOf(entry, values),
         summary: text(values.summary) || undefined,
+        seoText: text(values.seo_text) || undefined,
+        faq: faq.length ? faq : undefined,
+        keywords: keywordList(values.keywords),
+        intro: text(values.intro) || undefined,
         lessonSlugs: list(values.lesson_slugs).length ? list(values.lesson_slugs) : list(values.lessons),
     };
 }
