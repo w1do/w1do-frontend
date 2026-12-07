@@ -1,59 +1,80 @@
 ---
 import { getCollection } from 'astro:content';
 import { getServiceHubs } from '../../lib/server/w1do/services';
+import { TOP_LEVEL_NAV } from '../../lib/navigation/menu';
 import CitySelector from './CitySelector.astro';
 import MegaMenu from './MegaMenu.astro';
+import MegaMenuCards from './MegaMenuCards.astro';
+import NavAccordion from './NavAccordion.astro';
 
-const services = (await getServiceHubs()).map((service) => ({
-    title: service.title,
-    link: service.url,
-    image: service.image,
-    description: service.excerpt || service.description,
-}));
-const defaultServiceIndex = Math.max(services.findIndex((service) => service.link === '/ai-agents'), 0);
+interface Props {
+    /** `legacy` — аварийный откат на прежнюю шапку; `a`/`b` — вариант панели «Услуги» для страниц прототипа. */
+    menuVariant?: 'default' | 'legacy' | 'a' | 'b';
+}
 
-const landingClusters = await getCollection('landingCluster');
-const landingSpokes = await getCollection('landingSpoke');
+const { menuVariant = 'default' } = Astro.props;
+const isLegacy = menuVariant === 'legacy';
+const panelVariant: 'a' | 'b' = menuVariant === 'b' ? 'b' : 'a';
 
-const vibeCodingHub = landingClusters.find((entry) => entry.id === 'vibe-coding');
-const vibeCodingSpokes = landingSpokes
-    .filter((entry) => entry.data.cluster === 'vibe-coding')
-    .sort((first, second) => first.data.order - second.data.order);
+// Прежние мегаменю собираются только для отката `menuVariant="legacy"`.
+let services: Array<{ title: string; link: string; image?: string; description: string }> = [];
+let defaultServiceIndex = 0;
+type LegacyMenuLink = { title: string; description?: string; link: string };
+let vibeCoding: LegacyMenuLink[] = [];
+let consultations: LegacyMenuLink[] = [];
 
-const vibeCoding = [
-    ...(vibeCodingHub
-        ? [{
-            title: vibeCodingHub.data.breadcrumbLabel || vibeCodingHub.data.title,
-            description: vibeCodingHub.data.description,
-            link: `/${vibeCodingHub.id}`,
-        }]
-        : []),
-    ...vibeCodingSpokes.map((entry) => ({
-        title: entry.data.title,
-        description: entry.data.excerpt || entry.data.description,
-        link: `/${entry.data.cluster}/${entry.id.split('/').pop()}`,
-    })),
-];
+if (isLegacy) {
+    services = (await getServiceHubs()).map((service) => ({
+        title: service.title,
+        link: service.url,
+        image: service.image,
+        description: service.excerpt || service.description,
+    }));
+    defaultServiceIndex = Math.max(services.findIndex((service) => service.link === '/ai-agents'), 0);
 
-const consultationHub = landingClusters.find((entry) => entry.id === 'consultation');
-const consultationSpokes = landingSpokes
-    .filter((entry) => entry.data.cluster === 'consultation')
-    .sort((first, second) => first.data.order - second.data.order);
+    const landingClusters = await getCollection('landingCluster');
+    const landingSpokes = await getCollection('landingSpoke');
 
-const consultations = [
-    ...(consultationHub
-        ? [{
-            title: consultationHub.data.breadcrumbLabel || consultationHub.data.title,
-            description: consultationHub.data.description,
-            link: `/${consultationHub.id}`,
-        }]
-        : []),
-    ...consultationSpokes.map((entry) => ({
-        title: entry.data.breadcrumbLabel || entry.data.title,
-        description: entry.data.excerpt || entry.data.description,
-        link: `/${entry.data.cluster}/${entry.id.split('/').pop()}`,
-    })),
-];
+    const vibeCodingHub = landingClusters.find((entry) => entry.id === 'vibe-coding');
+    const vibeCodingSpokes = landingSpokes
+        .filter((entry) => entry.data.cluster === 'vibe-coding')
+        .sort((first, second) => first.data.order - second.data.order);
+
+    vibeCoding = [
+        ...(vibeCodingHub
+            ? [{
+                title: vibeCodingHub.data.breadcrumbLabel || vibeCodingHub.data.title,
+                description: vibeCodingHub.data.description,
+                link: `/${vibeCodingHub.id}`,
+            }]
+            : []),
+        ...vibeCodingSpokes.map((entry) => ({
+            title: entry.data.title,
+            description: entry.data.excerpt || entry.data.description,
+            link: `/${entry.data.cluster}/${entry.id.split('/').pop()}`,
+        })),
+    ];
+
+    const consultationHub = landingClusters.find((entry) => entry.id === 'consultation');
+    const consultationSpokes = landingSpokes
+        .filter((entry) => entry.data.cluster === 'consultation')
+        .sort((first, second) => first.data.order - second.data.order);
+
+    consultations = [
+        ...(consultationHub
+            ? [{
+                title: consultationHub.data.breadcrumbLabel || consultationHub.data.title,
+                description: consultationHub.data.description,
+                link: `/${consultationHub.id}`,
+            }]
+            : []),
+        ...consultationSpokes.map((entry) => ({
+            title: entry.data.breadcrumbLabel || entry.data.title,
+            description: entry.data.excerpt || entry.data.description,
+            link: `/${entry.data.cluster}/${entry.id.split('/').pop()}`,
+        })),
+    ];
+}
 ---
 <!-- Header Start -->
 <header class="main-header">
@@ -69,7 +90,7 @@ const consultations = [
                 <!-- Main Menu Start -->
                 <div class="collapse navbar-collapse main-menu">
                     <div class="nav-menu-wrapper">
-                        <ul class="navbar-nav mr-auto" id="menu">
+                        {isLegacy && (<ul class="navbar-nav mr-auto" id="menu">
                             <li class="nav-item nav-home"><a class="nav-link" href="/">Главная</a></li>
                             <li class="nav-item submenu has-mega-menu"><a class="nav-link" href="/services">Услуги</a>
                                 <MegaMenu
@@ -107,7 +128,43 @@ const consultations = [
                             <li class="nav-item nav-cases"><a class="nav-link" href="/case">Кейсы</a></li>
                             <li class="nav-item nav-blog"><a class="nav-link" href="/blog">Блог</a></li>
                             <li class="nav-item nav-contact"><a class="nav-link" href="/contact">Контакты</a></li>
-                        </ul>
+                        </ul>)}
+
+                        {!isLegacy && (<ul class="navbar-nav mr-auto nav-proto-menu">
+                            {TOP_LEVEL_NAV.map((item) => (
+                                item.kind === 'panel' ? (
+                                    <li class="nav-item submenu has-mega-menu nav-proto-item" data-nav-item>
+                                        <a
+                                            class="nav-link"
+                                            href={item.href}
+                                            data-nav-trigger
+                                            aria-haspopup="true"
+                                            aria-expanded="false"
+                                            aria-controls="services-panel"
+                                        >{item.title}</a>
+                                        <MegaMenuCards variant={panelVariant} id="services-panel" />
+                                    </li>
+                                ) : item.kind === 'dropdown' ? (
+                                    <li class="nav-item submenu nav-proto-item" data-nav-dropdown>
+                                        <a
+                                            class="nav-link"
+                                            href={item.href}
+                                            data-nav-dropdown-trigger
+                                            aria-haspopup="true"
+                                            aria-expanded="false"
+                                            aria-controls={`nav-dropdown-${item.id}`}
+                                        >{item.title}</a>
+                                        <ul class="nav-proto-dropdown" id={`nav-dropdown-${item.id}`} data-nav-dropdown-panel>
+                                            {(item.items || []).map((entry) => (
+                                                <li class="nav-item"><a class="nav-link" href={entry.href}>{entry.title}</a></li>
+                                            ))}
+                                        </ul>
+                                    </li>
+                                ) : (
+                                    <li class="nav-item"><a class="nav-link" href={item.href}>{item.title}</a></li>
+                                )
+                            ))}
+                        </ul>)}
                     </div>
 
                     <!-- Header Btn Start -->
@@ -118,15 +175,42 @@ const consultations = [
                 </div>
                 <!-- Main Menu End -->
                 <CitySelector />
-                <div class="navbar-toggle"></div>
+                {isLegacy ? (
+                    <div class="navbar-toggle"></div>
+                ) : (
+                    <button
+                        class="nav-proto-burger"
+                        type="button"
+                        aria-label="Меню"
+                        aria-expanded="false"
+                        aria-controls="mobile-nav"
+                        data-nav-burger
+                    >
+                        <span class="nav-proto-burger__bar" aria-hidden="true" />
+                        <span class="nav-proto-burger__bar" aria-hidden="true" />
+                        <span class="nav-proto-burger__bar" aria-hidden="true" />
+                    </button>
+                )}
             </div>
         </nav>
-        <div class="responsive-menu"></div>
+        {isLegacy && <div class="responsive-menu"></div>}
     </div>
+    {!isLegacy && (
+        <div class="nav-proto-drawer" id="mobile-nav" data-nav-drawer hidden>
+            <div class="nav-proto-drawer__head">
+                <span class="nav-proto-drawer__title">Меню</span>
+                <button class="nav-proto-drawer__close" type="button" aria-label="Закрыть меню" data-nav-drawer-close>
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <NavAccordion idPrefix="mobile-nav" />
+        </div>
+    )}
 </header>
 <!-- Header End -->
 
 <script>
+    // Legacy: превью активного пункта в мегаменю старой шапки.
     document.querySelectorAll<HTMLElement>('.main-menu .mega-menu').forEach((menu) => {
         const items = Array.from(menu.querySelectorAll<HTMLElement>(':scope > li'));
         const defaultItem = items.find((item) => item.classList.contains('is-preview-active')) || null;
@@ -152,6 +236,109 @@ const consultations = [
         });
         menu.classList.add('has-preview-control');
     });
+
+    // Небольшие выпадающие списки новой навигации: hover с задержкой, клик, Escape, клик вне.
+    const DROPDOWN_DELAY = 150;
+
+    document.querySelectorAll<HTMLElement>('[data-nav-dropdown]').forEach((item) => {
+        const trigger = item.querySelector<HTMLElement>('[data-nav-dropdown-trigger]');
+        const panel = item.querySelector<HTMLElement>('[data-nav-dropdown-panel]');
+        if (!trigger || !panel) return;
+
+        let openTimer: number | undefined;
+        let closeTimer: number | undefined;
+
+        const setExpanded = (expanded: boolean) => {
+            trigger.setAttribute('aria-expanded', String(expanded));
+            panel.classList.toggle('is-open', expanded);
+        };
+        const isOpen = () => panel.classList.contains('is-open');
+        const clearTimers = () => {
+            window.clearTimeout(openTimer);
+            window.clearTimeout(closeTimer);
+        };
+        const open = () => {
+            clearTimers();
+            setExpanded(true);
+        };
+        const close = () => {
+            clearTimers();
+            setExpanded(false);
+        };
+
+        item.addEventListener('pointerenter', () => {
+            clearTimers();
+            openTimer = window.setTimeout(() => setExpanded(true), DROPDOWN_DELAY);
+        });
+        item.addEventListener('pointerleave', () => {
+            clearTimers();
+            closeTimer = window.setTimeout(() => {
+                if (item.contains(document.activeElement)) return;
+                setExpanded(false);
+            }, DROPDOWN_DELAY);
+        });
+
+        trigger.addEventListener('click', (event) => {
+            const mouseEvent = event as MouseEvent;
+            if (mouseEvent.metaKey || mouseEvent.ctrlKey || mouseEvent.shiftKey || mouseEvent.altKey || mouseEvent.button !== 0) return;
+            event.preventDefault();
+            if (isOpen()) close();
+            else open();
+        });
+
+        trigger.addEventListener('keydown', (event) => {
+            if (event.key !== 'ArrowDown') return;
+            event.preventDefault();
+            open();
+            panel.querySelector<HTMLElement>('a')?.focus();
+        });
+
+        item.addEventListener('focusout', (event) => {
+            const next = event.relatedTarget;
+            if (next instanceof Node && item.contains(next)) return;
+            clearTimers();
+            closeTimer = window.setTimeout(() => setExpanded(false), DROPDOWN_DELAY);
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || !isOpen()) return;
+            close();
+            trigger.focus();
+        });
+
+        document.addEventListener('pointerdown', (event) => {
+            if (!isOpen()) return;
+            if (event.target instanceof Node && item.contains(event.target)) return;
+            setExpanded(false);
+        });
+    });
+
+    // Мобильное меню: аккордеон в шторке вместо slicknav.
+    const burger = document.querySelector<HTMLElement>('[data-nav-burger]');
+    const drawer = document.querySelector<HTMLElement>('[data-nav-drawer]');
+
+    if (burger && drawer) {
+        const isOpen = () => burger.getAttribute('aria-expanded') === 'true';
+        const setOpen = (open: boolean) => {
+            burger.setAttribute('aria-expanded', String(open));
+            drawer.hidden = !open;
+            document.body.classList.toggle('nav-proto-locked', open);
+            if (!open) burger.focus({ preventScroll: true });
+        };
+
+        burger.addEventListener('click', () => setOpen(!isOpen()));
+
+        drawer.addEventListener('click', (event) => {
+            const target = event.target;
+            if (!(target instanceof Element)) return;
+            if (target.closest('[data-nav-drawer-close]') || target.closest('a')) setOpen(false);
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || !isOpen()) return;
+            setOpen(false);
+        });
+    }
 </script>
 
 <style>
@@ -240,5 +427,117 @@ const consultations = [
         header.main-header .header-sticky #menu > .nav-item { margin-inline: 0; }
         #menu > .nav-item > .nav-link { padding-inline: 5px !important; }
         header.main-header .header-sticky .main-menu .nav-menu-wrapper { margin-left: 16px; }
+    }
+
+    /* Новая навигация: шесть пунктов и панель «Услуги» (вариант A по умолчанию). */
+    @media (min-width: 992px) {
+        .nav-proto-menu { align-items: center; }
+        .nav-proto-menu > .nav-item { margin-inline: 2px; }
+        .nav-proto-menu > .nav-item > .nav-link { padding-inline: 8px !important; white-space: nowrap; }
+    }
+
+    /* Выпадающие списки новой навигации открываются скриптом, а не только по hover. */
+    .nav-proto-menu .nav-proto-dropdown {
+        left: auto;
+        right: 0;
+        min-width: 235px;
+        transform-origin: top right;
+        visibility: hidden;
+        opacity: 0;
+        transform: scale(1, 0.9);
+    }
+
+    .nav-proto-menu .nav-proto-dropdown.is-open {
+        visibility: visible;
+        opacity: 1;
+        transform: scale(1, 1);
+        padding: 5px 0;
+    }
+
+    /* Бургер и шторка мобильного меню. */
+    .nav-proto-burger {
+        display: none;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        margin-left: 10px;
+        padding: 0;
+        border: 0;
+        border-radius: 9px;
+        background: var(--accent-color);
+        cursor: pointer;
+    }
+
+    .nav-proto-burger__bar {
+        display: block;
+        width: 18px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--black-color);
+    }
+
+    .nav-proto-drawer {
+        position: fixed;
+        top: 128px;
+        left: 12px;
+        right: 12px;
+        z-index: 130;
+        max-height: calc(100dvh - 152px);
+        padding: 12px;
+        overflow-y: auto;
+        border: 1px solid var(--divider-color);
+        border-radius: 20px;
+        background: #0b0d09;
+        box-shadow: 0 32px 64px rgba(0, 0, 0, 0.6);
+    }
+
+    .nav-proto-drawer[hidden] {
+        display: none;
+    }
+
+    .nav-proto-drawer__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+    }
+
+    .nav-proto-drawer__title {
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .nav-proto-drawer__close {
+        display: flex;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--divider-color);
+        border-radius: 9px;
+        background: transparent;
+        color: var(--text-color);
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    @media (max-width: 991px) {
+        .nav-proto-burger { display: flex; }
+    }
+</style>
+
+<style is:global>
+    /* Пока открыто мобильное меню, страница не прокручивается. */
+    body.nav-proto-locked {
+        overflow: hidden;
     }
 </style>

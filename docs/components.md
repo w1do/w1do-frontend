@@ -1,6 +1,6 @@
 # Карта компонентов
 
-Документ описывает все компоненты в `src/components/` (72 компонента `.astro`/`.tsx`: 62 вне `courses/` и 10 в `courses/`). Стилевые файлы (`.css`) и `shared/VoiceInput.css` в счёт не входят; `courses/CourseAccess.css` и `courses/SubscriptionModal.css` упомянуты в разделе курсов.
+Документ описывает все компоненты в `src/components/` (74 компонента `.astro`/`.tsx`: 64 вне `courses/` и 10 в `courses/`). Стилевые файлы (`.css`) и `shared/VoiceInput.css` в счёт не входят; `courses/CourseAccess.css` и `courses/SubscriptionModal.css` упомянуты в разделе курсов.
 
 Ширину и центрирование секций задаёт `src/styles/sections.css`. Компоненты не задают свой `max-width` и не создают собственный `.container` для ширины; вертикальные отступы остаются за вызывающей разметкой.
 
@@ -571,7 +571,7 @@ import ServicePriceNote from "../components/services/ServicePriceNote.astro";
 
 ### services/ServicesList.astro
 - **Путь**: `src/components/services/ServicesList.astro`
-- **Статус**: активен (`src/components/Services.astro`, `src/pages/services.astro`)
+- **Статус**: активен (`src/components/Services.astro`)
 - **Назначение**: список карточек `ServiceCard`.
 - **Props**: `services: any[]` (required), `isListPage?: boolean`.
 - **Пример**:
@@ -580,6 +580,20 @@ import ServicePriceNote from "../components/services/ServicePriceNote.astro";
 import ServicesList from "../components/services/ServicesList.astro";
 ---
 <ServicesList services={services} isListPage />
+```
+
+### services/ServicesCatalog.astro
+- **Путь**: `src/components/services/ServicesCatalog.astro`
+- **Статус**: активен (`src/pages/services.astro`)
+- **Назначение**: каталог услуг на `/services`, сгруппированный по шести направлениям из `src/lib/navigation/menu.ts`. Сверху — панель якорей-чипов (6 ссылок, активное состояние по скроллу через `IntersectionObserver`, без библиотек), дальше группы: заголовок направления, короткое описание одной строкой (`NavDirection.summary`), ссылка «Все услуги направления» и карточки `services/ServiceCard.astro` в существующей сетке. Состав групп не хардкодится: раскладку делает `groupHubsByDirection` (сначала по адресу, затем по кластеру); услуги CMS вне маппинга попадают в группу «Другое», а не теряются. Отступы: `shared/Section.astro` снаружи, `.page-services` держит вертикальные отступы каталога, локальных `max-width` нет.
+- **Props**: `services: CatalogService[]` (required) — хабы из `getServiceHubs()` с полями `no`, `title`, `description`, `icon`, `tags`, `link`, `delay?`, `url`, `cluster`.
+- **Пример**:
+```astro
+---
+import ServicesCatalog from "../components/services/ServicesCatalog.astro";
+const services = (await getServiceHubs()).map((service) => ({ ...service, link: service.url }));
+---
+<ServicesCatalog services={services} />
 ```
 
 ### services/ServiceShowDetail.astro
@@ -873,24 +887,28 @@ import Footer from "../components/shared/Footer.astro";
 
 ### shared/Header.astro
 - **Путь**: `src/components/shared/Header.astro`
-- **Статус**: активен
-- **Назначение**: Шапка сайта: главная навигация, выбор города (`CitySelector`) и три mega menu с превью на общем компоненте `shared/MegaMenu.astro`.
-  - Пункты верхнего уровня: «Главная», «Услуги» (mega menu), «Консультации» (`/consultation`, mega menu), «Вайб-кодинг» (`/vibe-coding`, mega menu), «Курсы», «ИИ-агенты», «Агентство», «Кейсы», «Блог», «Контакты». Пункт «ИИ-инженерия» (`/vibe-coding`) из выпадающего меню «Агентство» убран. Ссылки «Консультация по ИИ» (`/consultation`) из «Агентства» и «Инфраструктура Claude Code» (`/consultation/claude-cursor-setup`) из «ИИ-агентов» убраны: они дублируют mega menu «Консультации».
-  - **Mega menu «Услуг»**: данные из `getServiceHubs()`; у каждой услуги иконка, заголовок, короткое описание и превью с изображением и текстом (`excerpt || description`, короткая подпись до 50 символов по границе слова). Активный пункт превью по умолчанию — `/ai-agents`.
-  - **Mega menu «Консультации»**: не хардкодится. Хаб берётся из `getCollection('landingCluster')` (`id === 'consultation'`, подпись — `breadcrumbLabel || title`, описание — `description`), спицы — из `getCollection('landingSpoke')` с фильтром `data.cluster === 'consultation'` и сортировкой по `data.order` (заголовок — `breadcrumbLabel || title`, описание — `excerpt || description`). Ссылки: хаб — `/{id}`, спица — `/{cluster}/{slug}`. Превью без изображения.
-  - **Mega menu «Вайб-кодинг»**: не хардкодится. Хаб берётся из `getCollection('landingCluster')` (`id === 'vibe-coding'`, подпись — `breadcrumbLabel || title`), спицы — из `getCollection('landingSpoke')` с фильтром `data.cluster === 'vibe-coding'` и сортировкой по `data.order`. Превью без изображения.
-  - **Общий каркас классов**: `ul.mega-menu` с модификаторами `mega-menu--services`, `mega-menu--consultations` и `mega-menu--vibe-coding`; старый класс `services-mega-menu` сохранён как алиас. Ссылки — `mega-menu-link` с `mega-menu-link__icon | __text | __title | __description`; превью — `mega-menu-preview` с `__image | __content | __title`. Старые `service-menu-*` селекторы оставлены алиасами.
-  - **Колонки**: переменная `--mega-menu-columns` выставляется компонентом inline (3 у услуг, 3 у консультаций, 2 у вайб-кодинга); ширина панели и превью общие.
-  - **Стили**: `src/styles/custom.css` (блок `.main-menu ul.mega-menu`, `mega-menu-*`, `mega-menu-preview*`). Скриптовые стили и адаптив шапки — в `<style>` самого компонента (`nav-cases`, `nav-blog`).
-  - **Превью**: скрипт в `<script>` работает для всех `.main-menu .mega-menu`: активация по `pointerenter`/`focusin`, сброс на `pointerleave`/`focusout` (по `:focus-within`/`:hover` или первому активному пункту), прокрутка превью через `--service-preview-scroll`, класс `has-preview-control`.
-  - **Адаптив**: пункты «Кейсы» (`nav-cases`) и «Блог» (`nav-blog`) скрываются на средних ширинах, чтобы меню не переполнялось; точные брейкпоинты — в `<style>` компонента.
-- **Props**: нет.
+- **Статус**: активен; новая навигация — по умолчанию, `menuVariant="legacy"` — аварийный откат на прежнюю шапку
+- **Назначение**: Шапка сайта: навигация, кнопка «Связаться», выбор города (`CitySelector`) и мобильное меню. По умолчанию рендерится новая навигация с панелью «Услуги».
+  - **Новое меню (по умолчанию)**: `ul.nav-proto-menu` с шестью пунктами из `src/lib/navigation/menu.ts` — «Услуги» (панель `shared/MegaMenuCards.astro`, вариант A), «ИИ-агенты» (`/ai-agents`, небольшой dropdown), «Курсы», «Кейсы», «Блог», «Агентство» (`/about`, dropdown на 6 ссылок). Пункта «Главная» нет — логотип ведёт на `/`; «Консультации» и «Вайб-кодинг» живут внутри панели «Услуги». Кнопка «Связаться», `CitySelector` и логотип не меняются.
+  - **Выпадающие списки** «ИИ-агенты» и «Агентство»: разметка `li[data-nav-dropdown]` → триггер `a[data-nav-dropdown-trigger]` с `aria-haspopup`, `aria-expanded`, `aria-controls` и `ul.nav-proto-dropdown[data-nav-dropdown-panel]`. Поведение (скрипт компонента): hover с задержкой 150мс на открытие и закрытие, клик/Enter — переключение, `ArrowDown` — открыть и перейти к первой ссылке, Escape — закрыть и вернуть фокус на триггер, клик вне — закрыть. Состояние открытия — класс `is-open`; правила `custom.css` для hover перекрыты scoped-стилями, поэтому список не открывается «сам по себе».
+  - **Мобильное меню (<992px)**: бургер `button[data-nav-burger]` (44×44, `aria-expanded`, `aria-controls="mobile-nav"`) открывает шторку `div.nav-proto-drawer` со `shared/NavAccordion.astro` (аккордеон: 6 пунктов → 6 направлений «Услуг» → все услуги направления → «Все услуги»; «Агентство» раскрывается в 6 ссылок). При открытом меню на `body` висит класс `nav-proto-locked` (блокировка скролла), Escape и кнопка «×» закрывают меню с возвратом фокуса на бургер, клик по ссылке — тоже закрывает. Шторка вынесена за `.header-sticky`, потому что `backdrop-filter` создаёт containing block для `position: fixed`.
+  - **Slicknav удалён**: инициализация `#menu` из `public/js/function.js` убрана, `jquery.slicknav.js` и `slicknav.min.css` больше не подключаются в `src/layouts/Layout.astro`; нигде больше плагин не использовался.
+  - **Откат `menuVariant="legacy"`**: рендерит прежние 10 пунктов (`ul#menu`: «Главная», «Услуги», «Консультации», «Вайб-кодинг», «Курсы», «ИИ-агенты», «Агентство», «Кейсы», «Блог», «Контакты») и три mega menu на `shared/MegaMenu.astro`. Старый код сохранён без изменений; данные для него (`getServiceHubs()`, `getCollection('landingCluster' | 'landingSpoke')`) собираются только в этом режиме. Мобильного меню в legacy нет: slicknav удалён вместе с отключением плагина.
+  - **Адаптив**: пункты «Кейсы»/«Блог» скрываются только в legacy (`#menu > .nav-cases`, `#menu > .nav-blog`); новое меню из шести пунктов влезает на 992–1200px и не скрывается. Sticky-поведение (`header.main-header`, `.header-sticky`) не менялось.
+- **Props**:
+
+| Пропс | Тип | Обязательный | Значение по умолчанию |
+|---|---|---|---|
+| menuVariant | `"default" \| "legacy" \| "a" \| "b"` | нет | `"default"` |
+
+  `"default"` — новая навигация с панелью A; `"legacy"` — прежняя шапка; `"a"`/`"b"` — вариант панели «Услуги» для страниц `src/pages/prototype/`.
 - **Пример**:
 ```astro
 ---
 import Header from "../components/shared/Header.astro";
 ---
-<Header />
+<Header />                    <!-- новая навигация, панель A -->
+<Header menuVariant="legacy" /><!-- аварийный откат -->
 ```
 
 ### shared/MegaMenu.astro
@@ -925,6 +943,45 @@ import MegaMenu from "../components/shared/MegaMenu.astro";
     />
   </li>
 </ul>
+```
+
+### shared/MegaMenuCards.astro
+- **Путь**: `src/components/shared/MegaMenuCards.astro`
+- **Статус**: активен — шапка по умолчанию (`shared/Header.astro`, вариант A) и страницы `src/pages/prototype/` (варианты A и B).
+- **Назначение**: панель «Услуги» новой навигации: карточки направлений и блок «Популярное». Данные и ссылки берутся из `src/lib/navigation/menu.ts`. Карточка: линейная иконка направления — inline-SVG из `src/lib/navigation/menu.ts` (`stroke-width="1.6"`, цвет `--accent-color`, без плитки и растровых файлов), заголовок, описание 11px в две строки без обрезки (90–95 знаков, ширина на всю карточку) и «Узнать больше» со стрелкой-маской `arrow-right.svg`, как в карусели на главной. Вариант `a` — панель 1240px, три колонки карточек и колонка «Популярное» 220px справа; вариант `b` — панель 980px, две колонки, «Популярное» горизонтальной полосой под карточками, карточки без фона. Внизу панели одна ссылка «Все услуги →». Поведение: открытие по hover с задержкой 150мс и по клику/Enter на пункте, закрытие по Escape (фокус возвращается на пункт), клику вне панели и уходу курсора с задержкой 150мс; у пункта `aria-haspopup`, `aria-expanded`, `aria-controls`, закрытая панель получает `inert`.
+- **Props**:
+
+| Пропс | Тип | Обязательный | Значение по умолчанию |
+|---|---|---|---|
+| variant | `"a" \| "b"` | да | — |
+| panel | `NavPanel` | нет | `SERVICES_PANEL` |
+| open | boolean | нет | false |
+| id | string | нет | `services-panel-${variant}` |
+
+- **Пример**:
+```astro
+---
+import MegaMenuCards from "../components/shared/MegaMenuCards.astro";
+---
+<MegaMenuCards variant="a" id="services-panel" />
+```
+
+### shared/NavAccordion.astro
+- **Путь**: `src/components/shared/NavAccordion.astro`
+- **Статус**: активен — мобильное меню шапки (`shared/Header.astro`, шторка под бургером) и страницы `src/pages/prototype/`.
+- **Назначение**: мобильный аккордеон новой навигации. Верхний уровень — пункты `TOP_LEVEL_NAV`, у «Услуг» раскрываются направления, внутри направления — все его услуги и ссылка «Все услуги». Раскрытие на `<button>` с `aria-expanded` и `aria-controls`, тап-зона пунктов и услуг 44–48px, ссылки доступны с клавиатуры. Данные — из `src/lib/navigation/menu.ts`; иконки направлений — inline-SVG оттуда же. Закрытие шторки (клик по ссылке, Escape, блокировка скролла) — на стороне `shared/Header.astro`.
+- **Props**:
+
+| Пропс | Тип | Обязательный | Значение по умолчанию |
+|---|---|---|---|
+| idPrefix | string | нет | `nav-acc` |
+
+- **Пример**:
+```astro
+---
+import NavAccordion from "../components/shared/NavAccordion.astro";
+---
+<NavAccordion idPrefix="proto-mobile" />
 ```
 
 ### shared/JsonLd.astro
@@ -1071,6 +1128,43 @@ import FaqSidebar from "../components/shared/faq/FaqSidebar.astro";
 ---
 <FaqSidebar categories={categories} />
 ```
+
+---
+
+## Новая навигация — прототип
+
+Служебные страницы для выбора варианта панели «Услуги». В индекс не попадают: отдают `robots="noindex,nofollow"` через `Layout`, в sitemap-маршруты (`sitemap.xml.ts`, `sitemap-0.xml.ts`, `src/lib/server/full-sitemap.ts`) не входят — пути там перечислены явно.
+
+### Данные: `src/lib/navigation/menu.ts`
+- **Путь**: `src/lib/navigation/menu.ts`
+- **Назначение**: единственный источник правды для новой навигации и групп каталога `/services`: типы, направления, «Популярное», верхний уровень и ссылки услуг. Компоненты и страницы берут ссылки и тексты отсюда, не хардкодят в разметке.
+- **Экспорты**:
+  - `NavLink` — `title`, `href`.
+  - `NavDirection extends NavLink` — `id` (для `id`/`aria-controls`), `description` (карточка панели, 90–110 знаков, две строки без обрезки), `summary` (одна строка для заголовка группы каталога), `icon` (inline-SVG направления: внутренняя разметка для `<svg viewBox="0 0 24 24">`, stroke 1.6, цвет `--accent-color`), `iconCluster` (кластер услуги-владельца, служебное для сопоставления с CMS), `services: NavLink[]`.
+  - `NavPanel` — `label`, `popularTitle`, `popular`, `allLabel`, `allHref`, `directions`.
+  - `NavItemKind` = `"panel" | "dropdown" | "link"`; `NavTopItem extends NavLink` — `id`, `kind`, `items?`.
+  - `SERVICES_PANEL: NavPanel` — 6 направлений, `href` направления — его хаб; `services` — 28 ссылок (4/5/6/5/5/3), всего 34 ссылки; 5 ссылок «Популярное»; «Все услуги» → `/services`.
+  - Группировка: «ИИ-агенты и автоматизация» (`/ai-agents`), «Внедрение ИИ в бизнес» (`/vnedrenie-ii`), «Консультации и аудит» (`/consultation`, включая `/services/ai-roadmap-consulting`, `/services/ai-workshops-education`, `/services/ai-training`), «Вайб-кодинг и MVP» (`/vibe-coding`), «Веб-разработка и сайты» (`/services/web-development`), «Инфраструктура и MLOps» (`/services/infrastructure-dokploy`).
+  - `TOP_LEVEL_NAV: NavTopItem[]` — «Услуги» (панель), «ИИ-агенты» (dropdown), «Курсы», «Кейсы», «Блог», «Агентство» (dropdown).
+  - `ALL_SERVICE_LINKS: NavLink[]` — плоский список ссылок услуг из панели.
+  - `ServiceGroup<T>` — `direction`, `items`; `OTHER_SERVICE_GROUP` — заголовок «Другое» для услуг вне маппинга.
+  - `groupHubsByDirection(entries)` — раскладка хабов CMS по направлениям: сначала совпадение адреса (`href` направления или услуги), затем кластер `iconCluster`; остальное возвращается в `other`, чтобы каталог не терял услуги. Используется `services/ServicesCatalog.astro`.
+  - Иконки направлений лежат здесь же (`icon`): это единственный источник графики навигации, компоненты только рендерят `<svg set:html={direction.icon}>`.
+  - `resolveDirectionIcons` удалён: карточки направлений используют `icon` из этого файла, растровые иконки CMS в навигации не участвуют.
+- **Правило**: состав верхнего уровня, панели и групп каталога меняется здесь, а не в разметке; новые направления добавляются вместе с `services`, чтобы мобильный аккордеон и каталог не теряли ссылки.
+
+### Страница `/prototype/navigation` — `src/pages/prototype/navigation.astro`
+- **Статус**: прототип (`noindex,nofollow`).
+- **Назначение**: обзор обоих вариантов: панели A и B открыты статически (`<MegaMenuCards ... open />`), подписи с замерами (ширина, сетка, иконки, радиусы) и мобильный аккордеон в рамке 375px.
+- **Связи**: ссылки на `/prototype/nav-a` и `/prototype/nav-b`.
+
+### Страницы `/prototype/nav-a` и `/prototype/nav-b` — `src/pages/prototype/nav-{a,b}.astro`
+- **Статус**: прототип (`noindex,nofollow`).
+- **Назначение**: полноценная шапка сайта с активным вариантом панели — `<Header menuVariant="a" />` и `<Header menuVariant="b" />`; панель открывается наведением и кликом вживую. Ниже — мобильный аккордеон в рамке 375px и ссылка на обзор.
+
+### Страница `/prototype/legacy` — `src/pages/prototype/legacy.astro`
+- **Статус**: прототип (`noindex,nofollow`).
+- **Назначение**: проверка аварийного отката — рендерит `<Header menuVariant="legacy" />` с прежними 10 пунктами и тремя mega menu. Мобильного меню в этом режиме нет: slicknav удалён.
 
 ---
 

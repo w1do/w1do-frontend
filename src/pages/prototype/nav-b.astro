@@ -1,0 +1,119 @@
+---
+/**
+ * Прототип новой навигации, вариант B: рабочая шапка с компактной панелью «Услуги».
+ * Страница служебная, из индексации исключена.
+ */
+import NavAccordion from "../../components/shared/NavAccordion.astro";
+import Header from "../../components/shared/Header.astro";
+import Section from "../../components/shared/Section.astro";
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout
+    title="Прототип навигации: вариант B — компактная панель | AiCRAFT"
+    description="Служебная страница: шапка AiCRAFT с вариантом B панели «Услуги». Не индексируется."
+    robots="noindex,nofollow"
+>
+    <Header menuVariant="b" />
+    <Section as="main">
+        <div class="proto-page">
+            <p class="proto-page__badge">Прототип · вариант B · noindex</p>
+            <h1>Компактная панель «Услуги» — 980px</h1>
+            <p class="proto-page__lead">
+                Наведите курсор на пункт «Услуги» в шапке или нажмите на него: панель открывается с
+                задержкой 150мс. Закрывается по Escape, клику вне панели и уходу курсора с задержкой
+                150мс. Две колонки карточек, «Популярное» — полосой под ними. На узких экранах шапка
+                показывает аккордеон в шторке: бургер открывает меню, ниже — тот же аккордеон
+                отдельным блоком, без slicknav.
+            </p>
+            <p class="proto-page__links">
+                <a href="/prototype/navigation">Все варианты и замеры</a>
+                <a href="/prototype/nav-a">Вариант A</a>
+            </p>
+
+            <h2>Мобильный аккордеон — рамка 375px</h2>
+            <p class="proto-page__lead">
+                Ниже — то же содержимое «Услуг» для мобильного: направления раскрываются, внутри каждого
+                видны все его услуги.
+            </p>
+            <div class="proto-page__phone">
+                <div class="proto-page__phone-screen">
+                    <NavAccordion idPrefix="proto-nav-b" />
+                </div>
+            </div>
+        </div>
+    </Section>
+</Layout>
+
+<style>
+    .proto-page {
+        padding: clamp(150px, 15vw, 200px) 0 80px;
+        max-width: 1100px;
+    }
+
+    .proto-page__badge {
+        display: inline-flex;
+        align-items: center;
+        margin: 0 0 12px;
+        padding: 6px 12px;
+        border: 1px solid var(--divider-color);
+        border-radius: 999px;
+        color: var(--accent-color);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .proto-page h1 {
+        margin: 0 0 16px;
+        font-size: clamp(30px, 4vw, 52px);
+        line-height: 1.1;
+    }
+
+    .proto-page h2 {
+        margin: 48px 0 12px;
+        font-size: clamp(22px, 2.4vw, 32px);
+        line-height: 1.2;
+    }
+
+    .proto-page__lead {
+        max-width: var(--prose-max, 72ch);
+        margin: 0 0 16px;
+        color: var(--text-color);
+    }
+
+    .proto-page__links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin: 0 0 8px;
+    }
+
+    .proto-page__links a {
+        color: var(--accent-color);
+    }
+
+    .proto-page__phone {
+        width: 375px;
+        max-width: 100%;
+        padding: 10px;
+        border: 1px solid var(--divider-color);
+        border-radius: 20px;
+        background: #000000;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .proto-page__phone-screen {
+        max-height: 600px;
+        padding: 12px;
+        overflow-y: auto;
+        border-radius: 13px;
+        background: linear-gradient(180deg, #161911 0%, #0b0d09 100%);
+    }
+
+    @media (max-width: 767px) {
+        .proto-page {
+            padding-top: 130px;
+        }
+    }
+</style>

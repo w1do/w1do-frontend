@@ -1,0 +1,234 @@
+---
+/**
+ * Прототип новой навигации: обзор двух вариантов панели «Услуги».
+ * Страница служебная, из индексации исключена: в sitemap не входит, отдаёт noindex.
+ */
+import MegaMenuCards from "../../components/shared/MegaMenuCards.astro";
+import NavAccordion from "../../components/shared/NavAccordion.astro";
+import Header from "../../components/shared/Header.astro";
+import Section from "../../components/shared/Section.astro";
+import Layout from "../../layouts/Layout.astro";
+import { ALL_SERVICE_LINKS, SERVICES_PANEL } from "../../lib/navigation/menu";
+
+const directionsCount = SERVICES_PANEL.directions.length;
+const serviceLinksCount = ALL_SERVICE_LINKS.length;
+const servicesPathCount = ALL_SERVICE_LINKS.filter((link) => link.href.startsWith("/services/")).length;
+---
+
+<Layout
+    title="Прототип навигации: два варианта панели «Услуги» | AiCRAFT"
+    description="Служебная страница: сравнение двух вариантов панели «Услуги» в новой навигации AiCRAFT. Не индексируется."
+    robots="noindex,nofollow"
+>
+    <Header />
+    <Section as="main">
+        <div class="proto">
+            <header class="proto__head">
+                <p class="proto__badge">Прототип · noindex</p>
+                <h1>Навигация: два варианта панели «Услуги»</h1>
+                <p class="proto__lead">
+                    Обе панели открыты статически: сравниваем ширину, плотность карточек и место блока
+                    «Популярное». Вживую панель открывается наведением с задержкой 150мс и кликом по пункту
+                    «Услуги» — на страницах вариантов.
+                </p>
+                <div class="proto__actions">
+                    <a class="btn-default" href="/prototype/nav-a">Открыть шапку с вариантом A</a>
+                    <a class="btn-default" href="/prototype/nav-b">Открыть шапку с вариантом B</a>
+                </div>
+            </header>
+
+            <article class="proto__variant" aria-labelledby="proto-a-title">
+                <header class="proto__variant-head">
+                    <h2 id="proto-a-title">Вариант A — широкая панель 1240px</h2>
+                    <p>
+                        Три колонки карточек, «Популярное» — отдельной колонкой справа. Карточки на фоне
+                        rgba(255,255,255,0.04) с подсветкой при наведении. Пунктирной связи с пунктом меню нет.
+                    </p>
+                </header>
+                <dl class="proto__measures">
+                    <div><dt>Ширина</dt><dd>1240px, но не больше 100vw − 30px</dd></div>
+                    <div><dt>Высота</dt><dd>≈390px при загруженных иконках</dd></div>
+                    <div><dt>Сетка</dt><dd>3 колонки карточек + колонка «Популярное» 220px</dd></div>
+                    <div><dt>Карточка</dt><dd>иконка 48px, заголовок 15px, описание 11px в 2 строки, «Узнать больше»</dd></div>
+                    <div><dt>Радиусы</dt><dd>панель 20px, карточка и «Популярное» 13px, иконка 11px</dd></div>
+                </dl>
+                <div class="proto__stage">
+                    <MegaMenuCards variant="a" open id="proto-panel-a" />
+                </div>
+            </article>
+
+            <article class="proto__variant" aria-labelledby="proto-b-title">
+                <header class="proto__variant-head">
+                    <h2 id="proto-b-title">Вариант B — компактная панель 980px</h2>
+                    <p>
+                        Две колонки карточек с крупной иконкой, «Популярное» — горизонтальной полосой под
+                        карточками. Карточки без фона: подложка появляется только при наведении.
+                    </p>
+                </header>
+                <dl class="proto__measures">
+                    <div><dt>Ширина</dt><dd>980px, но не больше 100vw − 30px</dd></div>
+                    <div><dt>Высота</dt><dd>≈630px: карточки в три ряда</dd></div>
+                    <div><dt>Сетка</dt><dd>2 колонки карточек, «Популярное» — полоса на всю ширину панели</dd></div>
+                    <div><dt>Карточка</dt><dd>иконка 48px, заголовок 16px, описание в 2 строки, «Узнать больше»</dd></div>
+                    <div><dt>Радиусы</dt><dd>панель 20px, карточка и «Популярное» 13px, иконка 11px</dd></div>
+                </dl>
+                <div class="proto__stage">
+                    <MegaMenuCards variant="b" open id="proto-panel-b" />
+                </div>
+            </article>
+
+            <article class="proto__mobile" aria-labelledby="proto-mobile-title">
+                <header class="proto__variant-head">
+                    <h2 id="proto-mobile-title">Мобильный аккордеон — рамка 375px</h2>
+                    <p>
+                        Верхний уровень — пункты меню, дальше раскрываются направления «Услуг», внутри
+                        направления — все его услуги. Раскрытие на кнопках с <code>aria-expanded</code> и
+                        <code>aria-controls</code>, тап-зона от 44px, ссылки доступны с клавиатуры. В шапке
+                        этот же аккордеон открывается бургером — без slicknav.
+                    </p>
+                </header>
+                <dl class="proto__measures">
+                    <div><dt>Направлений</dt><dd>{directionsCount}</dd></div>
+                    <div><dt>Ссылок услуг</dt><dd>{serviceLinksCount}, из них на /services/… — {servicesPathCount}</dd></div>
+                    <div><dt>Тап-зона</dt><dd>пункты и услуги от 44px, кнопка раскрытия — 44 × 44px</dd></div>
+                </dl>
+                <div class="proto__phone">
+                    <div class="proto__phone-screen">
+                        <NavAccordion idPrefix="proto-mobile" />
+                    </div>
+                </div>
+            </article>
+        </div>
+    </Section>
+</Layout>
+
+<style>
+    .proto {
+        padding: clamp(150px, 15vw, 200px) 0 80px;
+    }
+
+    .proto__head {
+        max-width: 900px;
+    }
+
+    .proto__badge {
+        display: inline-flex;
+        align-items: center;
+        margin: 0 0 12px;
+        padding: 6px 12px;
+        border: 1px solid var(--divider-color);
+        border-radius: 999px;
+        color: var(--accent-color);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .proto__head h1 {
+        margin: 0 0 16px;
+        font-size: clamp(30px, 4vw, 52px);
+        line-height: 1.1;
+    }
+
+    .proto__lead {
+        max-width: var(--prose-max, 72ch);
+        margin: 0 0 20px;
+        color: var(--text-color);
+    }
+
+    .proto__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .proto__variant,
+    .proto__mobile {
+        margin-top: 56px;
+        padding-top: 32px;
+        border-top: 1px solid var(--divider-color);
+    }
+
+    .proto__variant-head h2 {
+        margin: 0 0 8px;
+        font-size: clamp(22px, 2.4vw, 32px);
+        line-height: 1.2;
+    }
+
+    .proto__variant-head p {
+        max-width: var(--prose-max, 72ch);
+        margin: 0;
+        color: rgba(255, 255, 255, 0.72);
+    }
+
+    .proto__variant-head code {
+        color: var(--accent-color);
+        font-size: 0.95em;
+    }
+
+    .proto__measures {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 10px;
+        margin: 18px 0 20px;
+    }
+
+    .proto__measures div {
+        padding: 12px 14px;
+        border: 1px solid var(--divider-color);
+        border-radius: 13px;
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .proto__measures dt {
+        margin-bottom: 4px;
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .proto__measures dd {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.35;
+    }
+
+    .proto__stage {
+        display: flex;
+        justify-content: center;
+        padding: 16px;
+        border: 1px dashed var(--divider-color);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.015);
+        overflow-x: auto;
+    }
+
+    .proto__phone {
+        width: 375px;
+        max-width: 100%;
+        padding: 10px;
+        border: 1px solid var(--divider-color);
+        border-radius: 20px;
+        background: #000000;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .proto__phone-screen {
+        max-height: 600px;
+        padding: 12px;
+        overflow-y: auto;
+        border-radius: 13px;
+        background: linear-gradient(180deg, #161911 0%, #0b0d09 100%);
+    }
+
+    @media (max-width: 767px) {
+        .proto {
+            padding-top: 130px;
+        }
+
+        .proto__stage {
+            padding: 8px;
+        }
+    }
+</style>

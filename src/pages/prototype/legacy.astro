@@ -1,0 +1,26 @@
+---
+/**
+ * Проверка аварийного отката: шапка с `menuVariant="legacy"` (прежние 10 пунктов и три mega menu).
+ * Страница служебная, из индексации исключена.
+ */
+import Header from "../../components/shared/Header.astro";
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout
+    title="Прототип навигации: откат legacy | AiCRAFT"
+    description="Служебная страница: проверка аварийного отката шапки на прежнюю навигацию. Не индексируется."
+    robots="noindex,nofollow"
+>
+    <Header menuVariant="legacy" />
+    <div style="padding:190px 20px 80px; max-width:900px">
+        <p style="color:var(--accent-color); font-size:12px; letter-spacing:.08em; text-transform:uppercase">Прототип · legacy · noindex</p>
+        <h1 style="font-size:clamp(28px,4vw,44px); line-height:1.15; margin:12px 0 16px">Аварийный откат на прежнюю навигацию</h1>
+        <p style="color:var(--text-color); max-width:72ch">
+            Шапка отрисована с <code>menuVariant="legacy"</code>: десять пунктов верхнего уровня и три
+            mega menu на <code>shared/MegaMenu.astro</code>. Пункт «Главная» и «Контакты» — как в прежней версии.
+            Мобильного меню в этом режиме нет: slicknav удалён, основная шапка использует аккордеон.
+        </p>
+        <p><a href="/prototype/navigation" style="color:var(--accent-color)">← Прототип новой навигации</a></p>
+    </div>
+</Layout>

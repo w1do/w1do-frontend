@@ -1,0 +1,516 @@
+---
+/**
+ * Панель «Услуги» для нового меню шапки: направления карточками и блок «Популярное».
+ * Данные берёт из `src/lib/navigation/menu.ts`, вид задают стили компонента,
+ * поведение (hover с задержкой, клик, Escape, клик вне) — скрипт ниже.
+ * Прототип новой навигации: в рабочей шапке используется `shared/MegaMenu.astro`.
+ */
+import { SERVICES_PANEL, type NavPanel } from "../../lib/navigation/menu";
+
+interface Props {
+    /** Вариант компоновки: `a` — широкая панель с правой колонкой «Популярное», `b` — компактная с полосой. */
+    variant: "a" | "b";
+    panel?: NavPanel;
+    /** Панель открыта статически (страницы прототипа), без раскрытия из меню. */
+    open?: boolean;
+    id?: string;
+}
+
+const {
+    variant,
+    panel = SERVICES_PANEL,
+    open = false,
+    id = `services-panel-${variant}`,
+} = Astro.props;
+---
+
+<div
+    class:list={["mega-panel", `mega-panel--${variant}`, { "is-open": open, "mega-panel--static": open }]}
+    id={id}
+    role="group"
+    aria-label={panel.label}
+    data-mega-cards
+    data-variant={variant}
+    data-static={open ? "" : undefined}
+    inert={open ? undefined : true}
+>
+    <div class="mega-panel__inner">
+        <ul class="mega-panel__cards">
+            {panel.directions.map((direction) => (
+                <li class="mega-panel__card-item">
+                    <a class="mega-card" href={direction.href}>
+                        <span class="mega-card__head">
+                            <span class="mega-card__icon" aria-hidden="true">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.6"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    set:html={direction.icon}
+                                />
+                            </span>
+                            <span class="mega-card__title">{direction.title}</span>
+                        </span>
+                        <span class="mega-card__description">{direction.description}</span>
+                        <span class="mega-card__more">
+                            Узнать больше
+                            <span class="mega-card__more-icon" aria-hidden="true" />
+                        </span>
+                    </a>
+                </li>
+            ))}
+        </ul>
+
+        <div class="mega-panel__popular">
+            <p class="mega-panel__popular-title">{panel.popularTitle}</p>
+            <ul class="mega-panel__popular-list">
+                {panel.popular.map((link) => (
+                    <li><a href={link.href}>{link.title}</a></li>
+                ))}
+            </ul>
+        </div>
+    </div>
+
+    <div class="mega-panel__footer">
+        <a class="mega-panel__all" href={panel.allHref}>
+            {panel.allLabel}
+            <span aria-hidden="true">→</span>
+        </a>
+    </div>
+</div>
+
+<script>
+    const HOVER_OPEN_DELAY = 150;
+    const HOVER_CLOSE_DELAY = 150;
+
+    function initPanel(panel: HTMLElement) {
+        if (panel.hasAttribute("data-static")) return;
+        const item = panel.closest<HTMLElement>("[data-nav-item]");
+        const trigger = item?.querySelector<HTMLElement>("[data-nav-trigger]");
+        if (!item || !trigger) return;
+
+        let openTimer: number | undefined;
+        let closeTimer: number | undefined;
+
+        const setExpanded = (expanded: boolean) => {
+            trigger.setAttribute("aria-expanded", String(expanded));
+            panel.classList.toggle("is-open", expanded);
+            panel.toggleAttribute("inert", !expanded);
+        };
+        const isOpen = () => panel.classList.contains("is-open");
+        const clearTimers = () => {
+            window.clearTimeout(openTimer);
+            window.clearTimeout(closeTimer);
+        };
+        const open = () => {
+            clearTimers();
+            setExpanded(true);
+        };
+        const close = () => {
+            clearTimers();
+            setExpanded(false);
+        };
+
+        item.addEventListener("pointerenter", () => {
+            clearTimers();
+            openTimer = window.setTimeout(() => setExpanded(true), HOVER_OPEN_DELAY);
+        });
+        item.addEventListener("pointerleave", () => {
+            clearTimers();
+            closeTimer = window.setTimeout(() => {
+                if (item.contains(document.activeElement)) return;
+                setExpanded(false);
+            }, HOVER_CLOSE_DELAY);
+        });
+
+        trigger.addEventListener("click", (event) => {
+            const mouseEvent = event as MouseEvent;
+            // Ctrl/Cmd/Shift-клик и средняя кнопка ведут на /services обычным образом.
+            if (mouseEvent.metaKey || mouseEvent.ctrlKey || mouseEvent.shiftKey || mouseEvent.altKey || mouseEvent.button !== 0) return;
+            event.preventDefault();
+            if (isOpen()) close();
+            else open();
+        });
+
+        trigger.addEventListener("keydown", (event) => {
+            if (event.key !== "ArrowDown") return;
+            event.preventDefault();
+            open();
+            panel.querySelector<HTMLElement>("a")?.focus();
+        });
+
+        item.addEventListener("focusout", (event) => {
+            const next = event.relatedTarget;
+            if (next instanceof Node && item.contains(next)) return;
+            clearTimers();
+            closeTimer = window.setTimeout(() => setExpanded(false), HOVER_CLOSE_DELAY);
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key !== "Escape" || !isOpen()) return;
+            close();
+            trigger.focus();
+        });
+
+        document.addEventListener("pointerdown", (event) => {
+            if (!isOpen()) return;
+            if (event.target instanceof Node && item.contains(event.target)) return;
+            close();
+        });
+    }
+
+    document.querySelectorAll<HTMLElement>("[data-mega-cards]").forEach(initPanel);
+</script>
+
+<style>
+    .mega-panel {
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 50%;
+        z-index: 40;
+        width: 1240px;
+        max-width: calc(100vw - 30px);
+        padding: 16px;
+        border: 1px solid var(--divider-color);
+        border-radius: 20px;
+        background: linear-gradient(180deg, #171a12 0%, #0b0d09 100%);
+        box-shadow: 0 32px 64px rgba(0, 0, 0, 0.55);
+        color: var(--text-color);
+        opacity: 0;
+        visibility: hidden;
+        transform: translate(-50%, 8px);
+        transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+        pointer-events: none;
+    }
+
+    .mega-panel--b {
+        width: 980px;
+    }
+
+    .mega-panel.is-open {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(-50%, 0);
+        pointer-events: auto;
+    }
+
+    /* Статически открытая панель на страницах прототипа живёт в потоке. */
+    .mega-panel--static,
+    .mega-panel--static.is-open {
+        position: static;
+        width: min(1240px, 100%);
+        max-width: 100%;
+        transform: none;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    .mega-panel--b.mega-panel--static,
+    .mega-panel--b.mega-panel--static.is-open {
+        width: min(980px, 100%);
+    }
+
+    /* custom.css задаёт стили выпадающих списков всем `ul`/`li`/`a` внутри `.main-menu`:
+       на панели сбрасываем их, иначе карточки получают позиционирование, фон и отступы dropdown. */
+    .mega-panel ul {
+        position: static !important;
+        width: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        list-style: none;
+        background: transparent !important;
+        border-radius: 0 !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        text-align: left;
+    }
+
+    .mega-panel li {
+        position: static !important;
+        width: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+    }
+
+    .mega-panel__inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 220px;
+        gap: 16px;
+    }
+
+    .mega-panel--b .mega-panel__inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .mega-panel__cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .mega-panel--b .mega-panel__cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .mega-panel__card-item {
+        min-width: 0;
+    }
+
+    .mega-card {
+        --mega-card-pad: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        height: 100%;
+        padding: 14px var(--mega-card-pad) !important;
+        border: 1px solid transparent;
+        border-radius: 13px;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--white-color);
+        text-decoration: none;
+        transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .mega-card:hover,
+    .mega-card:focus-visible {
+        border-color: rgba(207, 248, 94, 0.35);
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--white-color);
+        text-decoration: none;
+    }
+
+    .mega-panel--b .mega-card {
+        --mega-card-pad: 16px;
+        padding: 16px !important;
+        border-color: transparent;
+        background: transparent;
+    }
+
+    .mega-panel--b .mega-card:hover,
+    .mega-panel--b .mega-card:focus-visible {
+        border-color: transparent;
+        background: rgba(255, 255, 255, 0.06);
+    }
+
+    .mega-card__head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* Линейные иконки направлений: цвет акцента, без заливных плиток. */
+    .mega-card__icon {
+        display: flex;
+        flex: 0 0 48px;
+        width: 48px;
+        height: 48px;
+        align-items: center;
+        justify-content: center;
+        color: var(--accent-color);
+    }
+
+    .mega-card__icon svg {
+        display: block;
+        width: 32px;
+        height: 32px;
+    }
+
+    .mega-card__title {
+        display: block;
+        min-width: 0;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.25;
+    }
+
+    .mega-panel--b .mega-card__title {
+        font-size: 16px;
+    }
+
+    .mega-card__description {
+        display: -webkit-box;
+        /* Описание идёт на всю ширину карточки: так 90–110 знаков влезают в две строки. */
+        margin-inline: 0 calc(var(--mega-card-pad) * -1);
+        overflow: hidden;
+        color: rgba(255, 255, 255, 0.62);
+        font-size: 11px;
+        line-height: 1.45;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .mega-card__more {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: auto;
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 11px;
+        line-height: 1;
+        transition: color 0.18s ease;
+    }
+
+    /* Стрелка «Узнать больше» — та же, что в карусели на главной (маска, цвет наследуется). */
+    .mega-card__more-icon {
+        width: 12px;
+        height: 12px;
+        background-color: currentColor;
+        -webkit-mask: url("/images/aicraft-audience-assets-120/common/arrow-right.svg") center / contain no-repeat;
+        mask: url("/images/aicraft-audience-assets-120/common/arrow-right.svg") center / contain no-repeat;
+    }
+
+    .mega-card:hover .mega-card__more,
+    .mega-card:focus-visible .mega-card__more {
+        color: var(--accent-color);
+    }
+
+    .mega-panel__popular {
+        padding: 12px;
+        border: 1px solid var(--divider-color);
+        border-radius: 13px;
+        background: rgba(255, 255, 255, 0.03);
+    }
+
+    .mega-panel__popular-title {
+        margin: 0 0 8px;
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .mega-panel__popular-list {
+        display: grid;
+        gap: 2px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .mega-panel__popular-list a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 8px !important;
+        border-radius: 9px;
+        color: var(--text-color);
+        font-size: 14px;
+        line-height: 1.25;
+        text-decoration: none;
+        transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .mega-panel__popular-list a::before {
+        content: "";
+        flex: 0 0 4px;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--accent-color);
+        opacity: 0.7;
+    }
+
+    .mega-panel__popular-list a:hover,
+    .mega-panel__popular-list a:focus-visible {
+        padding: 9px 8px !important;
+        background: rgba(207, 248, 94, 0.1);
+        color: var(--white-color);
+        text-decoration: none;
+    }
+
+    /* Вариант B: «Популярное» идёт горизонтальной полосой под карточками. */
+    .mega-panel--b .mega-panel__popular {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        padding: 8px 12px;
+    }
+
+    .mega-panel--b .mega-panel__popular-title {
+        margin: 0;
+    }
+
+    .mega-panel--b .mega-panel__popular-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 6px;
+    }
+
+    .mega-panel--b .mega-panel__popular-list a {
+        padding: 6px 8px !important;
+    }
+
+    .mega-panel--b .mega-panel__popular-list a:hover,
+    .mega-panel--b .mega-panel__popular-list a:focus-visible {
+        padding: 6px 8px !important;
+    }
+
+    .mega-panel__footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--divider-color);
+    }
+
+    .mega-panel__all {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 40px;
+        padding: 0 12px !important;
+        border-radius: 9px;
+        color: var(--accent-color);
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background-color 0.18s ease;
+    }
+
+    .mega-panel__all:hover,
+    .mega-panel__all:focus-visible {
+        padding: 0 12px !important;
+        background: rgba(207, 248, 94, 0.12);
+        text-decoration: none;
+    }
+
+    /* Уже 1240px шапка на 992–1199: правая колонка уходит под карточки. */
+    @media (max-width: 1199px) {
+        .mega-panel__inner {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .mega-panel__popular {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px 12px;
+            padding: 8px 12px;
+        }
+
+        .mega-panel__popular-title {
+            margin: 0;
+        }
+
+        .mega-panel__popular-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px 6px;
+        }
+    }
+</style>

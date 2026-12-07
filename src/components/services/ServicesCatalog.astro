@@ -1,0 +1,212 @@
+---
+/**
+ * Каталог услуг на `/services`: шесть групп по направлениям из `src/lib/navigation/menu.ts`,
+ * панель якорей и карточки `services/ServiceCard.astro`.
+ * Группы и их состав не хардкодятся: раскладку делает `groupHubsByDirection`.
+ */
+import ServiceCard from "./ServiceCard.astro";
+import { OTHER_SERVICE_GROUP, groupHubsByDirection } from "../../lib/navigation/menu";
+
+interface CatalogService {
+    no: string;
+    title: string;
+    description: string;
+    icon: string;
+    tags: string[];
+    link: string;
+    delay?: string;
+    url: string;
+    cluster: string;
+}
+
+interface Props {
+    /** Хабы услуг из CMS с адресом (`url`) и кластером (`cluster`). */
+    services: CatalogService[];
+}
+
+const { services } = Astro.props;
+const { groups, other } = groupHubsByDirection(services);
+const visibleGroups = groups.filter((group) => group.items.length > 0);
+---
+
+<div class="page-services services-catalog">
+    <nav class="services-catalog__chips" aria-label="Направления услуг">
+        {visibleGroups.map((group) => (
+            <a class="services-catalog__chip" href={`#services-${group.direction.id}`} data-catalog-href={`services-${group.direction.id}`}>
+                {group.direction.title}
+            </a>
+        ))}
+        {other.length > 0 && (
+            <a class="services-catalog__chip" href="#services-other" data-catalog-href="services-other">
+                {OTHER_SERVICE_GROUP.title}
+            </a>
+        )}
+    </nav>
+
+    {visibleGroups.map((group) => (
+        <section
+            class="services-catalog__group"
+            id={`services-${group.direction.id}`}
+            aria-labelledby={`services-${group.direction.id}-title`}
+        >
+            <header class="services-catalog__head">
+                <h3 id={`services-${group.direction.id}-title`}>{group.direction.title}</h3>
+                <p>{group.direction.summary}</p>
+                <a class="services-catalog__link" href={group.direction.href}>
+                    Все услуги направления
+                    <span aria-hidden="true">→</span>
+                </a>
+            </header>
+            <div class="row">
+                {group.items.map(({ url, cluster, ...card }) => (
+                    <div class="col-xl-4 col-md-6">
+                        <ServiceCard {...card} isListPage={true} />
+                    </div>
+                ))}
+            </div>
+        </section>
+    ))}
+
+    {other.length > 0 && (
+        <section class="services-catalog__group" id="services-other" aria-labelledby="services-other-title">
+            <header class="services-catalog__head">
+                <h3 id="services-other-title">{OTHER_SERVICE_GROUP.title}</h3>
+                <p>{OTHER_SERVICE_GROUP.summary}</p>
+            </header>
+            <div class="row">
+                {other.map(({ url, cluster, ...card }) => (
+                    <div class="col-xl-4 col-md-6">
+                        <ServiceCard {...card} isListPage={true} />
+                    </div>
+                ))}
+            </div>
+        </section>
+    )}
+</div>
+
+<script>
+    const chips = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-catalog-href]"));
+    const groups = chips
+        .map((chip) => ({ chip, section: document.getElementById(chip.dataset.catalogHref || "") }))
+        .filter((entry): entry is { chip: HTMLAnchorElement; section: HTMLElement } => Boolean(entry.section));
+
+    if (groups.length && "IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    if (!entry.isIntersecting) continue;
+                    const active = groups.find((item) => item.section === entry.target);
+                    chips.forEach((chip) => chip.classList.toggle("is-active", chip === active?.chip));
+                }
+            },
+            { rootMargin: "-45% 0px -50% 0px" },
+        );
+        groups.forEach(({ section }) => observer.observe(section));
+    }
+</script>
+
+<style>
+    .services-catalog__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 40px;
+    }
+
+    .services-catalog__chip {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 10px 18px;
+        border: 1px solid var(--divider-color);
+        border-radius: 999px;
+        color: var(--text-color);
+        font-size: 15px;
+        line-height: 1.2;
+        text-decoration: none;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .services-catalog__chip:hover,
+    .services-catalog__chip:focus-visible {
+        border-color: rgba(207, 248, 94, 0.45);
+        color: var(--white-color);
+        text-decoration: none;
+    }
+
+    .services-catalog__chip.is-active {
+        border-color: var(--accent-color);
+        background: var(--accent-color);
+        color: var(--black-color);
+    }
+
+    .services-catalog__group {
+        scroll-margin-top: 120px;
+    }
+
+    .services-catalog__group + .services-catalog__group {
+        margin-top: 64px;
+    }
+
+    .services-catalog__head {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 24px;
+    }
+
+    .services-catalog__head h3 {
+        margin: 0;
+        font-size: clamp(22px, 2.2vw, 30px);
+        line-height: 1.2;
+    }
+
+    .services-catalog__head p {
+        margin: 0;
+        color: var(--text-color);
+    }
+
+    .services-catalog__link {
+        justify-self: start;
+        color: var(--accent-color);
+        font-size: 14px;
+        text-decoration: none;
+    }
+
+    .services-catalog__link:hover,
+    .services-catalog__link:focus-visible {
+        text-decoration: underline;
+    }
+
+    @media (min-width: 992px) {
+        .services-catalog__head {
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: end;
+        }
+
+        .services-catalog__head p {
+            grid-column: 1;
+        }
+
+        .services-catalog__head h3 {
+            grid-column: 1;
+        }
+
+        .services-catalog__link {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+            align-self: center;
+        }
+
+        .services-catalog__chips {
+            position: sticky;
+            top: 16px;
+            z-index: 5;
+            padding: 10px 12px;
+            border: 1px solid var(--divider-color);
+            border-radius: 999px;
+            background: rgba(10, 10, 10, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    }
+</style>

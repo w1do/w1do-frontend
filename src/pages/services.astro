@@ -8,7 +8,7 @@ import { breadcrumbSchema } from "../lib/breadcrumbs";
 import Layout from "../layouts/Layout.astro";
 import Footer from "../components/shared/Footer.astro";
 import Breadcrumbs from "../components/shared/Breadcrumbs.astro";
-import ServicesList from "../components/services/ServicesList.astro";
+import ServicesCatalog from "../components/services/ServicesCatalog.astro";
 import ServiceCard from "../components/services/ServiceCard.astro";
 import Projects from "../components/projects/Projects.astro";
 import Spacer from "../components/shared/Spacer.astro";
@@ -166,7 +166,7 @@ const offerFormId = "services-offer-request";
             <h2 id="service-catalog">Все услуги по ИИ и автоматизации</h2>
             <p class="wow fadeInUp" data-wow-delay="0.2s">Каждая услуга — отдельный проект со своим результатом. Их можно собрать в один маршрут: от аудита процесса до сопровождения агента в рабочих системах.</p>
         </div>
-        <ServicesList services={services} isListPage={true} />
+        <ServicesCatalog services={services} />
     </Section>
     <About
         subTitle="Об агентстве AiCRAFT"
