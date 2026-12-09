@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { GONE_PATHS, GONE_SITEMAP_PATHS, LEGACY_REDIRECTS, isGonePath } from "../src/lib/legacy-redirects.ts";
+import {
+  GONE_PATHS, GONE_PREFIXES, GONE_SITEMAP_PATHS, LEGACY_PREFIX_REDIRECTS, LEGACY_REDIRECTS, isGonePath, resolveLegacy,
+} from "../src/lib/legacy-redirects.ts";
 import { buildRobotsTxt } from "../src/lib/server/robots.ts";
+import { pageSeo } from "../src/lib/seo.ts";
 
 test("legacy-карты и мёртвые адреса отвечают 410, живые пути — нет", () => {
   for (const path of [...GONE_SITEMAP_PATHS, ...GONE_PATHS]) {
@@ -17,11 +21,59 @@ test("новые legacy-редиректы ведут на живые стран
   assert.equal(LEGACY_REDIRECTS["/posts"], "/blog");
   assert.equal(LEGACY_REDIRECTS["/integraciia"], "/services/ai-integration");
   assert.equal(LEGACY_REDIRECTS["/blog/skolko-stoit-sait"], "/services/web-development");
+  assert.equal(LEGACY_REDIRECTS["/blog/skolko-stoit-sait-ceny-na-razrabotku-veb-saita"], "/services/web-development");
 
   for (const [from, target] of Object.entries(LEGACY_REDIRECTS)) {
     assert.equal(target in LEGACY_REDIRECTS, false, `${from} ведёт в другой редирект: ${target}`);
     assert.equal(isGonePath(target), false, `${from} ведёт на 410: ${target}`);
   }
+});
+
+test("префиксные 301 закрывают подпути legacy-разделов", () => {
+  for (const path of ["/posts/tag/foo", "/posts/category/bar", "/posts/tag/foo/"]) {
+    assert.deepEqual(resolveLegacy(path), { kind: "redirect", target: "/blog" }, `${path} должен вести в /blog`);
+  }
+  assert.deepEqual(resolveLegacy("/integraciia/chat-gpt"), { kind: "redirect", target: "/services/ai-integration" });
+  assert.deepEqual(resolveLegacy("/blog/skolko-stoit-sait-ceny-na-razrabotku-veb-saita"),
+    { kind: "redirect", target: "/services/web-development" });
+});
+
+test("префиксные 410 закрывают подпути мёртвых разделов", () => {
+  for (const path of ["/apps/foo", "/apps/foo/", "/doker/compose"]) {
+    assert.deepEqual(resolveLegacy(path), { kind: "gone" }, `${path} должен отдавать 410`);
+  }
+  // Совпадение только по границе сегмента: похожие живые адреса не задеты.
+  for (const path of ["/apps-page", "/posts-page", "/integraciia-old"]) {
+    assert.equal(resolveLegacy(path), null, `${path} не должен попадать под legacy-правила`);
+  }
+});
+
+test("цели 301 не попадают в 410 и под префиксные правила — цепочек нет", () => {
+  const targets = [
+    ...Object.values(LEGACY_REDIRECTS),
+    ...LEGACY_PREFIX_REDIRECTS.map(({ target }) => target),
+  ];
+  const gonePaths = [...GONE_SITEMAP_PATHS, ...GONE_PATHS, ...GONE_PREFIXES];
+  for (const target of targets) {
+    assert.equal(resolveLegacy(target), null, `${target} — цель редиректа снова попадает под legacy-правило`);
+    for (const gone of gonePaths) {
+      assert.equal(target === gone || target.startsWith(`${gone}/`), false, `${target} ведёт на 410: ${gone}`);
+    }
+    for (const { prefix } of LEGACY_PREFIX_REDIRECTS) {
+      assert.equal(target === prefix || target.startsWith(`${prefix}/`), false, `${target} совпадает с префиксом ${prefix}`);
+    }
+  }
+});
+
+test("ссылка на /chat есть в навигации футера", () => {
+  const footer = readFileSync(new URL("../src/components/shared/Footer.astro", import.meta.url), "utf8");
+  assert.ok(footer.includes('label: "Чат с ИИ", href: "/chat"'), "в футере нет пункта «Чат с ИИ» на /chat");
+});
+
+test("мета исправленных страниц в пределах длины", () => {
+  assert.ok(pageSeo["/services"].title.length <= 60, `title /services: ${pageSeo["/services"].title.length}`);
+  const pricingDescription = pageSeo["/pricing"].description.length;
+  assert.ok(pricingDescription >= 120 && pricingDescription <= 160, `description /pricing: ${pricingDescription}`);
 });
 
 test("robots.txt объявляет индекс и основную карту", () => {
