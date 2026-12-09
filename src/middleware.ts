@@ -7,7 +7,10 @@ import { legacyContentPath } from "./lib/server/w1do/sitemap";
 import { HTML_CACHE_CONTROL, htmlCacheKey, readHtml, writeHtml } from "./lib/server/html-cache";
 import { getServiceHubs } from "./lib/server/w1do/services";
 import { COURSES_SESSION_COOKIE } from "./lib/server/w1do/courses-auth";
-import { LEGACY_REDIRECTS } from "./lib/legacy-redirects";
+import { LEGACY_REDIRECTS, isGonePath } from "./lib/legacy-redirects";
+
+// Legacy-карты и мёртвые адреса: 410 без нормализации слэша, чтобы не строить цепочку редиректов.
+const GONE_BODY = `<?xml version="1.0" encoding="UTF-8"?><error>410 Gone</error>`;
 
 function legacyPagePath(path: string): string {
   return LEGACY_REDIRECTS[path] || canonicalSitePath(path);
@@ -58,6 +61,11 @@ async function cachedHtmlResponse(context: APIContext, produce: () => Promise<Re
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  if (isGonePath(context.url.pathname)) {
+    return new Response(GONE_BODY, {
+      status: 410, headers: { "Content-Type": "application/xml; charset=utf-8" },
+    });
+  }
   const currentPath = context.url.pathname.replace(/\/$/, "") || "/";
   const legacyTarget = legacyPagePath(currentPath);
   if (legacyTarget !== currentPath) return context.redirect(legacyTarget + context.url.search, 301);
