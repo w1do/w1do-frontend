@@ -6,6 +6,7 @@ import {
 } from "../src/lib/legacy-redirects.ts";
 import { buildRobotsTxt } from "../src/lib/server/robots.ts";
 import { pageSeo } from "../src/lib/seo.ts";
+import { wwwRedirect } from "../src/lib/www-redirect.ts";
 
 test("legacy-карты и мёртвые адреса отвечают 410, живые пути — нет", () => {
   for (const path of [...GONE_SITEMAP_PATHS, ...GONE_PATHS]) {
@@ -85,4 +86,42 @@ test("robots.txt объявляет индекс и основную карту"
   ]);
   assert.match(robots, /^User-agent: \*$/m);
   assert.match(robots, /^Disallow: \/api\/$/m);
+});
+
+test("www-зеркало уводится на apex одним 301 с путём и query", () => {
+  const target = wwwRedirect(new URL("http://www.w1do.ru/services?x=1"), "https://w1do.ru");
+  assert.equal(target, "https://w1do.ru/services?x=1");
+  assert.equal(wwwRedirect(new URL("http://www.w1do.ru"), "https://w1do.ru"), "https://w1do.ru/");
+  assert.equal(wwwRedirect(new URL("http://WWW.W1DO.RU/blog/a?b=2"), "https://w1do.ru"), "https://w1do.ru/blog/a?b=2");
+});
+
+test("www-зеркало с завершающим слэшем ведёт сразу на финальный адрес", () => {
+  assert.equal(wwwRedirect(new URL("http://www.w1do.ru/services/?x=1"), "https://w1do.ru"), "https://w1do.ru/services?x=1");
+  assert.equal(wwwRedirect(new URL("http://www.w1do.ru/services/"), "https://w1do.ru"), "https://w1do.ru/services");
+  assert.equal(wwwRedirect(new URL("http://www.w1do.ru/"), "https://w1do.ru"), "https://w1do.ru/");
+  // Результат уже финальный: повторная обработка редиректа не даёт.
+  const target = wwwRedirect(new URL("http://www.w1do.ru/services/?x=1"), "https://w1do.ru");
+  assert.ok(target);
+  assert.equal(wwwRedirect(new URL(target), "https://w1do.ru"), null);
+});
+
+test("www-редирект не срабатывает для apex, чужих хостов, localhost и IP", () => {
+  const origin = "https://w1do.ru";
+  assert.equal(wwwRedirect(new URL("https://w1do.ru/services"), origin), null);
+  assert.equal(wwwRedirect(new URL("https://deploy.w1do.ru/"), origin), null);
+  assert.equal(wwwRedirect(new URL("https://aicraft.agency/"), origin), null);
+  assert.equal(wwwRedirect(new URL("https://www.aicraft.agency/"), origin), null);
+  assert.equal(wwwRedirect(new URL("http://localhost:4397/"), origin), null);
+  assert.equal(wwwRedirect(new URL("http://www.localhost/"), "http://localhost:4321"), null);
+  assert.equal(wwwRedirect(new URL("http://127.0.0.1:4397/"), "http://127.0.0.1:4321"), null);
+});
+
+test("www-редирект не образует петлю и всегда отдаёт https", () => {
+  const target = wwwRedirect(new URL("http://www.w1do.ru/path?q=1"), "https://w1do.ru");
+  assert.ok(target, "www-адрес должен редиректиться");
+  assert.equal(new URL(target).protocol, "https:");
+  assert.equal(new URL(target).hostname.startsWith("www."), false, `${target} остаётся на www`);
+  // Повторная обработка результата ничего не меняет: второй переход не нужен.
+  assert.equal(wwwRedirect(new URL(target), "https://w1do.ru"), null);
+  assert.equal(wwwRedirect(new URL("http://www.w1do.ru/"), "https://www.w1do.ru"), "https://w1do.ru/");
 });

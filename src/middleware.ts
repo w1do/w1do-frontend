@@ -1,6 +1,8 @@
 import { defineMiddleware } from "astro:middleware";
 import type { APIContext } from "astro";
 import { canonicalSitePath, cityPath, isSharedPath, regionalHref } from "./lib/regions";
+import { SITE_ORIGIN } from "./lib/site";
+import { wwwRedirect } from "./lib/www-redirect";
 import { defaultCity, getCities } from "./lib/server/w1do/cities";
 import { regionalHtml } from "./lib/server/regional-html";
 import { legacyContentPath } from "./lib/server/w1do/sitemap";
@@ -62,6 +64,10 @@ async function cachedHtmlResponse(context: APIContext, produce: () => Promise<Re
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  // www-зеркало уводим первым правилом: один 301 на apex с тем же путём и query,
+  // чтобы не строить цепочку с нормализацией слэша и legacy-редиректами.
+  const wwwTarget = wwwRedirect(context.url, SITE_ORIGIN);
+  if (wwwTarget) return context.redirect(wwwTarget, 301);
   const legacy = resolveLegacy(context.url.pathname);
   if (legacy?.kind === "gone") {
     return new Response(GONE_BODY, {
