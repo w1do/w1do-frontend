@@ -13,7 +13,7 @@ interface Props {
 	schema?: Record<string, any> | Array<Record<string, any>>;
 }
 
-import { DEFAULT_OG_IMAGE, pageSeo } from "../lib/seo";
+import { ogImagePath, pageSeo } from "../lib/seo";
 import { brandName } from "../lib/brand";
 import { REQUISITES } from "../lib/requisites";
 import { SITE_ORIGIN, cityPath, isIndexableCityHome, regionalSchema } from "../lib/regions";
@@ -69,13 +69,7 @@ const canonical = region ? new URL(cityPath(region.city.slug, region.defaultCity
     : suppliedCanonical || new URL(pagePath, SITE_ORIGIN).href;
 const ogTitle = brandName((isCityHome && metadataCitySeo?.og_title) || suppliedOgTitle || title);
 const ogDescription = brandName((isCityHome && metadataCitySeo?.og_description) || suppliedOgDescription || description);
-let image = (isCityHome ? metadataCitySeo?.og_image : undefined) || suppliedImage || DEFAULT_OG_IMAGE;
-if (image.startsWith("/images/og-")) image = DEFAULT_OG_IMAGE;
-if (image.startsWith("/images/blog/") && image.endsWith(".svg")) {
-    image = image.replace("/images/blog/", "/images/og/").replace(/\.svg$/, ".jpg");
-} else if (image.split("?")[0].toLowerCase().endsWith(".svg")) {
-    image = DEFAULT_OG_IMAGE;
-}
+const image = ogImagePath((isCityHome ? metadataCitySeo?.og_image : undefined) || suppliedImage);
 const socialImage = new URL(image, SITE_ORIGIN).href;
 
 const siteUrl = SITE_ORIGIN;

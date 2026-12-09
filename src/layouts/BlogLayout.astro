@@ -1,6 +1,7 @@
 ---
 import { brandName } from "../lib/brand";
 import { SITE_ORIGIN } from "../lib/regions";
+import { ogImagePath } from "../lib/seo";
 import Layout from "../layouts/Layout.astro";
 import Header from "../components/shared/Header.astro";
 import Breadcrumbs from "../components/shared/Breadcrumbs.astro";
@@ -26,7 +27,7 @@ const breadcrumbItems = [
 
 const siteUrl = SITE_ORIGIN;
 const pageUrl = new URL(Astro.url.pathname, SITE_ORIGIN).href;
-const articleImage = frontmatter.image ? new URL(frontmatter.image, SITE_ORIGIN).href : undefined;
+const articleImage = frontmatter.image ? new URL(ogImagePath(frontmatter.image), SITE_ORIGIN).href : undefined;
 
 const articleSchema = {
     "@context": "https://schema.org",

@@ -1,0 +1,120 @@
+{
+  "last_run_at": "2026-12-08T22:16:00+00:00",
+  "covered": [
+    {
+      "post_id": 105,
+      "slug": "parsing-dannyh",
+      "cluster": "парсинг данных",
+      "keyword": "парсинг данных",
+      "category": "business-automation",
+      "published_at": "2026-12-08T15:13:39Z",
+      "cover_slug": "data-engineering",
+      "cover_media_id": 176
+    },
+    {
+      "post_id": 107,
+      "slug": "obuchenie-ii-sotrudnikov",
+      "cluster": "обучение ии",
+      "keyword": "обучение ии",
+      "category": "ai-career",
+      "published_at": "2026-12-08T15:38:16Z",
+      "cover_slug": "data-science",
+      "cover_media_id": 82
+    },
+    {
+      "post_id": 106,
+      "slug": "ii-bot-avito",
+      "cluster": "ии бот для авито",
+      "keyword": "ии бот авито",
+      "category": "business-automation",
+      "published_at": "2026-12-08T15:39:35+00:00",
+      "cover_slug": "user-interface",
+      "cover_media_id": 76
+    },
+    {
+      "post_id": 108,
+      "slug": "ii-kontent-dlya-biznesa",
+      "cluster": "ии контент",
+      "keyword": "ии контент",
+      "category": "business-automation",
+      "published_at": "2026-12-08T16:16:28Z",
+      "cover_slug": "digital-design",
+      "cover_media_id": 180
+    },
+    {
+      "post_id": 109,
+      "slug": "kak-vybrat-ii-kompaniyu",
+      "cluster": "ии компании",
+      "keyword": "ии компании",
+      "category": "ai-implementation",
+      "published_at": "2026-12-08T17:14:13Z",
+      "cover_slug": "product-engineering",
+      "cover_media_id": 173
+    },
+    {
+      "post_id": 110,
+      "slug": "ii-v-medicine",
+      "cluster": "ии в медицине",
+      "keyword": "ии в медицине",
+      "category": "ai-implementation",
+      "published_at": "2026-12-08T18:15:04Z",
+      "cover_slug": "data-and-analytics",
+      "cover_media_id": 181
+    },
+    {
+      "post_id": 117,
+      "slug": "rag-ili-fine-tuning",
+      "cluster": "rag",
+      "keyword": "rag",
+      "category": "ai-implementation",
+      "published_at": "2026-12-08T19:17:23Z",
+      "cover_slug": "data-lakes",
+      "cover_media_id": 177
+    },
+    {
+      "post_id": 118,
+      "slug": "neyroset-foto",
+      "cluster": "нейросеть фото",
+      "keyword": "нейросеть фото",
+      "category": "business-automation",
+      "published_at": "2026-12-08T20:22:32Z",
+      "cover_slug": "generative-ai",
+      "cover_media_id": 175
+    },
+    {
+      "post_id": 119,
+      "slug": "scenarnyy-ili-ii-bot",
+      "cluster": "ии бот",
+      "keyword": "ии бот",
+      "category": "ai-agents",
+      "published_at": "2026-12-08T21:12:27+00:00",
+      "cover_slug": "user-interface",
+      "cover_media_id": 76
+    },
+    {
+      "post_id": 120,
+      "slug": "kak-sozdat-neyroset",
+      "cluster": "как создать нейросеть",
+      "keyword": "как создать нейросеть",
+      "category": "ai-development",
+      "published_at": "2026-12-08T22:15:09+00:00",
+      "cover_slug": "machine-learning",
+      "cover_media_id": 81
+    }
+  ],
+  "queue": [
+    {
+      "topic": "нейросеть генерация",
+      "brief": "собрать бриф по прогону 196",
+      "volume": 260707,
+      "category": "business-automation"
+    },
+    {
+      "topic": "сколько стоит внедрение ИИ",
+      "brief": "собрать бриф по прогону 196",
+      "volume": 5826,
+      "category": "ai-implementation"
+    }
+  ],
+  "skipped": []
+}

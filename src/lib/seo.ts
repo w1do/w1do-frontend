@@ -1,5 +1,15 @@
 export const DEFAULT_OG_IMAGE = "/images/og/agentic-ai.jpg";
 
+// Обложки блога лежат в /images/blog/<slug>.svg, для соцсетей и JSON-LD нужен растровый OG JPG.
+export function ogImagePath(image?: string): string {
+  const value = image || DEFAULT_OG_IMAGE;
+  if (value.startsWith("/images/og-")) return DEFAULT_OG_IMAGE;
+  if (value.startsWith("/images/blog/") && value.endsWith(".svg")) {
+    return value.replace("/images/blog/", "/images/og/").replace(/\.svg$/, ".jpg");
+  }
+  return value.split("?")[0].toLowerCase().endsWith(".svg") ? DEFAULT_OG_IMAGE : value;
+}
+
 export const pageSeo: Record<string, { title: string; description: string; keywords: string }> = {
   "/": {
     title: "ИИ-агенты для бизнеса: внедрение под ключ | AiCRAFT",
