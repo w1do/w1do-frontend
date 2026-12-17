@@ -6,6 +6,7 @@ import CitySelector from './CitySelector.astro';
 import MegaMenu from './MegaMenu.astro';
 import MegaMenuCards from './MegaMenuCards.astro';
 import NavAccordion from './NavAccordion.astro';
+import TelegramBotCta from './TelegramBotCta.astro';
 
 interface Props {
     /** `legacy` — аварийный откат на прежнюю шапку; `a`/`b` — вариант панели «Услуги» для страниц прототипа. */
@@ -166,14 +167,18 @@ if (isLegacy) {
                             ))}
                         </ul>)}
                     </div>
-
-                    <!-- Header Btn Start -->
-                    <div class="header-btn">
-                        <a href="/contact" class="btn-default" data-cursor="-opaque" data-request-modal>Связаться</a>
-                    </div>
-                    <!-- Header Btn End -->
                 </div>
                 <!-- Main Menu End -->
+                <!-- Header Btn Start -->
+                <div class="header-btn">
+                    <TelegramBotCta
+                        variant="compact"
+                        label="ИИ-ассистент"
+                        ariaLabel="Открыть ИИ-ассистента в Telegram"
+                        goal="cta_click_header_telegram"
+                    />
+                </div>
+                <!-- Header Btn End -->
                 <CitySelector />
                 {isLegacy ? (
                     <div class="navbar-toggle"></div>
@@ -364,7 +369,7 @@ if (isLegacy) {
         }
         #menu > .nav-contact { display: none; }
         .header-btn { flex-shrink: 0; }
-        .header-btn > .btn-default { white-space: nowrap; }
+        .header-btn :global(.tg-cta__label) { white-space: nowrap; }
         .navbar > .container :global(.city-selector) {
             flex-shrink: 0;
             margin-inline: 8px 0;
@@ -399,7 +404,7 @@ if (isLegacy) {
             text-align: left;
         }
 
-        header.main-header .header-sticky .main-menu .header-btn {
+        header.main-header .header-sticky .header-btn {
             margin-left: auto;
         }
 
@@ -531,7 +536,40 @@ if (isLegacy) {
     }
 
     @media (max-width: 991px) {
-        .nav-proto-burger { display: flex; }
+        header.main-header .header-sticky .header-btn {
+            display: block;
+            flex-shrink: 0;
+            order: 2;
+        }
+
+        header.main-header .header-sticky .navbar > .container > :global(.city-selector) {
+            order: 1;
+        }
+
+        .nav-proto-burger {
+            display: flex;
+            order: 3;
+        }
+    }
+
+    @media (max-width: 480px) {
+        header.main-header .header-sticky .navbar > .container {
+            padding-inline: 16px;
+        }
+
+        .navbar-brand {
+            flex-basis: 156px;
+            width: 156px;
+            height: 35px;
+        }
+
+        header.main-header .header-sticky .navbar > .container > :global(.city-selector) {
+            margin-right: 8px;
+        }
+
+        .nav-proto-burger {
+            margin-left: 4px;
+        }
     }
 </style>
 

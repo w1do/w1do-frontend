@@ -126,15 +126,21 @@ import Feature from "../components/Feature.astro";
 ### Hero.astro
 - **Путь**: `src/components/Hero.astro`
 - **Статус**: активен (`src/pages/index.astro`)
-- **Назначение**: главный экран с заголовком, описанием, форм-лидом `HeroLeadForm` и блоком доказательств.
-- **Props**: `title?: string`, `description?: string`. Значения по умолчанию заданы в коде.
+- **Назначение**: главный экран с заголовком, описанием, CTA в Telegram-бота (`shared/TelegramBotCta.astro`, вариант `hero`) в колонке `.hero-copy`, форм-лидом `HeroLeadForm` и блоком доказательств.
+- **Props**: `title?: string`, `description?: string`, `ctaLabel?: string`, `ctaNote?: string`, `ctaGoal?: string`. Значения по умолчанию заданы в коде; главная передаёт тексты CTA пропсами.
 - **Внутри**: React-остров `hero/HeroLeadForm.tsx`, подключён в `Hero.astro` с `client:load` и `source="hero"`.
 - **Пример**:
 ```astro
 ---
 import Hero from "../components/Hero.astro";
 ---
-<Hero title="ИИ-агенты для бизнеса" description="Внедряем агентов в ваши системы." />
+<Hero
+    title="ИИ-агенты для бизнеса"
+    description="Внедряем агентов в ваши системы."
+    ctaLabel="Начать консультацию в Telegram"
+    ctaNote="Предварительная консультация и первичная заявка — в переписке с ИИ-ассистентом."
+    ctaGoal="cta_click_hero_telegram"
+/>
 ```
 
 ### IntroVideo.astro
@@ -888,8 +894,9 @@ import Footer from "../components/shared/Footer.astro";
 ### shared/Header.astro
 - **Путь**: `src/components/shared/Header.astro`
 - **Статус**: активен; новая навигация — по умолчанию, `menuVariant="legacy"` — аварийный откат на прежнюю шапку
-- **Назначение**: Шапка сайта: навигация, кнопка «Связаться», выбор города (`CitySelector`) и мобильное меню. По умолчанию рендерится новая навигация с панелью «Услуги».
-  - **Новое меню (по умолчанию)**: `ul.nav-proto-menu` с шестью пунктами из `src/lib/navigation/menu.ts` — «Услуги» (панель `shared/MegaMenuCards.astro`, вариант A), «ИИ-агенты» (`/ai-agents`, небольшой dropdown), «Курсы», «Кейсы», «Блог», «Агентство» (`/about`, dropdown на 6 ссылок). Пункта «Главная» нет — логотип ведёт на `/`; «Консультации» и «Вайб-кодинг» живут внутри панели «Услуги». Кнопка «Связаться», `CitySelector` и логотип не меняются.
+- **Назначение**: Шапка сайта: навигация, CTA в Telegram-бота (`shared/TelegramBotCta.astro`, вариант `compact`), выбор города (`CitySelector`) и мобильное меню. По умолчанию рендерится новая навигация с панелью «Услуги».
+  - **Новое меню (по умолчанию)**: `ul.nav-proto-menu` с шестью пунктами из `src/lib/navigation/menu.ts` — «Услуги» (панель `shared/MegaMenuCards.astro`, вариант A), «ИИ-агенты» (`/ai-agents`, небольшой dropdown), «Курсы», «Кейсы», «Блог», «Агентство» (`/about`, dropdown на 6 ссылок). Пункта «Главная» нет — логотип ведёт на `/`; «Консультации» и «Вайб-кодинг» живут внутри панели «Услуги». Вместо кнопки «Связаться» выводится `TelegramBotCta` с подписью «ИИ-ассистент», `ariaLabel` «Открыть ИИ-ассистента в Telegram» и целью `cta_click_header_telegram`; `CitySelector` и логотип не меняются.
+  - **CTA на всех брейкпоинтах**: `.header-btn` вынесен из `.main-menu`, поэтому кнопка видна и при скрытом мобильном меню; на 576px и шире выводится подпись, на 575px и уже — только иконка 44×44 с доступным именем из `ariaLabel`. На 480px и уже логотип уменьшен до 156px и уменьшены отступы, чтобы ряд с `CitySelector`, CTA и бургером помещался на 360px.
   - **Выпадающие списки** «ИИ-агенты» и «Агентство»: разметка `li[data-nav-dropdown]` → триггер `a[data-nav-dropdown-trigger]` с `aria-haspopup`, `aria-expanded`, `aria-controls` и `ul.nav-proto-dropdown[data-nav-dropdown-panel]`. Поведение (скрипт компонента): hover с задержкой 150мс на открытие и закрытие, клик/Enter — переключение, `ArrowDown` — открыть и перейти к первой ссылке, Escape — закрыть и вернуть фокус на триггер, клик вне — закрыть. Состояние открытия — класс `is-open`; правила `custom.css` для hover перекрыты scoped-стилями, поэтому список не открывается «сам по себе».
   - **Мобильное меню (<992px)**: бургер `button[data-nav-burger]` (44×44, `aria-expanded`, `aria-controls="mobile-nav"`) открывает шторку `div.nav-proto-drawer` со `shared/NavAccordion.astro` (аккордеон: 6 пунктов → 6 направлений «Услуг» → все услуги направления → «Все услуги»; «Агентство» раскрывается в 6 ссылок). При открытом меню на `body` висит класс `nav-proto-locked` (блокировка скролла), Escape и кнопка «×» закрывают меню с возвратом фокуса на бургер, клик по ссылке — тоже закрывает. Шторка вынесена за `.header-sticky`, потому что `backdrop-filter` создаёт containing block для `position: fixed`.
   - **Slicknav удалён**: инициализация `#menu` из `public/js/function.js` убрана, `jquery.slicknav.js` и `slicknav.min.css` больше не подключаются в `src/layouts/Layout.astro`; нигде больше плагин не использовался.
@@ -1058,6 +1065,36 @@ import Section from "../components/shared/Section.astro";
 import Spacer from "../components/shared/Spacer.astro";
 ---
 <Spacer height="40px" />
+```
+
+### shared/TelegramBotCta.astro
+- **Путь**: `src/components/shared/TelegramBotCta.astro`
+- **Статус**: активен (`src/components/Hero.astro`, `src/components/shared/Header.astro`)
+- **Назначение**: CTA в Telegram-бота @w1do_digital_bot: акцентная кнопка с иконкой из `/images/media/icon-telegram-chat.svg`, подписью-пояснением и анимацией свечения и шиммера на `transform`/`opacity`. Ссылка открывается в новой вкладке с `rel="noopener noreferrer"`. Клик по `[data-tg-cta]` отправляет цель Метрики через `ym(109810952, 'reachGoal', goal)`; без Метрики переход не прерывается. Классы `.tg-cta*` не совпадают с `a.btn-default` и `a[data-open-chat]`, поэтому `ChatPopup` ссылку не перехватывает. При `prefers-reduced-motion: reduce` анимации и переходы отключены. `variant="hero"` — блок с подписью для первого экрана, `variant="compact"` — кнопка для шапки и других компактных мест; на экранах до 575px подпись компактной кнопки скрыта визуально, остаётся иконка 44×44.
+- **Props**:
+
+| Пропс | Тип | Обязательный | Значение по умолчанию |
+|---|---|---|---|
+| label | `string` | да | — |
+| note | `string` | нет | — |
+| href | `string` | нет | `TELEGRAM_BOT_URL` из `src/lib/telegram-bot.ts` |
+| goal | `string` | нет | — |
+| variant | `"hero" \| "compact"` | нет | `"hero"` |
+| class | `string` | нет | — |
+| ariaLabel | `string` | нет | — |
+
+  `TELEGRAM_BOT_URL` — `PUBLIC_TELEGRAM_BOT_URL` из окружения или `https://t.me/w1do_digital_bot`.
+- **Пример**:
+```astro
+---
+import TelegramBotCta from "../components/shared/TelegramBotCta.astro";
+---
+<TelegramBotCta
+    label="Начать консультацию в Telegram"
+    note="Предварительная консультация и первичная заявка — в переписке с ИИ-ассистентом."
+    goal="cta_click_hero_telegram"
+/>
+<TelegramBotCta variant="compact" label="ИИ-ассистент" goal="cta_click_header_telegram" />
 ```
 
 ### shared/VoiceInput.tsx

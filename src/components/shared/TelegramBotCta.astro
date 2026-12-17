@@ -1,0 +1,292 @@
+---
+import { TELEGRAM_BOT_URL } from "../../lib/telegram-bot";
+
+interface Props {
+    label: string;
+    note?: string;
+    href?: string;
+    goal?: string;
+    variant?: "hero" | "compact";
+    class?: string;
+    ariaLabel?: string;
+}
+
+const {
+    label,
+    note,
+    href = TELEGRAM_BOT_URL,
+    goal,
+    variant = "hero",
+    class: className,
+    ariaLabel,
+} = Astro.props;
+---
+
+<div class:list={["tg-cta", `tg-cta--${variant}`, className]}>
+    <a
+        class="tg-cta__link"
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={ariaLabel}
+        data-tg-cta
+        data-goal={goal}
+    >
+        <span class="tg-cta__icon" aria-hidden="true"></span>
+        <span class="tg-cta__label">{label}</span>
+        <span class="tg-cta__arrow" aria-hidden="true">→</span>
+    </a>
+    {note && <p class="tg-cta__note">{note}</p>}
+</div>
+
+<script>
+    document.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const cta = target.closest<HTMLAnchorElement>("[data-tg-cta]");
+        const goal = cta?.dataset.goal;
+        if (!goal) return;
+        const { ym } = window as Window & {
+            ym?: (counter: number, method: string, goal: string) => void;
+        };
+        if (typeof ym !== "function") return;
+        ym(109810952, "reachGoal", goal);
+    });
+</script>
+
+<style>
+    .tg-cta {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+        max-width: 100%;
+        font-family: var(--default-font), sans-serif;
+    }
+
+    .tg-cta--hero {
+        margin-top: clamp(18px, 2vw, 26px);
+    }
+
+    .tg-cta__link {
+        position: relative;
+        z-index: 0;
+        isolation: isolate;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 44px;
+        min-height: 58px;
+        padding: 8px 22px 8px 10px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.38);
+        border-radius: 14px;
+        background:
+            radial-gradient(130% 190% at 100% 0%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 58%),
+            linear-gradient(135deg, #dcff81 0%, var(--accent-color) 46%, #b8ef3c 100%);
+        color: #10150a;
+        font-family: var(--default-font), sans-serif;
+        font-size: clamp(16px, 1.15vw, 17px);
+        font-weight: 650;
+        line-height: 1.2;
+        text-decoration: none;
+        box-shadow:
+            0 16px 38px rgba(207, 248, 94, 0.24),
+            inset 0 1px 0 rgba(255, 255, 255, 0.55);
+        transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .tg-cta__link::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 0;
+        width: 46%;
+        background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
+        pointer-events: none;
+        transform: translateX(-180%) skewX(-18deg);
+        animation: tg-cta-shimmer 5.4s ease-in-out infinite;
+    }
+
+    .tg-cta__link::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background: radial-gradient(70% 150% at 82% 0%, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 70%);
+        opacity: 0.4;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+    }
+
+    .tg-cta__icon {
+        position: relative;
+        z-index: 1;
+        flex: 0 0 38px;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: rgba(16, 21, 10, 0.14);
+        box-shadow: inset 0 0 0 1px rgba(16, 21, 10, 0.12);
+        transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .tg-cta__icon::before {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        background: currentColor;
+        -webkit-mask: url("/images/media/icon-telegram-chat.svg") center / contain no-repeat;
+        mask: url("/images/media/icon-telegram-chat.svg") center / contain no-repeat;
+    }
+
+    .tg-cta__label {
+        position: relative;
+        z-index: 1;
+        min-width: 0;
+        text-wrap: balance;
+    }
+
+    .tg-cta__arrow {
+        position: relative;
+        z-index: 1;
+        flex: none;
+        font-size: 1.15em;
+        line-height: 1;
+        transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .tg-cta__link:hover {
+        transform: translateY(-2px);
+    }
+
+    .tg-cta__link:hover::after {
+        opacity: 0.85;
+    }
+
+    .tg-cta__link:hover .tg-cta__icon {
+        transform: translateY(-1px) rotate(-5deg);
+    }
+
+    .tg-cta__link:hover .tg-cta__arrow {
+        transform: translateX(3px);
+    }
+
+    .tg-cta__link:active {
+        transform: translateY(0);
+    }
+
+    .tg-cta__link:focus-visible {
+        outline: 3px solid var(--accent-color);
+        outline-offset: 3px;
+    }
+
+    .tg-cta__note {
+        display: flex;
+        gap: 8px;
+        max-width: 44ch;
+        margin: 12px 0 0;
+        color: #b9beb4;
+        font-family: var(--default-font), sans-serif;
+        font-size: 13.5px;
+        line-height: 1.5;
+    }
+
+    .tg-cta__note::before {
+        content: "";
+        flex: 0 0 5px;
+        width: 5px;
+        height: 5px;
+        margin-top: 8px;
+        border-radius: 50%;
+        background: var(--accent-color);
+        box-shadow: 0 0 10px rgba(207, 248, 94, 0.8);
+    }
+
+    .tg-cta--compact .tg-cta__link {
+        gap: 8px;
+        min-height: 44px;
+        padding: 4px 14px 4px 6px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .tg-cta--compact .tg-cta__icon {
+        flex-basis: 30px;
+        width: 30px;
+        height: 30px;
+    }
+
+    .tg-cta--compact .tg-cta__icon::before {
+        inset: 6px;
+    }
+
+    .tg-cta--compact .tg-cta__arrow {
+        display: none;
+    }
+
+    .tg-cta--compact .tg-cta__note {
+        display: none;
+    }
+
+    @keyframes tg-cta-shimmer {
+        0%,
+        55% {
+            transform: translateX(-180%) skewX(-18deg);
+        }
+
+        85%,
+        100% {
+            transform: translateX(330%) skewX(-18deg);
+        }
+    }
+
+    @media (max-width: 640px) {
+        .tg-cta--hero {
+            display: flex;
+            width: 100%;
+        }
+
+        .tg-cta--hero .tg-cta__link {
+            width: 100%;
+            justify-content: flex-start;
+        }
+    }
+
+    @media (max-width: 575px) {
+        .tg-cta--compact .tg-cta__link {
+            gap: 0;
+            padding: 6px;
+        }
+
+        .tg-cta--compact .tg-cta__label {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .tg-cta__link,
+        .tg-cta__link::before,
+        .tg-cta__link::after,
+        .tg-cta__icon,
+        .tg-cta__arrow {
+            animation: none !important;
+            transition: none !important;
+        }
+
+        .tg-cta__link:hover,
+        .tg-cta__link:hover .tg-cta__icon,
+        .tg-cta__link:hover .tg-cta__arrow,
+        .tg-cta__link:active {
+            transform: none;
+        }
+    }
+</style>

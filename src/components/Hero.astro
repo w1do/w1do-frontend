@@ -1,15 +1,22 @@
 ---
 import HeroLeadForm from "./hero/HeroLeadForm";
+import TelegramBotCta from "./shared/TelegramBotCta.astro";
 import { STARTING_PROJECT_PRICE, formatRubleAmount } from "../lib/pricing";
 
 interface Props {
     title?: string;
     description?: string;
+    ctaLabel?: string;
+    ctaNote?: string;
+    ctaGoal?: string;
 }
 
 const {
     title = "ИИ-агенты для бизнеса, которые работают в ваших системах",
-    description = "Разрабатываем и внедряем агентов для поддержки, продаж и работы с документами. Обучаем модель на ваших данных, подключаем CRM, 1С и мессенджеры и проверяем результат на реальных примерах."
+    description = "Разрабатываем и внедряем агентов для поддержки, продаж и работы с документами. Обучаем модель на ваших данных, подключаем CRM, 1С и мессенджеры и проверяем результат на реальных примерах.",
+    ctaLabel = "Начать консультацию в Telegram",
+    ctaNote = "Предварительная консультация и первичная заявка — в переписке с ИИ-ассистентом.",
+    ctaGoal = "cta_click_hero_telegram"
 } = Astro.props;
 
 const proof = [
@@ -36,6 +43,13 @@ const proof = [
 
                 <h1 class="hero-title" data-cursor="-opaque">{title}</h1>
                 <p class="hero-desc">{description}</p>
+
+                <TelegramBotCta
+                    label={ctaLabel}
+                    note={ctaNote}
+                    goal={ctaGoal}
+                    ariaLabel={`${ctaLabel} — откроется в новой вкладке`}
+                />
             </div>
 
             <div class="hero-extra">
