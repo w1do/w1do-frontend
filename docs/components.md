@@ -1114,6 +1114,38 @@ import TelegramBotCta from "../components/shared/TelegramBotCta.astro";
 />
 ```
 
+### shared/WinterTheme.astro
+- **Путь**: `src/components/shared/WinterTheme.astro`
+- **Статус**: активен (`src/layouts/Layout.astro` — импорт и тег перед `</body>`; удаление строки возвращает прежний вид сайта)
+- **Назначение**: зимнее оформление сайта: гирлянда сверху, снег на canvas, робот в шапке Деда Мороза в случайной безопасной зоне вьюпорта и модальное окно «Скидка 15% на услуги» по клику на робота. При `enabled=false` не выводится ничего; при `prefers-reduced-motion` снег и мерцание отключены, робот статичен; факт закрытия робота запоминается в `localStorage` по `storageKey` и при следующей загрузке робот и модальное окно не выводятся.
+- **Поведение**: гирлянда — фиксированная полоса сверху (64 px, `pointer-events: none`) с лампочками ёлочных цветов (`#ff5d5d`, `#ffd166`, `#4ecdc4`, `#7c9cff`, `#ff8bd1`, `#7ee081`), полотно и лампочки строит скрипт по ширине окна, мерцание — CSS-анимация; снег — canvas (~60 частиц на десктопе, на ширине до 768 px — `round(snowDensity × 0.42)`, то есть ~25 при 60) с паузой по `visibilitychange` при скрытой вкладке и без вклада в CLS; робот — авторский inline-SVG (парение, моргание, махание, антенна) как `<button>` с `aria-label`, позиция выбирается случайно из безопасных зон с учётом шапки, гирлянды и плавающего чата; модальное окно — нативный `<dialog>` с `showModal()` (модальная семантика, фокус-трап по Tab, закрытие по Esc, крестику и клику по фону, возврат фокуса на робота), блокировка скролла классом `winter-theme-modal-open` на `body` только пока окно открыто, CTA-ссылка на форму заявки.
+- **Бюджеты**: JS ≤ ~6 КБ min, CSS ≤ ~8 КБ, без новых зависимостей, CLS ≈ 0, Lighthouse accessibility ≥ 0.95, performance ≥ 0.9 не падает.
+- **Props**:
+
+| Пропс | Тип | Обязательный | Значение по умолчанию |
+|---|---|---|---|
+| enabled | boolean | нет | `true` |
+| discount | number | нет | `15` |
+| title | string | нет | `` `Скидка ${discount}% на услуги` `` |
+| text | string | нет | «С Новым годом! Команда AiCRAFT дарит скидку на услуги — оставьте заявку, и мы применим её к вашему проекту.» |
+| ctaLabel | string | нет | `"Получить скидку"` |
+| ctaHref | string | нет | `"/contact"` (маршрут заявки) |
+| snowDensity | number | нет | `60` |
+| garland | boolean | нет | `true` |
+| snow | boolean | нет | `true` |
+| robot | boolean | нет | `true` |
+| storageKey | string | нет | `"winter-theme-robot-seen"` |
+| robotLabel | string | нет | `` `Получить скидку ${discount}% на услуги` `` (`aria-label` кнопки робота) |
+| closeLabel | string | нет | `"Закрыть окно"` (`aria-label` крестика) |
+
+- **Пример**:
+```astro
+---
+import WinterTheme from "../components/shared/WinterTheme.astro";
+---
+<WinterTheme />
+```
+
 ### shared/faq/FaqItem.astro
 - **Путь**: `src/components/shared/faq/FaqItem.astro`
 - **Статус**: активен (`src/components/Faqs.astro`, `src/pages/knowledge/index.astro`, страницы `src/pages/courses/`)

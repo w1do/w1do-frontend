@@ -20,6 +20,7 @@ import { SITE_ORIGIN, cityPath, isIndexableCityHome, regionalSchema } from "../l
 import CookieNotice from "../components/shared/CookieNotice.astro";
 import RequestModal from "../components/contact/RequestModal.astro";
 import JsonLd from "../components/shared/JsonLd.astro";
+import WinterTheme from "../components/shared/WinterTheme.astro";
 import ChatPopup from "../components/chat/ChatPopup";
 import regularFontUrl from "../fonts/OverusedGrotesk-Regular.woff2?url";
 import semiboldFontUrl from "../fonts/OverusedGrotesk-SemiBold.woff2?url";
@@ -294,5 +295,6 @@ const quickTelegramUrl = import.meta.env.PUBLIC_TELEGRAM_URL || "https://t.me/W1
 <noscript><div><img src="https://mc.yandex.ru/watch/109810952" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 <!-- /Yandex.Metrika counter -->
 
+<WinterTheme />
 </body>
 </html>

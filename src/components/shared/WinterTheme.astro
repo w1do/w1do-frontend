@@ -1,0 +1,710 @@
+---
+interface Props {
+    enabled?: boolean;
+    discount?: number;
+    title?: string;
+    text?: string;
+    ctaLabel?: string;
+    ctaHref?: string;
+    snowDensity?: number;
+    garland?: boolean;
+    snow?: boolean;
+    robot?: boolean;
+    storageKey?: string;
+    robotLabel?: string;
+    closeLabel?: string;
+}
+
+const {
+    enabled = true,
+    discount = 15,
+    title = `Скидка ${discount}% на услуги`,
+    text = "С Новым годом! Команда AiCRAFT дарит скидку на услуги — оставьте заявку, и мы применим её к вашему проекту.",
+    ctaLabel = "Получить скидку",
+    ctaHref = "/contact",
+    snowDensity = 60,
+    garland = true,
+    snow = true,
+    robot = true,
+    storageKey = "winter-theme-robot-seen",
+    robotLabel = `Получить скидку ${discount}% на услуги`,
+    closeLabel = "Закрыть окно",
+} = Astro.props;
+---
+
+{enabled && (
+    <div
+        class="winter-theme"
+        data-winter-theme
+        data-storage-key={storageKey}
+        data-snow-density={snowDensity}
+    >
+        {garland && (
+            <div class="winter-garland" aria-hidden="true">
+                <svg class="winter-garland__wire" data-winter-garland focusable="false"></svg>
+            </div>
+        )}
+
+        {snow && <canvas class="winter-snow" data-winter-snow aria-hidden="true"></canvas>}
+
+        {robot && (
+            <>
+                <button
+                    type="button"
+                    class="winter-robot"
+                    data-winter-robot
+                    aria-label={robotLabel}
+                    aria-haspopup="dialog"
+                    hidden
+                >
+                    <svg class="winter-robot__svg" viewBox="0 0 120 140" aria-hidden="true" focusable="false">
+                        <defs>
+                            <linearGradient id="winter-robot-body" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0" stop-color="#eaf4ff"></stop>
+                                <stop offset="1" stop-color="#b9cde0"></stop>
+                            </linearGradient>
+                            <linearGradient id="winter-robot-head" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0" stop-color="#f7fbff"></stop>
+                                <stop offset="1" stop-color="#c9dcec"></stop>
+                            </linearGradient>
+                        </defs>
+
+                        <ellipse cx="60" cy="130" rx="28" ry="6" fill="#000" opacity="0.28"></ellipse>
+
+                        <g class="winter-robot__arm--still">
+                            <path d="M38 84 Q26 88 22 102" fill="none" stroke="#b9cde0" stroke-width="10" stroke-linecap="round"></path>
+                            <circle cx="21" cy="105" r="8" fill="#f7fbff"></circle>
+                        </g>
+
+                        <rect x="34" y="78" width="52" height="46" rx="16" fill="url(#winter-robot-body)"></rect>
+                        <rect x="48" y="92" width="24" height="16" rx="5" fill="#0b1a2a"></rect>
+                        <circle cx="56" cy="100" r="3" fill="#4ecdc4"></circle>
+                        <circle cx="64" cy="100" r="3" fill="#ffd166"></circle>
+
+                        <g class="winter-robot__arm">
+                            <path d="M82 84 Q96 80 100 64" fill="none" stroke="#b9cde0" stroke-width="10" stroke-linecap="round"></path>
+                            <circle cx="101" cy="60" r="8" fill="#f7fbff"></circle>
+                        </g>
+
+                        <path d="M36 72 Q60 82 84 72 L86 82 Q60 92 34 82 Z" fill="#e63946"></path>
+                        <path d="M73 82 L84 102 L73 106 L65 86 Z" fill="#c92f3c"></path>
+                        <path d="M78 94 L83 103" stroke="#ffd166" stroke-width="2" stroke-linecap="round"></path>
+
+                        <rect x="24" y="52" width="8" height="16" rx="4" fill="#b9cde0"></rect>
+                        <rect x="88" y="52" width="8" height="16" rx="4" fill="#b9cde0"></rect>
+
+                        <line x1="36" y1="42" x2="24" y2="20" stroke="#9fe8ff" stroke-width="3" stroke-linecap="round"></line>
+                        <circle class="winter-robot__antenna" cx="21" cy="16" r="5" fill="#ffd166"></circle>
+
+                        <rect x="30" y="38" width="60" height="44" rx="18" fill="url(#winter-robot-head)"></rect>
+
+                        <g class="winter-robot__eyes">
+                            <ellipse cx="48" cy="58" rx="6" ry="7" fill="#0b1a2a"></ellipse>
+                            <ellipse cx="72" cy="58" rx="6" ry="7" fill="#0b1a2a"></ellipse>
+                            <circle cx="50" cy="55" r="2" fill="#9fe8ff"></circle>
+                            <circle cx="74" cy="55" r="2" fill="#9fe8ff"></circle>
+                        </g>
+                        <path d="M49 70 Q60 77 71 70" fill="none" stroke="#0b1a2a" stroke-width="3" stroke-linecap="round"></path>
+
+                        <path d="M34 33 Q46 8 76 10 Q95 11 101 25 Q84 21 72 35 Z" fill="#d64545"></path>
+                        <rect x="28" y="29" width="64" height="10" rx="5" fill="#f4f7fb"></rect>
+                        <circle cx="102" cy="25" r="6" fill="#f4f7fb"></circle>
+                    </svg>
+                </button>
+
+                <dialog class="winter-modal" data-winter-modal aria-labelledby="winter-modal-title">
+                    <div class="winter-modal__panel">
+                        <button type="button" class="winter-modal__close" data-winter-close aria-label={closeLabel}>
+                            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                                <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+                            </svg>
+                        </button>
+                        <h2 class="winter-modal__title" id="winter-modal-title">{title}</h2>
+                        <p class="winter-modal__text">{text}</p>
+                        <a class="winter-modal__cta" href={ctaHref} data-winter-cta>{ctaLabel}</a>
+                    </div>
+                </dialog>
+            </>
+        )}
+    </div>
+)}
+
+<style>
+    .winter-garland {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 990;
+        height: 64px;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .winter-garland__wire {
+        display: block;
+        width: 100%;
+        height: 64px;
+        overflow: visible;
+    }
+
+    .winter-garland :global(.winter-bulb) {
+        transform-box: fill-box;
+        transform-origin: center top;
+        animation: winter-flicker 2.4s ease-in-out infinite;
+    }
+
+    @keyframes winter-flicker {
+        0%,
+        100% {
+            opacity: 1;
+            filter: drop-shadow(0 0 6px currentColor);
+        }
+
+        50% {
+            opacity: 0.35;
+            filter: drop-shadow(0 0 2px currentColor);
+        }
+    }
+
+    .winter-snow {
+        position: fixed;
+        inset: 0;
+        z-index: 980;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+
+    .winter-robot {
+        position: fixed;
+        z-index: 995;
+        width: clamp(72px, 6.5vw, 92px);
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        line-height: 0;
+        cursor: pointer;
+        filter: drop-shadow(0 0 12px rgba(255, 209, 102, 0.45));
+        animation: winter-glow 2.8s ease-in-out infinite;
+        transition: transform 0.2s ease;
+    }
+
+    .winter-robot[hidden] {
+        display: none;
+    }
+
+    .winter-robot:hover {
+        transform: scale(1.05);
+    }
+
+    .winter-robot:focus-visible {
+        outline: 3px solid #ffd166;
+        outline-offset: 4px;
+    }
+
+    .winter-robot__svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        animation: winter-float 3.8s ease-in-out infinite;
+    }
+
+    .winter-robot__arm {
+        transform-box: view-box;
+        transform-origin: 84px 86px;
+        animation: winter-wave 1.5s ease-in-out infinite alternate;
+    }
+
+    .winter-robot__eyes {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: winter-blink 4.6s infinite;
+    }
+
+    .winter-robot__antenna {
+        animation: winter-antenna 1.6s ease-in-out infinite;
+    }
+
+    @keyframes winter-glow {
+        0%,
+        100% {
+            filter: drop-shadow(0 0 10px rgba(255, 209, 102, 0.35));
+        }
+
+        50% {
+            filter: drop-shadow(0 0 22px rgba(255, 209, 102, 0.75));
+        }
+    }
+
+    @keyframes winter-float {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-7px);
+        }
+    }
+
+    @keyframes winter-wave {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(-18deg);
+        }
+    }
+
+    @keyframes winter-blink {
+        0%,
+        92%,
+        100% {
+            transform: scaleY(1);
+        }
+
+        95% {
+            transform: scaleY(0.12);
+        }
+    }
+
+    @keyframes winter-antenna {
+        0%,
+        100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.25;
+        }
+    }
+
+    .winter-modal {
+        width: min(440px, calc(100vw - 32px));
+        max-width: none;
+        margin: auto;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 22px;
+        background: #141514;
+        color: #f4f7fb;
+        color-scheme: dark;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+    }
+
+    .winter-modal::backdrop {
+        background: rgba(4, 5, 4, 0.76);
+        backdrop-filter: blur(8px);
+    }
+
+    .winter-modal__panel {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: clamp(24px, 5vw, 36px);
+        font-size: 16px;
+        line-height: 1.5;
+    }
+
+    .winter-modal__close {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+        color: #f4f7fb;
+        cursor: pointer;
+    }
+
+    .winter-modal__close:hover {
+        background: rgba(255, 255, 255, 0.12);
+    }
+
+    .winter-modal__title {
+        margin: 0;
+        padding-right: 48px;
+        color: #ffffff;
+        font-size: clamp(22px, 5vw, 28px);
+        line-height: 1.15;
+    }
+
+    .winter-modal__text {
+        margin: 0;
+        color: #d9dee6;
+        font-size: 16px;
+    }
+
+    .winter-modal__cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 22px;
+        border-radius: 12px;
+        background: var(--accent-color);
+        color: #0a0a0a;
+        font-size: 16px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .winter-modal__cta:hover {
+        filter: brightness(1.05);
+    }
+
+    :global(body.winter-theme-modal-open) {
+        overflow: hidden;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .winter-modal[open] {
+            animation: winter-modal-in 0.22s ease both;
+        }
+    }
+
+    @keyframes winter-modal-in {
+        from {
+            opacity: 0;
+            transform: translateY(14px) scale(0.985);
+        }
+
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .winter-snow {
+            display: none;
+        }
+
+        .winter-garland :global(.winter-bulb),
+        .winter-robot,
+        .winter-robot__svg,
+        .winter-robot__arm,
+        .winter-robot__eyes,
+        .winter-robot__antenna {
+            animation: none;
+        }
+    }
+</style>
+
+<script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const BULB_COLORS = ["#ff5d5d", "#ffd166", "#4ecdc4", "#7c9cff", "#ff8bd1", "#7ee081"];
+
+    function initWinter(root: HTMLElement) {
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const density = Math.max(0, Number(root.dataset.snowDensity) || 60);
+        const garlandSvg = root.querySelector<SVGSVGElement>("[data-winter-garland]");
+        const canvas = root.querySelector<HTMLCanvasElement>("[data-winter-snow]");
+        let garlandWidth = 0;
+
+        function drawGarland() {
+            if (!garlandSvg) return;
+            const width = garlandSvg.clientWidth || window.innerWidth;
+            if (!width || width === garlandWidth) return;
+            garlandWidth = width;
+
+            garlandSvg.setAttribute("viewBox", `0 0 ${width} 64`);
+            garlandSvg.replaceChildren();
+
+            const bulbCount = Math.max(6, Math.min(30, Math.round(width / (width < 768 ? 46 : 72))));
+            const step = width / bulbCount;
+            const wire = document.createElementNS(SVG_NS, "path");
+            let d = "M0 8";
+            for (let i = 0; i < bulbCount; i++) {
+                const trough = (step * (i + 0.5)).toFixed(1);
+                const end = (step * (i + 1)).toFixed(1);
+                d += ` Q${trough} 54 ${end} 8`;
+            }
+            wire.setAttribute("d", d);
+            wire.setAttribute("fill", "none");
+            wire.setAttribute("stroke", "rgba(214, 228, 238, 0.55)");
+            wire.setAttribute("stroke-width", "2");
+            garlandSvg.append(wire);
+
+            for (let i = 0; i < bulbCount; i++) {
+                const x = (step * (i + 0.5)).toFixed(1);
+                const color = BULB_COLORS[i % BULB_COLORS.length];
+
+                const cord = document.createElementNS(SVG_NS, "line");
+                cord.setAttribute("x1", x);
+                cord.setAttribute("x2", x);
+                cord.setAttribute("y1", "31");
+                cord.setAttribute("y2", "39");
+                cord.setAttribute("stroke", "rgba(255, 255, 255, 0.28)");
+                cord.setAttribute("stroke-width", "1.5");
+
+                const bulb = document.createElementNS(SVG_NS, "ellipse");
+                bulb.setAttribute("cx", x);
+                bulb.setAttribute("cy", "46");
+                bulb.setAttribute("rx", "5.5");
+                bulb.setAttribute("ry", "8");
+                bulb.setAttribute("fill", color);
+                bulb.setAttribute("color", color);
+                bulb.classList.add("winter-bulb");
+                bulb.style.animationDelay = `${(-Math.random() * 3).toFixed(2)}s`;
+                bulb.style.animationDuration = `${(1.8 + Math.random() * 1.6).toFixed(2)}s`;
+
+                garlandSvg.append(cord, bulb);
+            }
+        }
+
+        interface Flake {
+            x: number;
+            y: number;
+            r: number;
+            vy: number;
+            vx: number;
+            phase: number;
+            speed: number;
+            alpha: number;
+        }
+
+        let snowContext: CanvasRenderingContext2D | null = null;
+        let flakes: Flake[] = [];
+        let snowWidth = 0;
+        let snowHeight = 0;
+        let snowFrame = 0;
+        let lastTime = 0;
+
+        function flakeCount() {
+            return window.innerWidth < 768 ? Math.max(12, Math.round(density * 0.42)) : density;
+        }
+
+        function makeFlake(): Flake {
+            return {
+                x: Math.random() * snowWidth,
+                y: Math.random() * snowHeight,
+                r: 1 + Math.random() * 2.2,
+                vy: 0.35 + Math.random() * 0.75,
+                vx: 0.1 + Math.random() * 0.25,
+                phase: Math.random() * Math.PI * 2,
+                speed: 0.008 + Math.random() * 0.016,
+                alpha: 0.35 + Math.random() * 0.5,
+            };
+        }
+
+        function sizeCanvas() {
+            if (!canvas) return;
+            snowWidth = window.innerWidth;
+            snowHeight = window.innerHeight;
+            const scale = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(snowWidth * scale);
+            canvas.height = Math.round(snowHeight * scale);
+            snowContext = canvas.getContext("2d");
+            snowContext?.setTransform(scale, 0, 0, scale, 0, 0);
+            flakes = Array.from({ length: flakeCount() }, makeFlake);
+        }
+
+        function drawSnow(now: number) {
+            if (!snowContext) return;
+            const step = Math.min((now - lastTime) / 16.67 || 1, 2.5);
+            lastTime = now;
+            snowContext.clearRect(0, 0, snowWidth, snowHeight);
+            snowContext.fillStyle = "#ffffff";
+
+            for (const flake of flakes) {
+                flake.y += flake.vy * step;
+                flake.phase += flake.speed * step;
+                flake.x += (flake.vx + Math.sin(flake.phase) * 0.45) * step;
+                if (flake.y > snowHeight + 6) {
+                    flake.y = -6;
+                    flake.x = Math.random() * snowWidth;
+                }
+                if (flake.x > snowWidth + 8) flake.x = -8;
+                else if (flake.x < -8) flake.x = snowWidth + 8;
+
+                snowContext.globalAlpha = flake.alpha;
+                snowContext.beginPath();
+                snowContext.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+                snowContext.fill();
+            }
+            snowContext.globalAlpha = 1;
+            snowFrame = requestAnimationFrame(drawSnow);
+        }
+
+        function startSnow() {
+            if (snowFrame || reducedMotion.matches || !canvas) return;
+            lastTime = 0;
+            snowFrame = requestAnimationFrame(drawSnow);
+        }
+
+        function stopSnow() {
+            if (snowFrame) cancelAnimationFrame(snowFrame);
+            snowFrame = 0;
+        }
+
+        drawGarland();
+
+        if (canvas && !reducedMotion.matches) {
+            sizeCanvas();
+            startSnow();
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden) stopSnow();
+                else startSnow();
+            });
+        }
+
+        let resizeTimer = 0;
+        window.addEventListener("resize", () => {
+            window.clearTimeout(resizeTimer);
+            resizeTimer = window.setTimeout(() => {
+                drawGarland();
+                if (canvas && !reducedMotion.matches) {
+                    sizeCanvas();
+                    if (!document.hidden) startSnow();
+                }
+            }, 160);
+        });
+
+        const robot = root.querySelector<HTMLButtonElement>("[data-winter-robot]");
+        const modal = root.querySelector<HTMLDialogElement>("[data-winter-modal]");
+        if (!robot || !modal) return;
+
+        const storageKey = root.dataset.storageKey || "winter-theme-robot-seen";
+        const isSeen = () => {
+            try {
+                return localStorage.getItem(storageKey) === "1";
+            } catch {
+                return false;
+            }
+        };
+        const remember = () => {
+            try {
+                localStorage.setItem(storageKey, "1");
+            } catch {
+                // Хранилище недоступно — просто не запоминаем закрытие.
+            }
+        };
+
+        if (isSeen()) {
+            robot.remove();
+            modal.remove();
+            return;
+        }
+
+        function overlapArea(a: { left: number; right: number; top: number; bottom: number }, b: { left: number; right: number; top: number; bottom: number }) {
+            const width = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+            const height = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            return width > 0 && height > 0 ? width * height : 0;
+        }
+
+        function placeRobot(button: HTMLButtonElement) {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            const size = button.offsetWidth || 80;
+            const buttonHeight = button.offsetHeight || 100;
+            const pad = 16;
+            const bottomReserve = width < 768 ? 130 : 120;
+            const headerRect = document.querySelector<HTMLElement>("header.main-header")?.getBoundingClientRect();
+            const topLimit = Math.max(96, headerRect ? Math.round(headerRect.bottom) + 12 : 96);
+            const maxY = Math.max(topLimit, height - buttonHeight - pad - bottomReserve);
+
+            const blockers: Array<{ left: number; right: number; top: number; bottom: number }> = [
+                { left: width - 150, right: width, top: height - 170, bottom: height },
+                { left: 0, right: width, top: 0, bottom: topLimit },
+            ];
+            for (const element of document.querySelectorAll<HTMLElement>(
+                ".mobile-cta, .cookie-notice, header.main-header, .ai-chat-popup__toggle, .ai-chat-popup__panel"
+            )) {
+                if (!element.getClientRects().length) continue;
+                const rect = element.getBoundingClientRect();
+                if (rect.width > 0 && rect.height > 0) blockers.push(rect);
+            }
+
+            const content = Array.from(
+                document.querySelectorAll<HTMLElement>("h1, h2, h3, p, a, button, input, textarea, select, form, label")
+            )
+                .filter((element) => !element.closest("[data-winter-theme], header, footer"))
+                .map((element) => ({
+                    rect: element.getBoundingClientRect(),
+                    weight: ["A", "BUTTON", "INPUT", "TEXTAREA", "SELECT", "FORM", "LABEL"].includes(element.tagName) ? 4 : 1,
+                }))
+                .filter(({ rect }) => rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < height);
+
+            const xs = width < 768
+                ? [pad, width - size - pad]
+                : [pad, Math.round(width * 0.5 - size / 2), width - size - pad];
+            const candidates: Array<{ x: number; y: number; cost: number }> = [];
+            for (let y = topLimit; y <= maxY; y += 56) {
+                for (const x of xs) {
+                    const rect = { left: x, top: y, right: x + size, bottom: y + buttonHeight };
+                    if (blockers.some((blocker) => overlapArea(rect, blocker) > 0)) continue;
+                    let cost = 0;
+                    for (const item of content) cost += overlapArea(rect, item.rect) * item.weight;
+                    candidates.push({ x, y, cost });
+                }
+            }
+
+            if (!candidates.length) {
+                button.style.left = `${pad}px`;
+                button.style.top = `${topLimit}px`;
+                return;
+            }
+
+            const minCost = Math.min(...candidates.map((candidate) => candidate.cost));
+            const threshold = minCost === 0 ? 0 : minCost + size * buttonHeight * 0.1;
+            const safe = candidates.filter((candidate) => candidate.cost <= threshold);
+            const pick = safe[Math.floor(Math.random() * safe.length)];
+            button.style.left = `${Math.round(pick.x)}px`;
+            button.style.top = `${Math.round(pick.y)}px`;
+        }
+
+        robot.hidden = false;
+        placeRobot(robot);
+
+        robot.addEventListener("click", () => {
+            if (modal.open) return;
+            modal.showModal();
+            document.body.classList.add("winter-theme-modal-open");
+            modal.querySelector<HTMLElement>("[data-winter-close]")?.focus({ preventScroll: true });
+        });
+
+        modal.querySelector("[data-winter-close]")?.addEventListener("click", () => modal.close());
+        modal.querySelector("[data-winter-cta]")?.addEventListener("click", remember);
+
+        modal.addEventListener("click", (event) => {
+            if (event.target === modal) modal.close();
+        });
+
+        modal.addEventListener("keydown", (event) => {
+            if (event.key !== "Tab") return;
+            const items = Array.from(modal.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"));
+            if (!items.length) return;
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        });
+
+        modal.addEventListener("close", () => {
+            document.body.classList.remove("winter-theme-modal-open");
+            remember();
+            robot.hidden = false;
+            robot.focus({ preventScroll: true });
+        });
+    }
+
+    const winterRoot = document.querySelector<HTMLElement>("[data-winter-theme]");
+    if (winterRoot) initWinter(winterRoot);
+</script>
