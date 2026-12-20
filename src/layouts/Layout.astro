@@ -21,6 +21,7 @@ import CookieNotice from "../components/shared/CookieNotice.astro";
 import RequestModal from "../components/contact/RequestModal.astro";
 import JsonLd from "../components/shared/JsonLd.astro";
 import WinterTheme from "../components/shared/WinterTheme.astro";
+import YandexMetrika from "../components/shared/YandexMetrika.astro";
 import ChatPopup from "../components/chat/ChatPopup";
 import regularFontUrl from "../fonts/OverusedGrotesk-Regular.woff2?url";
 import semiboldFontUrl from "../fonts/OverusedGrotesk-SemiBold.woff2?url";
@@ -37,6 +38,7 @@ import animateCss from "../styles/animate.css?url";
 
 const region = Astro.locals.region;
 const pagePath = region?.path || Astro.url.pathname.replace(/\/$/, "") || "/";
+const ymCounterId = (import.meta.env.PUBLIC_YM_COUNTER_ID ?? "").trim();
 const citySeo = region?.city.seo;
 const isCityHome = Boolean(region && pagePath === "/");
 const isDefaultCityHome = region && isCityHome && region.city.slug === region.defaultCitySlug;
@@ -143,7 +145,7 @@ const quickTelegramUrl = import.meta.env.PUBLIC_TELEGRAM_URL || "https://t.me/W1
 
     <!-- Canonical URL -->
     <link rel="canonical" href={canonical}>
-    <link rel="preconnect" href="https://mc.yandex.ru" crossorigin>
+    {ymCounterId && <link rel="preconnect" href="https://mc.yandex.ru" crossorigin>}
     <!-- Шрифты основного текста и заголовков грузим сразу: без preload браузер узнаёт о них только из CSS. -->
     <link rel="preload" href={regularFontUrl} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="preload" href={semiboldFontUrl} as="font" type="font/woff2" crossorigin="anonymous" />
@@ -274,26 +276,7 @@ const quickTelegramUrl = import.meta.env.PUBLIC_TELEGRAM_URL || "https://t.me/W1
 <!-- Main Custom js file -->
 <script src="/js/function.js" is:inline defer></script>
 
-<!-- Yandex.Metrika counter -->
-<script type="text/javascript">
-    (function(m,e,t,r,i,k,a){
-        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-        m[i].l=1*new Date();
-        a=function(){
-            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-            var s=e.createElement(t), f=e.getElementsByTagName(t)[0];
-            s.async=1; s.src=r; f.parentNode.insertBefore(s,f);
-        };
-        k=function(){
-            a();
-            m[i](109810952,'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});
-        };
-        // Счётчик не соревнуется с первым экраном: загружаем его после события load.
-        if (e.readyState==='complete') k(); else m.addEventListener('load', k, {once:true});
-    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=109810952', 'ym');
-</script>
-<noscript><div><img src="https://mc.yandex.ru/watch/109810952" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-<!-- /Yandex.Metrika counter -->
+<YandexMetrika />
 
 <WinterTheme />
 </body>

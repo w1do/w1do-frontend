@@ -34,7 +34,7 @@ const sharedPaths = /^\/(?:api|_astro|images|videos|fonts|js|assets|chunks|entry
 
 export function isSiteUrl(url: URL): boolean {
   return !url.username && !url.password && (url.origin === SITE_ORIGIN ||
-    (/^https?:$/.test(url.protocol) && !url.port && ["w1do.ru", "www.w1do.ru"].includes(url.hostname)));
+    (/^https?:$/.test(url.protocol) && !url.port && ["aicraft.agency", "www.aicraft.agency"].includes(url.hostname)));
 }
 
 export function canonicalSitePath(path: string): string {

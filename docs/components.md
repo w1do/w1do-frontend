@@ -1,6 +1,6 @@
 # Карта компонентов
 
-Документ описывает все компоненты в `src/components/` (74 компонента `.astro`/`.tsx`: 64 вне `courses/` и 10 в `courses/`). Стилевые файлы (`.css`) и `shared/VoiceInput.css` в счёт не входят; `courses/CourseAccess.css` и `courses/SubscriptionModal.css` упомянуты в разделе курсов.
+Документ описывает все компоненты в `src/components/` (75 компонента `.astro`/`.tsx`: 65 вне `courses/` и 10 в `courses/`). Стилевые файлы (`.css`) и `shared/VoiceInput.css` в счёт не входят; `courses/CourseAccess.css` и `courses/SubscriptionModal.css` упомянуты в разделе курсов.
 
 Ширину и центрирование секций задаёт `src/styles/sections.css`. Компоненты не задают свой `max-width` и не создают собственный `.container` для ширины; вертикальные отступы остаются за вызывающей разметкой.
 
@@ -1070,7 +1070,7 @@ import Spacer from "../components/shared/Spacer.astro";
 ### shared/TelegramBotCta.astro
 - **Путь**: `src/components/shared/TelegramBotCta.astro`
 - **Статус**: активен (`src/components/Hero.astro`, `src/components/shared/Header.astro`)
-- **Назначение**: CTA в Telegram-бота @w1do_digital_bot: акцентная кнопка с иконкой из `/images/media/icon-telegram-chat.svg`, подписью-пояснением и анимацией свечения и шиммера на `transform`/`opacity`. Ссылка открывается в новой вкладке с `rel="noopener noreferrer"`. Клик по `[data-tg-cta]` отправляет цель Метрики через `ym(109810952, 'reachGoal', goal)`; без Метрики переход не прерывается. Классы `.tg-cta*` не совпадают с `a.btn-default` и `a[data-open-chat]`, поэтому `ChatPopup` ссылку не перехватывает. При `prefers-reduced-motion: reduce` анимации и переходы отключены. `variant="hero"` — блок с подписью для первого экрана, `variant="compact"` — кнопка для шапки и других компактных мест; на экранах до 575px подпись компактной кнопки скрыта визуально, остаётся иконка 44×44.
+- **Назначение**: CTA в Telegram-бота @w1do_digital_bot: акцентная кнопка с иконкой из `/images/media/icon-telegram-chat.svg`, подписью-пояснением и анимацией свечения и шиммера на `transform`/`opacity`. Ссылка открывается в новой вкладке с `rel="noopener noreferrer"`. Клик по `[data-tg-cta]` отправляет цель Метрики через `ym(counterId, 'reachGoal', goal)`, номер берётся из `PUBLIC_YM_COUNTER_ID`; без Метрики переход не прерывается. Классы `.tg-cta*` не совпадают с `a.btn-default` и `a[data-open-chat]`, поэтому `ChatPopup` ссылку не перехватывает. При `prefers-reduced-motion: reduce` анимации и переходы отключены. `variant="hero"` — блок с подписью для первого экрана, `variant="compact"` — кнопка для шапки и других компактных мест; на экранах до 575px подпись компактной кнопки скрыта визуально, остаётся иконка 44×44.
 - **Props**:
 
 | Пропс | Тип | Обязательный | Значение по умолчанию |
@@ -1146,6 +1146,24 @@ import WinterTheme from "../components/shared/WinterTheme.astro";
 <WinterTheme />
 ```
 
+### shared/YandexMetrika.astro
+- **Путь**: `src/components/shared/YandexMetrika.astro`
+- **Статус**: активен (`src/layouts/Layout.astro`)
+- **Назначение**: Счётчик Яндекс.Метрики. Номер берётся из пропса `counterId` или `PUBLIC_YM_COUNTER_ID`; при пустом значении компонент ничего не выводит. Скрипт подставляет ID в URL `tag.js`, вызов `ym` и `watch` в `<noscript>`.
+- **Props**:
+
+| Пропс | Тип | Обязательный | Значение по умолчанию |
+|---|---|---|---|
+| counterId | string | нет | `import.meta.env.PUBLIC_YM_COUNTER_ID` |
+
+- **Пример**:
+```astro
+---
+import YandexMetrika from "../components/shared/YandexMetrika.astro";
+---
+<YandexMetrika />
+```
+
 ### shared/faq/FaqItem.astro
 - **Путь**: `src/components/shared/faq/FaqItem.astro`
 - **Статус**: активен (`src/components/Faqs.astro`, `src/pages/knowledge/index.astro`, страницы `src/pages/courses/`)
@@ -1189,7 +1207,7 @@ import FaqSection from "../components/shared/faq/FaqSection.astro";
 - **Путь**: `src/components/shared/faq/FaqSidebar.astro`
 - **Статус**: активен (`src/components/shared/faq/FaqPageContent.astro`)
 - **Назначение**: Боковая колонка FAQ: список категорий и CTA «Связаться с нами» с email поддержки.
-- **Props**: `categories` (required), `email?: string` (по умолчанию `info@w1do.ru`).
+- **Props**: `categories` (required), `email?: string` (по умолчанию `info@aicraft.agency`).
 - **Пример**:
 ```astro
 ---

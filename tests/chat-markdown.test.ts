@@ -59,30 +59,30 @@ test("bullet and numbered lines become lists", () => {
 });
 
 test("links are kept inside bold and list items", () => {
-    assert.deepEqual(parseInline("**https://w1do.ru/contact**."), [
-        { type: "strong", children: [{ type: "link", url: "https://w1do.ru/contact" }] },
+    assert.deepEqual(parseInline("**https://aicraft.agency/contact**."), [
+        { type: "strong", children: [{ type: "link", url: "https://aicraft.agency/contact" }] },
         { type: "text", text: "." },
     ]);
 
-    assert.deepEqual(parseMarkdown("- Форма: https://w1do.ru/contact."), [
+    assert.deepEqual(parseMarkdown("- Форма: https://aicraft.agency/contact."), [
         {
             type: "list",
             ordered: false,
             start: 1,
-            items: [[{ type: "text", text: "Форма: " }, { type: "link", url: "https://w1do.ru/contact" }, { type: "text", text: "." }]],
+            items: [[{ type: "text", text: "Форма: " }, { type: "link", url: "https://aicraft.agency/contact" }, { type: "text", text: "." }]],
         },
     ]);
 });
 
 test("underscores inside a URL do not break the link", () => {
-    assert.deepEqual(parseInline("см. https://w1do.ru/blog/_draft_/ai_agent"), [
+    assert.deepEqual(parseInline("см. https://aicraft.agency/blog/_draft_/ai_agent"), [
         { type: "text", text: "см. " },
-        { type: "link", url: "https://w1do.ru/blog/_draft_/ai_agent" },
+        { type: "link", url: "https://aicraft.agency/blog/_draft_/ai_agent" },
     ]);
 });
 
 test("foreign links are not linkified", () => {
-    assert.deepEqual(parseInline("https://evil.example/w1do.ru"), [{ type: "text", text: "https://evil.example/w1do.ru" }]);
+    assert.deepEqual(parseInline("https://evil.example/aicraft.agency"), [{ type: "text", text: "https://evil.example/aicraft.agency" }]);
 });
 
 test("HTML stays plain text", () => {

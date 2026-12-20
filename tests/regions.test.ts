@@ -16,9 +16,9 @@ test("only home links keep a city; inner pages remain shared", () => {
   assert.equal(regionalHref("/", region), "/irkutsk");
   assert.equal(regionalHref("/moscow", region), "/");
   assert.equal(regionalHref("/contact?from=services#form", region), "/contact?from=services#form");
-  assert.equal(regionalHref("https://w1do.ru/blog/article", region), "/blog/article");
+  assert.equal(regionalHref("https://aicraft.agency/blog/article", region), "/blog/article");
   assert.equal(regionalHref(`${SITE_ORIGIN}/services/ai-agent-development/ai-development?utm_source=x#demo`, region), "/ai-agents/ai-agent-implementation?utm_source=x#demo");
-  assert.equal(regionalHref("https://www.w1do.ru/categories/ai-agents", region), "/blog/categories/ai-agents");
+  assert.equal(regionalHref("https://www.aicraft.agency/categories/ai-agents", region), "/blog/categories/ai-agents");
   assert.equal(regionalHref("/moscow/contact", region), "/contact");
   assert.equal(regionalHref("/cities/moscow", region), "/");
 });
@@ -52,13 +52,13 @@ test("HTML parsing changes links while preserving code examples, scripts and for
 
 test("CMS HTML uses canonical internal article, category and service links", () => {
   const html = [
-    '<a href="https://w1do.ru/blog/old-article?x=1&amp;y=2#section">Article</a>',
-    '<a href="https://w1do.ru/categories/ai-agents">Category</a>',
+    '<a href="https://aicraft.agency/blog/old-article?x=1&amp;y=2#section">Article</a>',
+    '<a href="https://aicraft.agency/categories/ai-agents">Category</a>',
     '<a href="/blog/business-automation/ai-news-october-2026-business">October</a>',
     '<a href="/services/ai-integration/ai-process-audit">Service</a>',
     '<a href="contact.html">Contact</a><a href="#faq">FAQ</a>',
     '<a href="https://example.com/blog/old-article">External</a>',
-    '<script>const text = \'<a href="https://w1do.ru/categories/ai-agents">\';</script>',
+    '<script>const text = \'<a href="https://aicraft.agency/categories/ai-agents">\';</script>',
   ].join("");
   const rendered = canonicalCmsHtml(html, "/services/cluster/service", new Map([["/blog/old-article", "/blog/ai-agents/old-article"]]));
   assert.match(rendered, /href="\/blog\/ai-agents\/old-article\?x=1&amp;y=2#section"/);
@@ -68,12 +68,12 @@ test("CMS HTML uses canonical internal article, category and service links", () 
   assert.match(rendered, /href="\/contact"/);
   assert.match(rendered, /href="#faq"/);
   assert.match(rendered, /href="https:\/\/example.com\/blog\/old-article"/);
-  assert.match(rendered, /const text = '<a href="https:\/\/w1do.ru\/categories\/ai-agents">'/);
+  assert.match(rendered, /const text = '<a href="https:\/\/aicraft.agency\/categories\/ai-agents">'/);
 });
 
 test("JSON-LD keeps organization identity and external images; regionalises page URLs and service area", () => {
   const organizationId = `${SITE_ORIGIN}/#organization`;
-  const schema = regionalSchema({ "@type": "Service", url: "https://w1do.ru/services/ai-integration", provider: { "@id": organizationId }, image: "https://example.com/images/a.svg", areaServed: "Россия" }, region) as Record<string, unknown>;
+  const schema = regionalSchema({ "@type": "Service", url: "https://aicraft.agency/services/ai-integration", provider: { "@id": organizationId }, image: "https://example.com/images/a.svg", areaServed: "Россия" }, region) as Record<string, unknown>;
   assert.equal(schema.url, `${SITE_ORIGIN}/services/ai-integration`);
   assert.deepEqual(schema.provider, { "@id": organizationId });
   assert.equal(schema.image, "https://example.com/images/a.svg");
@@ -81,7 +81,7 @@ test("JSON-LD keeps organization identity and external images; regionalises page
 });
 
 test("CMS XML is parsed with escaped URLs and publication metadata", () => {
-  assert.deepEqual(parseSitemap('<?xml version="1.0"?><urlset><url><loc>https://w1do.ru/blog/a?x=1&amp;y=2</loc><lastmod>2026-10-01</lastmod><priority>0.7</priority></url></urlset>'), [{ loc: "https://w1do.ru/blog/a?x=1&y=2", lastmod: "2026-10-01", priority: 0.7 }]);
+  assert.deepEqual(parseSitemap('<?xml version="1.0"?><urlset><url><loc>https://aicraft.agency/blog/a?x=1&amp;y=2</loc><lastmod>2026-10-01</lastmod><priority>0.7</priority></url></urlset>'), [{ loc: "https://aicraft.agency/blog/a?x=1&y=2", lastmod: "2026-10-01", priority: 0.7 }]);
   assert.throws(() => parseSitemap("<html><body>Not found</body></html>"), /urlset/);
   assert.throws(() => parseSitemap("<urlset><url></url></urlset>"), /without loc/);
   assert.throws(() => parseSitemap("<urlset><url></urlset>"));
@@ -92,7 +92,7 @@ test("CMS XML is parsed with escaped URLs and publication metadata", () => {
   assert.equal(regionalHref("/", moscow), "/");
   assert.equal(regionalHref("/irkutsk", moscow), "/irkutsk");
   assert.equal(regionalHref("/moscow?x=1#faq", moscow), "/?x=1#faq");
-  assert.deepEqual(regionalSchema({ url: "https://w1do.ru/" }, moscow), { url: `${SITE_ORIGIN}/` });
+  assert.deepEqual(regionalSchema({ url: "https://aicraft.agency/" }, moscow), { url: `${SITE_ORIGIN}/` });
 });
 
 test("city selector keeps default city root when rendered from another region", () => {

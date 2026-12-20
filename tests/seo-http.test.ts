@@ -89,39 +89,39 @@ test("robots.txt объявляет индекс и основную карту"
 });
 
 test("www-зеркало уводится на apex одним 301 с путём и query", () => {
-  const target = wwwRedirect(new URL("http://www.w1do.ru/services?x=1"), "https://w1do.ru");
-  assert.equal(target, "https://w1do.ru/services?x=1");
-  assert.equal(wwwRedirect(new URL("http://www.w1do.ru"), "https://w1do.ru"), "https://w1do.ru/");
-  assert.equal(wwwRedirect(new URL("http://WWW.W1DO.RU/blog/a?b=2"), "https://w1do.ru"), "https://w1do.ru/blog/a?b=2");
+  const target = wwwRedirect(new URL("http://www.aicraft.agency/services?x=1"), "https://aicraft.agency");
+  assert.equal(target, "https://aicraft.agency/services?x=1");
+  assert.equal(wwwRedirect(new URL("http://www.aicraft.agency"), "https://aicraft.agency"), "https://aicraft.agency/");
+  assert.equal(wwwRedirect(new URL("http://WWW.AICRAFT.AGENCY/blog/a?b=2"), "https://aicraft.agency"), "https://aicraft.agency/blog/a?b=2");
 });
 
 test("www-зеркало с завершающим слэшем ведёт сразу на финальный адрес", () => {
-  assert.equal(wwwRedirect(new URL("http://www.w1do.ru/services/?x=1"), "https://w1do.ru"), "https://w1do.ru/services?x=1");
-  assert.equal(wwwRedirect(new URL("http://www.w1do.ru/services/"), "https://w1do.ru"), "https://w1do.ru/services");
-  assert.equal(wwwRedirect(new URL("http://www.w1do.ru/"), "https://w1do.ru"), "https://w1do.ru/");
+  assert.equal(wwwRedirect(new URL("http://www.aicraft.agency/services/?x=1"), "https://aicraft.agency"), "https://aicraft.agency/services?x=1");
+  assert.equal(wwwRedirect(new URL("http://www.aicraft.agency/services/"), "https://aicraft.agency"), "https://aicraft.agency/services");
+  assert.equal(wwwRedirect(new URL("http://www.aicraft.agency/"), "https://aicraft.agency"), "https://aicraft.agency/");
   // Результат уже финальный: повторная обработка редиректа не даёт.
-  const target = wwwRedirect(new URL("http://www.w1do.ru/services/?x=1"), "https://w1do.ru");
+  const target = wwwRedirect(new URL("http://www.aicraft.agency/services/?x=1"), "https://aicraft.agency");
   assert.ok(target);
-  assert.equal(wwwRedirect(new URL(target), "https://w1do.ru"), null);
+  assert.equal(wwwRedirect(new URL(target), "https://aicraft.agency"), null);
 });
 
 test("www-редирект не срабатывает для apex, чужих хостов, localhost и IP", () => {
-  const origin = "https://w1do.ru";
-  assert.equal(wwwRedirect(new URL("https://w1do.ru/services"), origin), null);
-  assert.equal(wwwRedirect(new URL("https://deploy.w1do.ru/"), origin), null);
-  assert.equal(wwwRedirect(new URL("https://aicraft.agency/"), origin), null);
-  assert.equal(wwwRedirect(new URL("https://www.aicraft.agency/"), origin), null);
+  const origin = "https://aicraft.agency";
+  assert.equal(wwwRedirect(new URL("https://aicraft.agency/services"), origin), null);
+  assert.equal(wwwRedirect(new URL("https://deploy.example.com/"), origin), null);
+  assert.equal(wwwRedirect(new URL("https://example.com/"), origin), null);
+  assert.equal(wwwRedirect(new URL("https://www.example.com/"), origin), null);
   assert.equal(wwwRedirect(new URL("http://localhost:4397/"), origin), null);
   assert.equal(wwwRedirect(new URL("http://www.localhost/"), "http://localhost:4321"), null);
   assert.equal(wwwRedirect(new URL("http://127.0.0.1:4397/"), "http://127.0.0.1:4321"), null);
 });
 
 test("www-редирект не образует петлю и всегда отдаёт https", () => {
-  const target = wwwRedirect(new URL("http://www.w1do.ru/path?q=1"), "https://w1do.ru");
+  const target = wwwRedirect(new URL("http://www.aicraft.agency/path?q=1"), "https://aicraft.agency");
   assert.ok(target, "www-адрес должен редиректиться");
   assert.equal(new URL(target).protocol, "https:");
   assert.equal(new URL(target).hostname.startsWith("www."), false, `${target} остаётся на www`);
   // Повторная обработка результата ничего не меняет: второй переход не нужен.
-  assert.equal(wwwRedirect(new URL(target), "https://w1do.ru"), null);
-  assert.equal(wwwRedirect(new URL("http://www.w1do.ru/"), "https://www.w1do.ru"), "https://w1do.ru/");
+  assert.equal(wwwRedirect(new URL(target), "https://aicraft.agency"), null);
+  assert.equal(wwwRedirect(new URL("http://www.aicraft.agency/"), "https://www.aicraft.agency"), "https://aicraft.agency/");
 });

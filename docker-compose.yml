@@ -6,6 +6,7 @@ services:
       context: .
       args:
         SITE_URL: ${SITE_URL:?Set SITE_URL to the public site origin}
+        PUBLIC_YM_COUNTER_ID: ${PUBLIC_YM_COUNTER_ID:-}
     restart: unless-stopped
     environment:
       SITE_URL: ${SITE_URL:?Set SITE_URL to the public site origin}

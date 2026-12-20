@@ -46,11 +46,13 @@ const {
         const cta = target.closest<HTMLAnchorElement>("[data-tg-cta]");
         const goal = cta?.dataset.goal;
         if (!goal) return;
+        const counterId = Number(import.meta.env.PUBLIC_YM_COUNTER_ID);
+        if (!Number.isFinite(counterId) || !counterId) return;
         const { ym } = window as Window & {
             ym?: (counter: number, method: string, goal: string) => void;
         };
         if (typeof ym !== "function") return;
-        ym(109810952, "reachGoal", goal);
+        ym(counterId, "reachGoal", goal);
     });
 </script>
 

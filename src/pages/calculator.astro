@@ -457,12 +457,14 @@ const faq = [
 
         cta.addEventListener("click", () => {
             if (!services.some((input) => input.checked) || calculation.value === lastReported) return;
+            const counterId = Number(import.meta.env.PUBLIC_YM_COUNTER_ID);
+            if (!Number.isFinite(counterId) || !counterId) return;
             const { ym } = window as Window & {
                 ym?: (counter: number, method: string, goal: string) => void;
             };
             if (typeof ym !== "function") return;
-            ym(109810952, "reachGoal", "calculator_result");
-            ym(109810952, "reachGoal", "quiz_complete");
+            ym(counterId, "reachGoal", "calculator_result");
+            ym(counterId, "reachGoal", "quiz_complete");
             lastReported = calculation.value;
         });
         render();

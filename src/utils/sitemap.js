@@ -4,11 +4,11 @@
  * @returns {import('@astrojs/sitemap').SitemapItem | undefined}
  */
 export function serializeSitemapItem(item) {
-  const isHome = item.url === 'https://w1do.ru' || item.url === 'https://w1do.ru/';
+  const isHome = item.url === 'https://aicraft.agency' || item.url === 'https://aicraft.agency/';
   const legacyLegalUrls = new Set([
-    'https://w1do.ru/cookies',
-    'https://w1do.ru/privacy-policy',
-    'https://w1do.ru/user-agreement',
+    'https://aicraft.agency/cookies',
+    'https://aicraft.agency/privacy-policy',
+    'https://aicraft.agency/user-agreement',
   ]);
 
   if (legacyLegalUrls.has(item.url)) {
