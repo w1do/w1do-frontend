@@ -10,6 +10,8 @@ import { HTML_CACHE_CONTROL, htmlCacheKey, readHtml, writeHtml } from "./lib/ser
 import { getServiceHubs } from "./lib/server/w1do/services";
 import { COURSES_SESSION_COOKIE } from "./lib/server/w1do/courses-auth";
 import { resolveLegacy } from "./lib/legacy-redirects";
+import { fetchFeed, normalizeFeedPath } from "./lib/server/w1do/feeds";
+import { LEADS_API_BASE_URL, LEADS_API_KEY } from "astro:env/server";
 
 // Legacy-карты и мёртвые адреса: 410 без нормализации слэша, чтобы не строить цепочку редиректов.
 const GONE_BODY = `<?xml version="1.0" encoding="UTF-8"?><error>410 Gone</error>`;
@@ -78,6 +80,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (legacy?.kind === "redirect") return context.redirect(legacy.target + context.url.search, 301);
   const canonicalTarget = canonicalSitePath(currentPath);
   if (canonicalTarget !== currentPath) return context.redirect(canonicalTarget + context.url.search, 301);
+  const feed = normalizeFeedPath(currentPath);
+  if (feed) {
+    const method = context.request.method;
+    if (method !== "GET" && method !== "HEAD") {
+      return new Response("Method Not Allowed", {
+        status: 405, headers: { "Content-Type": "text/plain; charset=utf-8", Allow: "GET, HEAD" },
+      });
+    }
+    return fetchFeed(feed, method, LEADS_API_BASE_URL, LEADS_API_KEY);
+  }
   const hasTrailingSlash = context.url.pathname !== currentPath;
   const isReadRequest = context.request.method === "GET" || context.request.method === "HEAD";
   // Rewrites run middleware again. Only the outer request regionalises the response.

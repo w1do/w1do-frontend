@@ -189,6 +189,14 @@ TTL: до 5 минут для данных CMS и до 60 секунд для HT
 Исходная дата статьи хранится в `seo.json_ld.datePublished`.
 Блок последних статей на главной обновляется при запросе.
 
+RSS-ленты CMS сайт проксирует универсально: `GET /{path}.xml` и `GET /{path}.atom`
+(например, `/blog.xml`, `/news/feed.xml`) уходят на `{LEADS_API_BASE_URL}/api/v1/content/feeds/{path}`
+с серверным `X-Api-Key` из `LEADS_API_KEY`. Возвращаются статус, `Content-Type` и тело бэкенда,
+таймаут 10 с, при недоступности — 502, для остальных методов — 405. Новая лента заводится
+в CMS (Настройки → RSS) и сразу доступна по своему пути, без правки кода сайта.
+`/sitemap.xml`, `/sitemap-index.xml` и `/api/*` не проксируются. В `<head>` всех страниц
+(`src/layouts/Layout.astro`) объявлена лента `https://aicraft.agency/blog.xml` как `application/rss+xml`.
+
 ## Мультирегиональность
 
 Главная города по умолчанию (Москва) доступна на `/`, остальных — на `/irkutsk`, `/saint_petersburg` и других `/{city}`.
