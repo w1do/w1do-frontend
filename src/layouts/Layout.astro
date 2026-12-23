@@ -67,7 +67,7 @@ const keywords = [currentSeo?.keywords || suppliedKeywords, metadataCitySeo?.key
 const robots = /\bnoindex\b/i.test(suppliedRobots || "") ? suppliedRobots
     : /\bnoindex\b/i.test(citySeo?.robots || "") ? citySeo?.robots
     : region && isCityHome && !isIndexableCityHome(region.city, region.defaultCitySlug) ? "noindex,follow"
-    : suppliedRobots || citySeo?.robots;
+    : suppliedRobots || citySeo?.robots || "index,follow";
 const canonical = region ? new URL(cityPath(region.city.slug, region.defaultCitySlug), SITE_ORIGIN).href
     : suppliedCanonical || new URL(pagePath, SITE_ORIGIN).href;
 const ogTitle = brandName((isCityHome && metadataCitySeo?.og_title) || suppliedOgTitle || title);

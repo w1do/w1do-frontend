@@ -14,7 +14,7 @@ interface ApiPost {
   is_index: boolean;
   tags: string[];
   cover: { url: string; alt: string } | null;
-  seo: { title?: string; description?: string; json_ld?: Record<string, unknown> } | null;
+  seo: { title?: string; description?: string; robots?: string | null; json_ld?: Record<string, unknown> } | null;
 }
 
 export interface BlogPost {
@@ -30,7 +30,7 @@ export interface BlogPost {
     image: string | undefined;
     tags: string[];
     isIndex: boolean;
-    seo: { title: string; description: string };
+    seo: { title: string; description: string; robots?: string };
   };
 }
 
@@ -60,7 +60,7 @@ function mapPost(post: ApiPost): BlogPost {
       tags: [...new Set((post.tags || []).filter((tag): tag is string => typeof tag === "string")
         .map(tag => tag.trim()).filter(Boolean))],
       isIndex: post.is_index,
-      seo: { title: post.seo?.title || post.title, description },
+      seo: { title: post.seo?.title || post.title, description, robots: post.seo?.robots || undefined },
     },
   };
 }

@@ -1,7 +1,7 @@
 ---
 import { brandName } from "../lib/brand";
 import { SITE_ORIGIN } from "../lib/regions";
-import { ogImagePath } from "../lib/seo";
+import { ogImagePath, robotsDirective } from "../lib/seo";
 import Layout from "../layouts/Layout.astro";
 import Header from "../components/shared/Header.astro";
 import Breadcrumbs from "../components/shared/Breadcrumbs.astro";
@@ -69,7 +69,7 @@ const faqSchema = faqItems.length > 0 ? {
 const schema = faqSchema ? [articleSchema, breadcrumbSchema, faqSchema] : [articleSchema, breadcrumbSchema];
 ---
 
-<Layout title={seoTitle} description={seoDescription} keywords={frontmatter.tags?.join(", ")} schema={schema} type="article" image={frontmatter.image} canonical={pageUrl} robots={frontmatter.isIndex === false ? "noindex,follow" : undefined}>
+<Layout title={seoTitle} description={seoDescription} keywords={frontmatter.tags?.join(", ")} schema={schema} type="article" image={frontmatter.image} canonical={pageUrl} robots={robotsDirective(frontmatter.isIndex, frontmatter.seo?.robots)}>
     <Header/>
     <BlogBreadcrumbs title={frontmatter.title} pubDate={frontmatter.pubDate} breadcrumbItems={breadcrumbItems} />
 

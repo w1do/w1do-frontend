@@ -10,6 +10,7 @@ export interface BlogCategory {
   seoDescription: string;
   keywords: string;
   image?: string;
+  robots?: string;
 }
 
 interface ApiCategory {
@@ -18,7 +19,7 @@ interface ApiCategory {
   slug: string;
   full_path?: string;
   is_index: boolean;
-  seo?: { title?: string; description?: string; keywords?: string; og_image?: string };
+  seo?: { title?: string; description?: string; keywords?: string; og_image?: string; robots?: string | null };
   children?: ApiCategory[];
 }
 
@@ -47,5 +48,6 @@ async function loadBlogCategories(): Promise<BlogCategory[]> {
     seoDescription: category.seo?.description || `Статьи по теме «${category.name}» в блоге AiCRAFT.`,
     keywords: category.seo?.keywords || category.name,
     image: category.seo?.og_image,
+    robots: category.seo?.robots || undefined,
   }));
 }

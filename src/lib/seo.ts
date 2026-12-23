@@ -1,5 +1,11 @@
 export const DEFAULT_OG_IMAGE = "/images/og/agentic-ai.jpg";
 
+export function robotsDirective(isIndex: boolean | undefined, seoRobots?: string | null): string | undefined {
+  if (isIndex === false) return "noindex,follow";
+  const robots = seoRobots?.trim();
+  return robots || undefined;
+}
+
 // Обложки блога лежат в /images/blog/<slug>.svg, для соцсетей и JSON-LD нужен растровый OG JPG.
 export function ogImagePath(image?: string): string {
   const value = image || DEFAULT_OG_IMAGE;

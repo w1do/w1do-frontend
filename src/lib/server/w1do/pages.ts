@@ -7,6 +7,7 @@ interface PageSeo {
     title?: string | null;
     description?: string | null;
     canonical?: string | null;
+    robots?: string | null;
 }
 
 interface PageApiEntry {
@@ -33,6 +34,7 @@ export interface W1doPage {
     isIndex: boolean;
     seoTitle: string;
     seoDescription: string;
+    robots?: string;
 }
 
 const validSlug = (slug: string) => /^[a-z0-9-]+$/.test(slug);
@@ -65,6 +67,7 @@ function mapPage(page: PageApiEntry | null | undefined): W1doPage | undefined {
         isIndex: page.is_index === true,
         seoTitle: page.seo?.title?.trim() || page.title,
         seoDescription: description(page),
+        robots: page.seo?.robots || undefined,
     };
 }
 

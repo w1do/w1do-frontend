@@ -8,6 +8,7 @@ import Section from "../../../components/shared/Section.astro";
 import { getBlogCategories } from "../../../lib/server/w1do/blog-categories";
 import { getBlogPosts } from "../../../lib/server/w1do/blog";
 import { SITE_ORIGIN } from "../../../lib/site";
+import { robotsDirective } from "../../../lib/seo";
 
 export const prerender = false;
 const categories = await getBlogCategories();
@@ -32,7 +33,7 @@ const schema = {
 };
 ---
 <Layout title={category.seoTitle} description={category.seoDescription} keywords={category.keywords}
-  image={category.image} canonical={canonical} robots={category.isIndex ? "index,follow" : "noindex,follow"} schema={schema}>
+  image={category.image} canonical={canonical} robots={robotsDirective(category.isIndex, category.robots)} schema={schema}>
   <Header />
   <Breadcrumbs withSchema title={category.name} breadcrumbItems={[
     { label: "Главная", href: "/" }, { label: "Блог", href: "/blog" },

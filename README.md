@@ -185,6 +185,9 @@ TTL: до 5 минут для данных CMS и до 60 секунд для HT
 
 Статьи хранятся в штатных постах CMS: категории, именованные Markdown-блоки, теги, обложки и SEO.
 `src/lib/server/w1do/blog.ts` получает опубликованные посты через серверный API.
+`<meta name="robots">` берётся из `seo.robots` CMS для статей, рубрик и страниц: `is_index: false`
+даёт `noindex,follow`, без значения выводится `index,follow`. Статьи и рубрики с `noindex`
+в `seo.robots` не попадают в `/sitemap-0.xml`.
 Маршруты `/blog`, `/blog/page/N`, `/blog/slug` и `/blog-sitemap.xml` обновляются при запросе.
 Исходная дата статьи хранится в `seo.json_ld.datePublished`.
 Блок последних статей на главной обновляется при запросе.
