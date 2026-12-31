@@ -57,11 +57,11 @@
   },
   {
     "relativePath": "docs/analytics-metrika.md",
-    "summary": "Memo по аналитике: счётчик 115219456, подключение и согласие cookie, цели-события с ID, UTM/поисковые запросы, ai_source, аудит 31.12.2026, проверка.",
+    "summary": "Memo аналитики: счётчик 115219456, загрузка всегда после window.load, цели с ID, UTM/поиск, ai_source, аудит 31.12.2026, проверка.",
     "role": "doc",
-    "contentHash": "48af4563fe8e8143324b3bf6957fdce847aec5c7200a3d8e4e4a0e8663616f8d",
+    "contentHash": "65587a767e9a239c6edf6ca6dc3ebb34ef25213aba8a5ee8f64e4df51f42a53f",
     "author": "agent",
-    "updatedAt": "2026-12-31T08:35:44.984Z"
+    "updatedAt": "2026-12-31T08:43:04.277Z"
   },
   {
     "relativePath": "docs/cases-copy-review.md",
@@ -616,6 +616,14 @@
     "updatedAt": "2026-11-21T19:27:27.747Z"
   },
   {
+    "relativePath": "src/components/HeroAgentDemo.astro",
+    "summary": "Hero главной (v2): заявка в строку, рейтинг, пример диалога агента, интеграции; старый Hero.astro сохранён для отката",
+    "role": "module",
+    "contentHash": "e5eacd4487f11a491dacbd6f264b4356ddb53522a3cf211646320978b1f70c46",
+    "author": "agent",
+    "updatedAt": "2026-12-31T09:59:46.123Z"
+  },
+  {
     "relativePath": "src/components/HomeOffers.astro",
     "summary": "Карусель CMS-предложений на главной. Графитовая карточка с ценой, фото и CTA, переливающейся рамкой с учётом reduced motion, ниже разделитель с шевроном.",
     "role": "module",
@@ -718,6 +726,30 @@
     "contentHash": "dc33b45915544906b5d1c58486392147075ad3a0a605d1ce4e5c49edb9ffc70b",
     "author": "agent",
     "updatedAt": "2026-10-14T12:36:48.997Z"
+  },
+  {
+    "relativePath": "src/components/cases/BeforeAfter.astro",
+    "summary": "Шторка «Было / Теперь»: проигрывается при появлении, тянется мышью и пальцем; на главной и на кейсе",
+    "role": "module",
+    "contentHash": "c63076ebce947f9887a96a80ff6fc5aa7e59afb901bff4fe2f0195881497371a",
+    "author": "agent",
+    "updatedAt": "2026-12-31T11:54:37.238Z"
+  },
+  {
+    "relativePath": "src/components/cases/CaseCards.astro",
+    "summary": "Карточки кейсов под hero с фильтрами и плавным переходом на страницу разбора",
+    "role": "module",
+    "contentHash": "b2bf32807340552520bb2096aff78ec3d3dc9f4d99b5261eab3aba99adaee569",
+    "author": "agent",
+    "updatedAt": "2026-12-31T11:38:14.833Z"
+  },
+  {
+    "relativePath": "src/components/cases/CaseStory.astro",
+    "summary": "Пошаговый разбор на странице кейса со схемами, заявкой и ссылкой на следующий кейс",
+    "role": "module",
+    "contentHash": "dbd73b3e24eebacbca8b25863a71fdfbb725da6ef515f834fa760bcb73e539bd",
+    "author": "agent",
+    "updatedAt": "2026-12-31T11:38:14.822Z"
   },
   {
     "relativePath": "src/components/chat/AiChat.tsx",
@@ -864,6 +896,22 @@
     "updatedAt": "2026-12-05T16:58:07.624Z"
   },
   {
+    "relativePath": "src/components/hero/AgentDialogDemo.astro",
+    "summary": "Пример диалога ИИ-агента в hero: три вкладки, поочерёдные реплики на CSS, автопереключение до выбора пользователя",
+    "role": "module",
+    "contentHash": "92cfee65d3ed78390263e70c035fa72b7da7594d4958526789e4d4b859483fcb",
+    "author": "agent",
+    "updatedAt": "2026-12-31T10:03:07.810Z"
+  },
+  {
+    "relativePath": "src/components/hero/HeroVideoBackground.astro",
+    "summary": "Фон hero главной: ролики по кругу с кроссфейдом, ленивая загрузка, на <1024px только постер; данные в src/lib/hero-backdrop.ts",
+    "role": "module",
+    "contentHash": "612fd111ead94dd29aaa473542d9f486eb21090a49b3e9ca602a5ba6e8251a90",
+    "author": "agent",
+    "updatedAt": "2026-12-31T11:38:06.993Z"
+  },
+  {
     "relativePath": "src/components/hire/HireFaqs.astro",
     "summary": "FAQ страницы найма разработчика: вопросы и ответы для раздела найма, вывод через FaqSection и FaqItem.",
     "role": "module",
@@ -936,6 +984,38 @@
     "updatedAt": "2026-10-14T12:36:49.127Z"
   },
   {
+    "relativePath": "src/components/promo/Promo.astro",
+    "summary": "Подключает полосу и окно акции в Layout, пока акция не закончилась",
+    "role": "module",
+    "contentHash": "3bc7a0768b25565ff6d01d4ae12f20baf420f690d05eb5695aee9aa3a6c73555",
+    "author": "agent",
+    "updatedAt": "2026-12-31T11:09:10.976Z"
+  },
+  {
+    "relativePath": "src/components/promo/PromoBar.astro",
+    "summary": "Полоса со скидкой над шапкой, закрывается крестиком, задаёт --promo-height",
+    "role": "module",
+    "contentHash": "aa3d86999a5fb6f199fc58adb73581050c2211ff5f3556364af28326b1a21d65",
+    "author": "agent",
+    "updatedAt": "2026-12-31T11:09:11.084Z"
+  },
+  {
+    "relativePath": "src/components/promo/PromoModal.astro",
+    "summary": "Окно со скидкой и формой: через 20 с или при уходе, один раз; на телефоне панель снизу",
+    "role": "module",
+    "contentHash": "c218f86fb9a56c27242367a412bccfb4be7e86a14b61af432994ef648c388a73",
+    "author": "agent",
+    "updatedAt": "2026-12-31T11:09:11.306Z"
+  },
+  {
+    "relativePath": "src/components/segments/AudienceShowcase.astro",
+    "summary": "Второй экран главной: карточки сфер, пилот, SEO-тексты, ссылки и свёрнутые 120 направлений по 12 отраслям; без JS",
+    "role": "module",
+    "contentHash": "00a4e2839d26078662c43b815ffbdc367401c77b995f0318184181725d802040",
+    "author": "agent",
+    "updatedAt": "2026-12-31T10:27:51.727Z"
+  },
+  {
     "relativePath": "src/components/services/ServiceCard.astro",
     "summary": "components/services — карточка/списки услуг для /services и шаблонов услуги.",
     "role": "module",
@@ -992,6 +1072,14 @@
     "updatedAt": "2026-11-20T17:38:03.152Z"
   },
   {
+    "relativePath": "src/components/shared/CityBlock.astro",
+    "summary": "Блок всех городов из CMS перед подвалом, текущий город выделен",
+    "role": "module",
+    "contentHash": "f38dc598676959e57dfec375567b0471717a271154ee391454e72ef036791dc7",
+    "author": "agent",
+    "updatedAt": "2026-12-31T11:09:11.814Z"
+  },
+  {
     "relativePath": "src/components/shared/CitySelector.astro",
     "summary": "Выбор города в шапке: список городов для региональных страниц, используется в Header.astro.",
     "role": "module",
@@ -1022,6 +1110,14 @@
     "contentHash": "e69be35c673eb69518285ed802cbd6b2ac5b9a5e0aabb19190d2a2de0fc168e9",
     "author": "agent",
     "updatedAt": "2026-12-07T01:41:45.226Z"
+  },
+  {
+    "relativePath": "src/components/shared/IntegrationsAssistant.astro",
+    "summary": "Листаемая лента интеграций и карточка заказа услуги через ассистента с анимированной перепиской и кнопкой на Telegram-бота; тексты и пункты приходят пропсами из index.astro.",
+    "role": "module",
+    "contentHash": "a44d26d79be02e4ca7dcd01563da229d299efb0e8188f2f01c8698f70e0beaa4",
+    "author": "agent",
+    "updatedAt": "2026-12-31T12:47:14.354Z"
   },
   {
     "relativePath": "src/components/shared/JsonLd.astro",
@@ -1062,6 +1158,14 @@
     "contentHash": "c47d2bd4ab77c540878339331b5f58936462b138bf67631e03b606cee754b874",
     "author": "agent",
     "updatedAt": "2026-12-05T15:51:00.356Z"
+  },
+  {
+    "relativePath": "src/components/shared/ResponsiblePerson.astro",
+    "summary": "Ответственный за внедрение ИИ: фото, роль, абзацы, ссылка, контакты, карточки практики и чипы навыков. На главной под hero, всё пропсами.",
+    "role": "module",
+    "contentHash": "196fe72ef30b4bf790574435895f27859936e11403984a1db00548dbfa8e13b7",
+    "author": "agent",
+    "updatedAt": "2026-12-31T12:30:58.389Z"
   },
   {
     "relativePath": "src/components/shared/Section.astro",
@@ -1105,11 +1209,11 @@
   },
   {
     "relativePath": "src/components/shared/YandexMetrika.astro",
-    "summary": "Счётчик Метрики: загрузка после согласия cookie (событие w1do-cookie-accepted), skip headless, ai_source в sessionStorage и параметр визита, цели click_*/scroll_50.",
+    "summary": "Счётчик Метрики: всегда грузится после window.load (async), skip headless, ai_source через sessionStorage/params, цели click_*/scroll_50, __ymReady после init.",
     "role": "module",
-    "contentHash": "fd82b0bfa7cd3644aac85b48c9a3b79b2ee8f6a74c81c3856447533f3cf402dd",
+    "contentHash": "de421516fd8ca952958cf3279ef25b24591da1ff9dd3142f5e94a8a4b205a22a",
     "author": "agent",
-    "updatedAt": "2026-12-31T08:35:44.874Z"
+    "updatedAt": "2026-12-31T08:43:04.184Z"
   },
   {
     "relativePath": "src/components/shared/faq/FaqItem.astro",
@@ -1456,6 +1560,30 @@
     "updatedAt": "2026-12-31T08:35:44.815Z"
   },
   {
+    "relativePath": "src/lib/audience-showcase.ts",
+    "summary": "Тексты, ссылки и группы отраслей второго экрана главной; сферы и категории берутся из audience-directions.ts",
+    "role": "module",
+    "contentHash": "b54445d83c2455c7158fbf540b2131504be7bfd691998bc9259ed4abb6eaaf32",
+    "author": "agent",
+    "updatedAt": "2026-12-31T10:27:51.760Z"
+  },
+  {
+    "relativePath": "src/lib/case-comparisons.ts",
+    "summary": "Тексты сцен «Было / Теперь» по кейсам; сейчас только автосервис",
+    "role": "module",
+    "contentHash": "a5bc3ec4ca5769c04bfdf0f103aaa3c939fc27bae8250aa67ac08cb32b28114b",
+    "author": "agent",
+    "updatedAt": "2026-12-31T11:54:37.847Z"
+  },
+  {
+    "relativePath": "src/lib/case-story.ts",
+    "summary": "Собирает пошаговый разбор из любого кейса CMS: задачи, шаги подхода, итог; выбирает тип схемы",
+    "role": "module",
+    "contentHash": "2acd20ab3572b18752988204501e9f6fded6a0369fe86e67ef89aaa8be0aa3fe",
+    "author": "agent",
+    "updatedAt": "2026-12-31T11:38:14.792Z"
+  },
+  {
     "relativePath": "src/lib/chat.ts",
     "summary": "Общие типы, лимиты, API-маршруты и пользовательские сообщения ИИ-чата.",
     "role": "module",
@@ -1512,6 +1640,14 @@
     "updatedAt": "2026-12-05T16:57:42.618Z"
   },
   {
+    "relativePath": "src/lib/hero-scenarios.ts",
+    "summary": "Тексты сценариев hero: Продажи, Поддержка, Документы (вымышленный пример диалога)",
+    "role": "module",
+    "contentHash": "c5fe64427943314d2fed030b08f202029fb764eb2f25abae2adeececd16356a9",
+    "author": "agent",
+    "updatedAt": "2026-12-31T09:59:46.235Z"
+  },
+  {
     "relativePath": "src/lib/home-faqs.ts",
     "summary": "Наборы FAQ: HOME_FAQS для внутренних страниц и HOME_ORIGINAL_FAQS (19 вопросов) для главной и её FAQPage JSON-LD.",
     "role": "module",
@@ -1544,6 +1680,14 @@
     "updatedAt": "2026-10-14T12:38:04.067Z"
   },
   {
+    "relativePath": "src/lib/navigation/active.ts",
+    "summary": "Определяет текущий раздел и страницу для подсветки в меню шапки",
+    "role": "module",
+    "contentHash": "029cca60acccd3dab4cb5be5803144c89fed872a2a8763935d634ee7836945ec",
+    "author": "agent",
+    "updatedAt": "2026-12-31T11:09:12.000Z"
+  },
+  {
     "relativePath": "src/lib/navigation/menu.ts",
     "summary": "Данные навигации: 6 направлений с inline-SVG icon, 34 ссылки, «Популярное», groupHubsByDirection для каталога /services; единственный источник правды меню.",
     "role": "config",
@@ -1566,6 +1710,14 @@
     "contentHash": "f0e8e07bae82517a4a6d5ad10cbc2f8fb2e2137c7e021fac81ca811806c6967c",
     "author": "agent",
     "updatedAt": "2026-12-05T15:01:30.778Z"
+  },
+  {
+    "relativePath": "src/lib/promo.ts",
+    "summary": "Настройки акции: скидка 15%, срок до 11 января, тексты, задержка окна, тихие страницы",
+    "role": "config",
+    "contentHash": "de5cda7fa5d99d684438e308ce4a4810d2650ff8fabfda84e7e0ee7569be728a",
+    "author": "agent",
+    "updatedAt": "2026-12-31T11:09:10.910Z"
   },
   {
     "relativePath": "src/lib/regions.ts",
@@ -2342,6 +2494,14 @@
     "contentHash": "d87e65506a77919fcbc4730f17db6da2c0dab62815ef85d8b6fabd9d953ee4ea",
     "author": "agent",
     "updatedAt": "2026-10-14T12:51:01.255Z"
+  },
+  {
+    "relativePath": "src/styles/header.css",
+    "summary": "Стили тихой фиксированной шапки .header-quiet: пункты, состояния, отступы под полосу акции и гирлянду",
+    "role": "module",
+    "contentHash": "ecc6d03e06618c6f3900a74bfd04e582315a5a2d02af6f2bac14070a87cdfd30",
+    "author": "agent",
+    "updatedAt": "2026-12-31T11:09:11.933Z"
   },
   {
     "relativePath": "src/styles/magnific-popup.css",

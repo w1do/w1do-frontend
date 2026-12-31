@@ -248,11 +248,6 @@ const homeSchemas = [isCityPage ? cityServiceSchema : homeServiceSchema, homePro
 		scenarios={HERO_SCENARIOS}
 		backdrop={HERO_BACKDROP}
 	>
-		{cityText && isCityPage && (
-			<SeoBlock slot="after-hero" class="city-seo">
-				<Fragment set:html={cityText.body} />
-			</SeoBlock>
-		)}
 		<IntegrationsAssistant
 			slot="after-hero"
 			integrationsLabel="Подключаем"
@@ -280,7 +275,6 @@ const homeSchemas = [isCityPage ? cityServiceSchema : homeServiceSchema, homePro
 				answerTime: "11:43",
 			}}
 		/>
-		{!isCityPage && (
 		<ResponsiblePerson
 			slot="after-hero"
 			title="Кто отвечает за внедрение ИИ в вашей компании"
@@ -306,33 +300,21 @@ const homeSchemas = [isCityPage ? cityServiceSchema : homeServiceSchema, homePro
 				{ href: "https://www.youtube.com/@w1do_digital", label: "@w1do_digital", icon: "fa-brands fa-youtube" },
 			]}
 		/>
-		)}
 		<CaseCards slot="after-hero" />
-		{!isCityPage && (
 		<AudienceShowcase slot="after-hero" {...AUDIENCE_SHOWCASE} />
-		)}
-		{!isCityPage && (
 		<ExpertiseVideos slot="after-hero" formId={offerFormId} />
-		)}
-		{!isCityPage && (
 		<PartnerCardsBlock slot="after-hero" />
-		)}
 	</HeroAgentDemo>
-	{!isCityPage && (
 	<Feature homeOriginal
 		subTitle="Основы"
 		title="Что такое ИИ-агент и чем он отличается от чат-бота"
 		description="ИИ-агент — программа на основе языковой модели, которая решает задачу в несколько шагов. Он сам выбирает, какие данные запросить, какой инструмент вызвать и что записать в систему. Агент не только отвечает на вопрос: он выполняет действия в рамках правил, которые задаёт компания."
 	/>
-	)}
-	{!isCityPage && (
 	<Segments
 		title="Какие задачи закрывают ИИ-агенты для автоматизации бизнеса"
 		description="Ниже четыре направления. В каждом — операции, которые мы берём в работу, и одна метрика, по которой оценивается пилот."
 		items={homeSegments}
 	/>
-	)}
-	{!isCityPage && (
 	<About homeOriginal
 		subTitle="Почему AiCRAFT"
 		title="Как мы работаем и что остаётся у клиента"
@@ -343,13 +325,10 @@ const homeSchemas = [isCityPage ? cityServiceSchema : homeServiceSchema, homePro
 		linkHref="/about"
 		linkText="О команде AiCRAFT"
 	/>
-	)}
-	{!isCityPage && (
 	<MediaResources
 		title="Как мы разрабатываем ИИ-агентов"
 		description="В видео показываем, как подключаем модель к рабочему сервису и ищем причину ошибки, если агент отвечает неверно. В Telegram отвечаем на вопросы по разборам и обсуждаем задачи вашей команды."
 	/>
-	)}
 	<Services homeOriginal
 		subTitle="Услуги"
 		title="Что входит в разработку ИИ-агента"
@@ -364,7 +343,6 @@ const homeSchemas = [isCityPage ? cityServiceSchema : homeServiceSchema, homePro
 		secondaryHref="/pricing"
 		secondaryText="Тарифы и форматы работы"
 	/>
-	{!isCityPage && (
 	<Choose homeOriginal
 		subTitle="ИИ-агенты для продаж"
 		title="Как агент работает в воронке продаж"
@@ -377,8 +355,6 @@ const homeSchemas = [isCityPage ? cityServiceSchema : homeServiceSchema, homePro
 		priceDesc="Можно начать с одной операции и проверить её на пилоте, прежде чем подключать другие отделы."
 		priceValue={formatRubleAmount(STARTING_PROJECT_PRICE)}
 	/>
-	)}
-	{!isCityPage && (
 	<Awards homeOriginal
 		subTitle="Российский контур"
 		title="ИИ-агенты для бизнеса в России: модели, интеграции, данные"
@@ -404,8 +380,6 @@ const homeSchemas = [isCityPage ? cityServiceSchema : homeServiceSchema, homePro
 			}
 		]}
 	/>
-	)}
-	{!isCityPage && (
 	<IntroVideo homeOriginal
 		subTitle="Для малого бизнеса"
 		title="ИИ-агенты для малого бизнеса"
@@ -414,8 +388,6 @@ const homeSchemas = [isCityPage ? cityServiceSchema : homeServiceSchema, homePro
 		linkHref="/blog"
 		linkText="Статьи о внедрении ИИ"
 	/>
-	)}
-	{!isCityPage && (
 	<Projects homeOriginal
 		subTitle="Портфолио"
 		title="Примеры автоматизации в бизнесе"
@@ -423,7 +395,6 @@ const homeSchemas = [isCityPage ? cityServiceSchema : homeServiceSchema, homePro
 		filterAi="Нейросети"
 		filterAutomation="ИИ-агенты"
 	/>
-	)}
 	<Process homeOriginal
 		subTitle="Этапы внедрения"
 		title={homeProcess.title}
@@ -437,8 +408,6 @@ const homeSchemas = [isCityPage ? cityServiceSchema : homeServiceSchema, homePro
 		step4Title={homeProcess.steps[3].title}
 		step4Desc={homeProcess.steps[3].description}
 	/>
-
-	{!isCityPage && (
 	<Testimonials homeOriginal
 		subTitle="Кейсы"
 		title="Что меняется после внедрения"
@@ -447,26 +416,23 @@ const homeSchemas = [isCityPage ? cityServiceSchema : homeServiceSchema, homePro
 		secondaryHref="/case"
 		secondaryText="Кейсы внедрения"
 	/>
-	)}
 	<Faqs homeOriginal
 		subTitle="Вопросы и ответы"
 		title="Что уточнить перед заказом ИИ-агента"
 		description="Здесь собраны вопросы, которые возникают до старта проекта. Ответы помогут подготовить примеры для пилота и обсудить с ИТ-командой доступ к данным."
 		customFaqs={homeFaqs}
 	/>
-	{!isCityPage && (
 	<Blog
 		title="Статьи об автоматизации и разработке ИИ"
 		description="В блоге разбираем технологии и решения из практики. Статьи помогут разобраться, как работают агенты и какие вопросы задать разработчику перед внедрением."
 	/>
-	)}
 	<Cta homeOriginal formId={offerFormId}
 		subTitle="Свяжитесь с командой AiCRAFT"
 		title="Какую задачу вы хотите автоматизировать?"
 		description="Опишите одну операцию, которая отнимает время у команды. На первом разговоре обсудим, подходит ли задача для агента, и что можно проверить в пилоте."
 		formTitle="Расскажите о задаче"
 	/>
-	{cityText && !isCityPage && (
+	{cityText && (
 		<SeoBlock class="city-seo">
 			<Fragment set:html={cityText.body} />
 		</SeoBlock>
