@@ -1,35 +1,35 @@
 [
   {
     "relativePath": "AGENTS.md",
-    "summary": "Правила работы агента в репозитории: структура src, команды, обязательная сверка с docs/components.md перед вёрсткой и дозапись новых компонентов.",
+    "summary": "Правила работы в проекте: структура Astro 6 (pages, components, content, lib), команды npm, сверка с картой компонентов, SEO-сборка страниц через research-panel, регламент блог-постов, раздел курсов.",
     "role": "doc",
-    "contentHash": "e9675c8480f082d0d19e067bcbb434653df8e994d72a7fc115b65d9045734fc6",
+    "contentHash": "e200a760b0175d37c0dda59fb4826f27a34144abe730ae7602038e1f4a96e95b",
     "author": "agent",
-    "updatedAt": "2026-12-05T10:15:13.522Z"
+    "updatedAt": "2026-12-31T16:13:27.064Z"
   },
   {
     "relativePath": "CLAUDE.md",
-    "summary": "Инструкция для Claude по работе с проектом: сначала изучить package.json, конфиги и структуру src.",
+    "summary": "Инструкция для агента в проекте: знания только из project-memory, работа через MCP без CLI, голос агентства без «я», React-острова поверх Astro, проверка npm run build перед сдачей.",
     "role": "doc",
-    "contentHash": "eb323c9f22b5580f96d8af3b9e91ad8624f6fd42ddde329614af3f53c1d23a98",
+    "contentHash": "7ab01815b4bc6558bd7604ddbd7dbc39180274cb7068061d040f49f5099be7a0",
     "author": "agent",
-    "updatedAt": "2026-10-14T11:53:48.932Z"
+    "updatedAt": "2026-12-31T16:13:27.093Z"
   },
   {
     "relativePath": "Dockerfile",
-    "summary": "Сборка образа сайта; запуск через dist/server/entry.mjs.",
+    "summary": "Многоступенчатая сборка образа: prod-deps и build-deps по package.json, сборка astro с аргументом SITE_URL, рантайм с node_modules, dist и server.mjs; запуск node server.mjs на 4321.",
     "role": "config",
-    "contentHash": "ee66e8202884af0cd8c169a2d4a87e5ef9c84aed5626091e6c19b0cd3b32ce6d",
+    "contentHash": "0fee815b8267923678b863e42e15b3d6d1fee81e177320d33a9d36efdd0e8b02",
     "author": "agent",
-    "updatedAt": "2026-11-08T10:00:57.224Z"
+    "updatedAt": "2026-12-31T16:13:27.148Z"
   },
   {
     "relativePath": "README.md",
-    "summary": "Корень: сайт AICRAFT (w1do.ru) — Astro 6 SSR + React 19 + Redis. README описывает стек, /api/lead, чат, деплой, мультирегиональность и CMS W1DO.",
+    "summary": "README сайта AiCRAFT: стек, команды npm, обзор функциональности (формы, чат, SEO, мультирегиональность), серверный рендер Node и деплой через dist/server/entry.mjs.",
     "role": "doc",
-    "contentHash": "9cf5c9de68a62b989c39452ab002b0b5273bc404cff360eb53d83de7206fb39b",
+    "contentHash": "7b4e2e55eeb6545823f3b0c679f397da391b6195b7cf8726023a2478ed888bf3",
     "author": "agent",
-    "updatedAt": "2026-11-08T10:00:57.143Z"
+    "updatedAt": "2026-12-31T16:13:27.170Z"
   },
   {
     "relativePath": "SUMMARY.md",
@@ -41,19 +41,19 @@
   },
   {
     "relativePath": "astro.config.mjs",
-    "summary": "Конфиг Astro: output server + node adapter, SITE_URL проверка, env schema (LEADS_API_KEY, POLZA_AI, RAG_API, REDIS, TRUSTED_PROXY_HOPS), trailingSlash never, terser drop_console.",
+    "summary": "Конфиг Astro: site из SITE_URL с валидацией, SSR через @astrojs/node, React, env-схема серверных секретов (LEADS, POLZA_AI, RAG), vite: cssCodeSplit, terser, хешированные имена ассетов.",
     "role": "config",
-    "contentHash": "caae8b059b59a4c540da34d15f9b80bc6a5971b48f5e6534ebd6ba9f5e234517",
+    "contentHash": "f7bc33001ea3cd312c2072971ec8d7b6ba6619152427e459a911e4ef9559f307",
     "author": "agent",
-    "updatedAt": "2026-11-08T10:00:57.204Z"
+    "updatedAt": "2026-12-31T16:13:27.074Z"
   },
   {
     "relativePath": "docker-compose.yml",
-    "summary": "Compose: web (node entry.mjs) + redis (noeviction); секреты только через env-файл, не в репозиторий.",
+    "summary": "Compose-стек ai-agency: сервис web (сборка из Dockerfile, env: SITE_URL, LEADS, POLZA_AI, RAG, порт 127.0.0.1:4380) и redis:7 с паролем и noeviction, внешняя сеть dokploy-network.",
     "role": "config",
-    "contentHash": "586cdc6868297d3b1c2c60ecc7463c04db5bd66054733d9dd2fee10424f8b0d0",
+    "contentHash": "2731eac55efbae147716393015febb5f5f0c68a9afa0045ff7e7922f7789476e",
     "author": "agent",
-    "updatedAt": "2026-11-08T10:00:57.212Z"
+    "updatedAt": "2026-12-31T16:13:27.116Z"
   },
   {
     "relativePath": "docs/analytics-metrika.md",
@@ -73,19 +73,27 @@
   },
   {
     "relativePath": "docs/components.md",
-    "summary": "Карта всех 59 компонентов src/components: путь, назначение, пропсы, пример, статус. Источник правды для вёрстки; дополняется при создании компонента.",
+    "summary": "Карта всех компонентов src/components (75 шт.: 65 вне courses, 10 в courses): путь, статус, назначение, пропсы и пример; источник правды перед вёрсткой.",
     "role": "doc",
-    "contentHash": "0a439734c93d83e1fc04986d9609e55172293e25989153ddafbb2f34418e920d",
+    "contentHash": "b82472334749de4803355b69fda7faa70f28d9e255bfccc6a2f5f6a5eceb98cc",
     "author": "agent",
-    "updatedAt": "2026-12-05T10:15:13.510Z"
+    "updatedAt": "2026-12-31T16:16:02.298Z"
   },
   {
     "relativePath": "docs/content/ii-bot-avito.md",
-    "summary": "Статья про ИИ-бота для Авито (черновик CMS 106): H2-каркас, раздел ВК/MAX, таблица, FAQ; 2094 слова, ссылки только на существующие маршруты.",
+    "summary": "Эталонная статья «ИИ-бот для Авито»: SEO-шапка (ключ «ии бот авито», рубрика business-automation), H2-каркас с section-анкорами, FAQ, перенос сценария в ВК/MAX/Telegram.",
     "role": "doc",
-    "contentHash": "ef5be334273f24f6e64714e6910908718bea168dc301a781cc0109f26bd0989f",
+    "contentHash": "f17b7135038d3a559d621e10217a936c939d147dab6c259fbf66aa7472d179d0",
     "author": "agent",
-    "updatedAt": "2026-12-08T15:33:57.212Z"
+    "updatedAt": "2026-12-31T16:16:02.551Z"
+  },
+  {
+    "relativePath": "docs/content/parsing-dannyh.md",
+    "summary": "Эталонная статья «Парсинг данных»: SEO-шапка (ключ «парсинг данных», рубрика business-automation), разделы про виды, этапы, инструменты, выгрузку и интеграции.",
+    "role": "doc",
+    "contentHash": "9cba88be47979636f1b98afa74ea283f73be8ac287c5d01a447b42af8633dea2",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:16:03.500Z"
   },
   {
     "relativePath": "docs/content/razrabotchik-ii-agentov-blocks.md",
@@ -97,11 +105,11 @@
   },
   {
     "relativePath": "docs/courses.md",
-    "summary": "Memo раздела /courses: URL, хаб и SEO, страница курса, модель данных, коллекции CMS и поля курса, кеш каталога v3, подписка, API.",
+    "summary": "Технический memo раздела /courses: URL-структура, SEO хаба, страница курса, модель данных и коллекции CMS (course-categories, courses, course-lessons), подписка и ограничения.",
     "role": "doc",
-    "contentHash": "c59a90f4a1b651a8fbabca0cdc04bc28aadda2332881c9399fd70ba13eebc26e",
+    "contentHash": "b28fcfd870bb8e1b9be4102fe58aa6ae8a991a25a4f889f5ca76cdb80abea3f5",
     "author": "agent",
-    "updatedAt": "2026-12-07T00:06:39.756Z"
+    "updatedAt": "2026-12-31T16:16:04.508Z"
   },
   {
     "relativePath": "docs/legal-documents.md",
@@ -137,11 +145,11 @@
   },
   {
     "relativePath": "docs/seo-diagnostics-2026-12-09.md",
-    "summary": "Диагностика просадки после переобхода: 209 URL, 10 доказанных причин, реестр гипотез, план P0/P1/P2, метрики 7/14/28 день",
+    "summary": "Диагностика SEO-просадки w1do.ru после переобхода (задача #51): данные Вебмастера и обхода 209 URL, причины, фиксы P0/P1 (коммиты a449b43, 2e5b017), переобход 99 URL.",
     "role": "doc",
-    "contentHash": "a32efbbddb361ba77f25a8ca107561b62fca4c60b6657c716da97fbdadba12d6",
+    "contentHash": "7095eefc736f95462a08861f1b4c4193efd0d055126ce29f6220948496234e26",
     "author": "agent",
-    "updatedAt": "2026-12-09T13:15:16.300Z"
+    "updatedAt": "2026-12-31T16:16:04.663Z"
   },
   {
     "relativePath": "docs/seo-rebuild-ai-developer.md",
@@ -168,6 +176,110 @@
     "updatedAt": "2026-12-05T18:21:57.886Z"
   },
   {
+    "relativePath": "docs/seo/audit-2026-12-07.md",
+    "summary": "Повторный SEO-аудит w1do.ru от 07.12: 207 URL из объединённых sitemap, метрики «до/после» против baseline 05.12, разбор проблем текстов, рубрик и перелинковки.",
+    "role": "doc",
+    "contentHash": "38646778007a420a31a2814237abaae1392bfce5ef95099e54be2627b0f3577f",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:16:04.705Z"
+  },
+  {
+    "relativePath": "docs/seo/briefs/ai-agent-development.md",
+    "summary": "Бриф услуги /services/ai-solution-architecture/ai-agent-development по прогону 187: ключ «разработка ии агентов» (1 794, commercial), топ-10 выдачи с шумом «Футура», объём и структура страницы.",
+    "role": "doc",
+    "contentHash": "19835dcaaf4b424df2aa4cd1edd9180be43993376940f1111f4c96a83adaeed0",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:17:52.246Z"
+  },
+  {
+    "relativePath": "docs/seo/briefs/ai-assistants-chatbots.md",
+    "summary": "Бриф услуги /services/ai-assistants-chatbots по прогону 186: ключ «ии ассистент» (41 067), навигационный кластер переведён в commercial-страницу, объём 1800 слов, второстепенные ключи и структура.",
+    "role": "doc",
+    "contentHash": "04c1946b2176d4451cf156589d7687ab9ceb31f12da6e5b73f5aa3b2629422bf",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:17:52.270Z"
+  },
+  {
+    "relativePath": "docs/seo/briefs/ai-data-scraping.md",
+    "summary": "Бриф услуги /services/ai-data-scraping по прогону 194 (замена пустого прогона «ии бот авито»): ключ «парсинг данных», интент informational, объём, хвосты и структура service-страницы.",
+    "role": "doc",
+    "contentHash": "113832e551242eeec5ebfc141365ab569fefa51f966ec862ec470d2ff56356ec",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:17:52.297Z"
+  },
+  {
+    "relativePath": "docs/seo/briefs/ai-integration.md",
+    "summary": "Бриф услуги /services/ai-integration по прогону 193: ключ «ии компании» (12 892, commercial, миллионники кластера отброшены), объём 1800 слов, второстепенные ключи, хвосты и структура.",
+    "role": "doc",
+    "contentHash": "31b951ce0814b8f890a3be6588d519d432cab101e3033cd39f51a830a7c40953",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:17:52.322Z"
+  },
+  {
+    "relativePath": "docs/seo/briefs/ai-marketing-content.md",
+    "summary": "Бриф услуги /services/ai-marketing-content по прогону 196: ключ «ии контент» (16 263), интент informational при service-странице, объём 2800 слов с образовательным блоком, хвосты и структура.",
+    "role": "doc",
+    "contentHash": "fc02e2060b0100f56accc1762a181bf93b5c0497a4e7a14572e0de888c4fa27d",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:17:52.345Z"
+  },
+  {
+    "relativePath": "docs/seo/briefs/ai-training.md",
+    "summary": "Бриф услуги /services/ai-training по прогону 195: ключ «обучение ии» (43 974, commercial), объём 2800 слов — 3 программы в таблице, техблок ML, цены.",
+    "role": "doc",
+    "contentHash": "0103875fbbc1994619894c18e4fcb8718f4ffe3d306e877f35084e18e85e7b1c",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:18:11.392Z"
+  },
+  {
+    "relativePath": "docs/seo/briefs/chatbot-ii.md",
+    "summary": "Бриф услуги /services/ai-assistants-chatbots по прогону 189: ключ «ии бот» (110 780), выдача продуктовая без страниц-услуг, свободный спрос 0, интент, объём и структура service-страницы.",
+    "role": "doc",
+    "contentHash": "6152abf5c1811a322e0ebb4a3edba9c655c5eac0452cad811ac491e879d25983",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:17:52.377Z"
+  },
+  {
+    "relativePath": "docs/seo/briefs/ii-v-medicine.md",
+    "summary": "Бриф статьи «ии в медицине» по прогону 190: медицинское ядро кластера ≈13 116, интент informational, page_type article, информационная выдача без коммерческих страниц, структура лонгрида.",
+    "role": "doc",
+    "contentHash": "7a9b9f63a33bae84af2b67b43bdfd72431800d6c95e5a209b6347ff568222caf",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:17:52.528Z"
+  },
+  {
+    "relativePath": "docs/seo/briefs/rag-system-architecture.md",
+    "summary": "Бриф услуги /services/ai-solution-architecture/rag-system-architecture по прогону 192: ключ «rag» (40 332, commercial), объём 1960 слов, хвосты и структура service-страницы.",
+    "role": "doc",
+    "contentHash": "f35eb70b96d3f56ad7a774126cb1a024d2fe66aba2abb21df81ae1230c539294",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:18:11.402Z"
+  },
+  {
+    "relativePath": "docs/seo/briefs/vnedrenie-ai-service.md",
+    "summary": "Бриф услуги /services/ai-integration по прогону 188 «внедрение ии»: кластер cluster-16 (21 911, commercial), выдача с 4 сервисными страницами и ликбезом, объём, хвосты и структура страницы.",
+    "role": "doc",
+    "contentHash": "ecb2871f4cf8580a180477418e0a8c3dbf9d4ed91374b4478b090f921206296b",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:17:52.587Z"
+  },
+  {
+    "relativePath": "docs/seo/city-texts.md",
+    "summary": "Регламент текстов городов: коллекция CMS city-texts (city, lead, body, faq), правила включения города в sitemap и таблица источников фактов по отраслям для каждого города.",
+    "role": "doc",
+    "contentHash": "4b251f4436b848ec9392a0d0c20ce26032e6e8995b06037235ae8096b7ceacea",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:16:04.748Z"
+  },
+  {
+    "relativePath": "docs/seo/cms-seo-inventory-2026-12-07.md",
+    "summary": "Инвентаризация SEO-полей CMS W1DO на 07.12: покрытие title/description/keywords/og/json_ld у 45 постов, 5 страниц, 7 категорий, 21 города и 90 записей services (только чтение cms-string).",
+    "role": "doc",
+    "contentHash": "49c3dd8b3b61df3160bca38a5900eb0ef5709275659617917b6f8b960de238ff",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:16:04.806Z"
+  },
+  {
     "relativePath": "docs/seo/cover-catalog.md",
     "summary": "Каталог обложек блога: стиль isometric Stroke/Titled, 29 slug с media_id, локальными svg+jpg и темами, порядок добавления обложки через assets_search/media_import.",
     "role": "doc",
@@ -177,27 +289,35 @@
   },
   {
     "relativePath": "docs/seo/hourly-posts-playbook.md",
-    "summary": "Операционный плейбук часовой публикации SEO-постов w1do.ru: выбор кластера, каркас, SEO, FAQ section-faq, blocks, пайплайн publish, антидубли, state-файл.",
+    "summary": "Операционный плейбук часовой публикации постов w1do.ru: расписание W1DO(Посты), выбор темы по ступеням спроса, каркас и SEO статьи, FAQ, публикация через cms-string и отчёт.",
     "role": "doc",
-    "contentHash": "175e7e3e1bb5059db4cac63e29800cdee953ab5285810e3023638ab8f4167048",
+    "contentHash": "75e55ba831349a33fbccd7c3b0860105176ad55f91e504436fd13418a9d28628",
     "author": "agent",
-    "updatedAt": "2026-12-08T15:45:31.371Z"
+    "updatedAt": "2026-12-31T16:16:04.980Z"
   },
   {
     "relativePath": "docs/seo/hourly-posts-state.json",
-    "summary": "Состояние часовой публикации: covered (посты 105, 107) и queue из 5 тем с брифом, объёмом и категорией; обновляется каждый час.",
-    "role": "doc",
-    "contentHash": "a503a0c615d937272aebc27cf45b767ac21ff809a42ebf06a754e260589ac325",
+    "summary": "State-файл часовой публикации: last_run_at, covered с постами (id, slug, кластер, категория, обложка) и очередь тем; защита от дублей между запусками.",
+    "role": "other",
+    "contentHash": "b01db4ea42ae39c860ad8c105b3b334c7edf1f385585394712f2e7023b161376",
     "author": "agent",
-    "updatedAt": "2026-12-08T15:45:45.980Z"
+    "updatedAt": "2026-12-31T16:16:05.020Z"
   },
   {
     "relativePath": "docs/seo/report-2026-12-05.md",
-    "summary": "Причины низкого трафика w1do.ru: сайт переписан за две недели, 4 запроса вне топ-10, спрос и свободный спрос, вес страниц без сжатия, каннибализация, устаревший индекс Яндекса, план.",
+    "summary": "Отчёт о трафике w1do.ru от 05.12: топ-10 нет по 4 запросам, позиции 5–10 по «цена ии»/«ai услуги», причины — переезд бренда, вес страниц, отсутствие карточки, каннибализация.",
     "role": "doc",
-    "contentHash": "5aa67a590e49bca437386085f7856297f3157b66b949e8696a55ce34905382ca",
+    "contentHash": "ecf4536706299121c7d165611cf22b11def23a16c5dd57fc97c915a55cd3aecd",
     "author": "agent",
-    "updatedAt": "2026-12-05T18:37:45.911Z"
+    "updatedAt": "2026-12-31T16:16:05.052Z"
+  },
+  {
+    "relativePath": "docs/seo/research-coverage-2026-12-07.md",
+    "summary": "Сводка спроса × покрытия по прогонам research-panel (49 прогонов, новые не запускались): кластеры с объёмом, наши позиции и выводы по каждому запросу, свободный спрос.",
+    "role": "doc",
+    "contentHash": "ecf2216f1d8a0c4af78eb48f07b65a3722f2c82cddc486431dff62f7f7fc647f",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:16:05.083Z"
   },
   {
     "relativePath": "docs/seo/seo-backlog-2026-12-07.md",
@@ -206,6 +326,14 @@
     "contentHash": "eb5a36158256c0d8e08ef97869afaf466d389ee5cbd504198eed0067deff5e8f",
     "author": "agent",
     "updatedAt": "2026-12-07T17:12:26.766Z"
+  },
+  {
+    "relativePath": "docs/seo/services-text-audit-2026-12-07.md",
+    "summary": "Аудит 90 записей коллекции services в CMS: объёмы body_html, пустые H2, артефакты (разработчик_ии, первое лицо), непроверяемые цифры; CMS не изменялась.",
+    "role": "doc",
+    "contentHash": "c507cc66c56304a352417a5a42aee2dab52f2fb9e9e0f26ba12f491c74c273d5",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:16:05.116Z"
   },
   {
     "relativePath": "docs/ui-components.md",
@@ -230,6 +358,14 @@
     "contentHash": "5eb9b7eb6c9d310a4505bba1d54897e32cb18dc4850fc4b777142a3018fb94a8",
     "author": "agent",
     "updatedAt": "2026-11-08T10:00:57.174Z"
+  },
+  {
+    "relativePath": "openspec/changes/add-ai-chat-page/.openspec.yaml",
+    "summary": "Метаданные изменения add-ai-chat-page: schema spec-driven, создано 2026-10-14.",
+    "role": "config",
+    "contentHash": "cd54fe01555559ffd5cf6f7f1d1b06209492e5ba9147cdc3800201c09e2291d0",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:19:58.069Z"
   },
   {
     "relativePath": "openspec/changes/add-ai-chat-page/design.md",
@@ -257,11 +393,19 @@
   },
   {
     "relativePath": "openspec/changes/add-ai-chat-page/tasks.md",
-    "summary": "Статус задач ИИ-чата /chat: код и сборка готовы; T1, T9, браузер не прогнаны; исправление 7.x после эскалации; чек-лист выкладки.",
+    "summary": "Статус задач ИИ-чата /chat: конфиг, серверный слой и клиент готовы; T1 и T9 прогнаны с настоящим ключом; остались .env и браузерная проверка — человеку.",
     "role": "doc",
-    "contentHash": "e3bda6dc0e7dbc233b349047259420508b16a5d89d6e49330aff8a145545a570",
+    "contentHash": "5b16bd6cc84cf23db5cc87941668801442194810aba420b6c99b82091794c713",
     "author": "agent",
-    "updatedAt": "2026-10-14T13:24:44.413Z"
+    "updatedAt": "2026-12-31T16:19:58.091Z"
+  },
+  {
+    "relativePath": "openspec/changes/add-chat-lead-widget/.openspec.yaml",
+    "summary": "Метаданные изменения add-chat-lead-widget: schema spec-driven, создано 2026-10-14.",
+    "role": "config",
+    "contentHash": "cd54fe01555559ffd5cf6f7f1d1b06209492e5ba9147cdc3800201c09e2291d0",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:19:58.120Z"
   },
   {
     "relativePath": "openspec/changes/add-chat-lead-widget/design.md",
@@ -289,19 +433,27 @@
   },
   {
     "relativePath": "openspec/changes/add-chat-lead-widget/tasks.md",
-    "summary": "Чек-лист виджета заявок: реализация, Redis, проверки, выкладка и раздел 11 с исправлениями после security review.",
+    "summary": "Чек-лист виджета заявок: submit-lead, Redis-хранилище чата, chat-lead API, ChatWidget/ChatLeadCard, лимиты и тесты; разделы проверок и выкладки.",
     "role": "doc",
-    "contentHash": "5f6098e593d8f14ee43579af2902a0d45c1d9559a5db1a2accb78aad06f67077",
+    "contentHash": "72ed4f73ee2b6917321ce677dd77b00380b1cb7df6033b20ce002039769ab8dd",
     "author": "agent",
-    "updatedAt": "2026-10-14T14:21:27.455Z"
+    "updatedAt": "2026-12-31T16:19:58.148Z"
   },
   {
     "relativePath": "openspec/changes/add-home-media-resources/proposal.md",
-    "summary": "Изменение add-home-media-resources: блок MediaResources на главной (TG-чат, YouTube и др.), контент в src/lib/media-resources.ts.",
+    "summary": "Предложение: блок MediaResources на главной между About и Services — карточки-ссылки на YouTube, TG-канал и чат «ИТ-ИИшница», разметка 1:1 с Awards, иконки из MCP assets.",
     "role": "doc",
-    "contentHash": "4236af3b71f98da0cad35e0993fa85ee3d94a862b8ef05bde18d9f69ae4b7c29",
+    "contentHash": "eea69acc0f8629f41debc4be976d29a27f123235fc851b6c51c058b241904021",
     "author": "agent",
-    "updatedAt": "2026-11-08T10:01:13.289Z"
+    "updatedAt": "2026-12-31T16:19:58.179Z"
+  },
+  {
+    "relativePath": "openspec/changes/add-platform-leads-api/.openspec.yaml",
+    "summary": "Метаданные изменения add-platform-leads-api: schema spec-driven, создано 2026-09-02.",
+    "role": "config",
+    "contentHash": "0f57d5a958ae5cc6cd1484325810d733a1ab1a162d2f257b3adcc87769990a3a",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:19:58.204Z"
   },
   {
     "relativePath": "openspec/changes/add-platform-leads-api/design.md",
@@ -336,36 +488,380 @@
     "updatedAt": "2026-10-14T11:55:02.511Z"
   },
   {
-    "relativePath": "openspec/changes/seo-rewrite-services-and-posts/design.md",
-    "summary": "Дизайн change seo-rewrite: карта «кластер → страница», стандарт текста, где живёт SEO в CMS (body_html/body, seo.*), SEO-контур всех сущностей и что требует кода (только lastmod услуг).",
+    "relativePath": "openspec/changes/audit-refaktoring-i-seo-optimizatsiia-proekta-w1do-na-astra-9/design.md",
+    "summary": "Дизайн задачи #9: рефакторинг структуры (единый каталог components, удаление мусора) и SEO-аудит всех страниц через KeySo/SERP API; URL и маршруты не меняются.",
     "role": "doc",
-    "contentHash": "4815a2dec4fe024b9f7d338dbe07749fda084f982c04adceb775a9da21a6c0d0",
+    "contentHash": "fc7a3201492b855c8cdc0c5d2962b920161d6b2de88e2676a35ca74634e1f96f",
     "author": "agent",
-    "updatedAt": "2026-12-07T13:10:45.777Z"
+    "updatedAt": "2026-12-31T16:19:58.230Z"
+  },
+  {
+    "relativePath": "openspec/changes/audit-refaktoring-i-seo-optimizatsiia-proekta-w1do-na-astra-9/proposal.md",
+    "summary": "Предложение задачи #9: аудит страниц W1DO на Astra.js, вынос компонентов, сбор семантики конкурентов в CSV, отчёты по страницам и немедленное внедрение правок.",
+    "role": "doc",
+    "contentHash": "1dc36336996f91b22b0dc88e6528fd2c43bc429ce668cedfa225118645271e92",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:19:58.259Z"
+  },
+  {
+    "relativePath": "openspec/changes/audit-refaktoring-i-seo-optimizatsiia-proekta-w1do-na-astra-9/specs/seo-audit-refactor/spec.md",
+    "summary": "Спека seo-audit-refactor: единая структура компонентов, сохранение URL и маршрутов, сбор семантики через KeySo/SERP API в CSV, отчёты и внедрение без AI-слопа.",
+    "role": "doc",
+    "contentHash": "62ecdcfa3d78eeccf76436f2a34f4836449b60f8e8e70a6422aa47e2a476fc3d",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:19:58.314Z"
+  },
+  {
+    "relativePath": "openspec/changes/audit-refaktoring-i-seo-optimizatsiia-proekta-w1do-na-astra-9/task.md",
+    "summary": "Карточка задачи #9 «Аудит, рефакторинг и SEO-оптимизация W1DO»: статус ready, трекер localhost:8080; описание пусто.",
+    "role": "doc",
+    "contentHash": "e52c2e03020871d34bb0b269d2c33db59add7fd5ef98d2cb6a22f1836d9e12c5",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:19:58.708Z"
+  },
+  {
+    "relativePath": "openspec/changes/audit-refaktoring-i-seo-optimizatsiia-proekta-w1do-na-astra-9/tasks.md",
+    "summary": "Набор задач #9: baseline и инвентаризация, рефакторинг структуры, сбор семантики в CSV, отчёты по страницам, внедрение ключей, AGENTS.md и SKILL.md; все пункты открыты.",
+    "role": "doc",
+    "contentHash": "c4d677a236d2c32ecb497eb6cc4bee3c0d857be58c93a77cba5ce4ea80b4dd32",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:19:58.730Z"
+  },
+  {
+    "relativePath": "openspec/changes/diagnostika-seo-prosadki-w1do-posle-pereobkhoda-ves-sait-otc-51/design.md",
+    "summary": "Дизайн диагностики просадки (задача #51): единая таблица ~175 URL, доказанные причины, приоритизированные фиксы P0/P1/P2; данные из Вебмастера, SC и логов.",
+    "role": "doc",
+    "contentHash": "a675cd9d4b43aacd3dca69e0838bb852a92726d07bedf320cbcf2a39cccf766c",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:19:58.754Z"
+  },
+  {
+    "relativePath": "openspec/changes/diagnostika-seo-prosadki-w1do-posle-pereobkhoda-ves-sait-otc-51/proposal.md",
+    "summary": "Предложение диагностики просадки #51: сквозная проверка ~175 URL (индексация, sitemap, robots, canonical, дубли, перелинковка), отчёт и безопасные P0-фиксы; URL не меняются.",
+    "role": "doc",
+    "contentHash": "c39726698e6654ee394d7371efda75d9dfae269d0778d5bb12cf4822c9d35454",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:22:00.873Z"
+  },
+  {
+    "relativePath": "openspec/changes/diagnostika-seo-prosadki-w1do-posle-pereobkhoda-ves-sait-otc-51/specs/seo-indexing-diagnostics/spec.md",
+    "summary": "Спека seo-indexing-diagnostics: единая таблица всех URL, реестр причин с доказательствами, разделение «доказано/гипотеза», план фиксов P0/P1/P2 и метрики контроля.",
+    "role": "doc",
+    "contentHash": "d372f32fa9bec9fd34de03e98d924287b3f76cf7c0f491ff185859bf57d58776",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:22:00.904Z"
+  },
+  {
+    "relativePath": "openspec/changes/diagnostika-seo-prosadki-w1do-posle-pereobkhoda-ves-sait-otc-51/task.md",
+    "summary": "Карточка задачи #51 «Диагностика SEO-просадки W1DO после переобхода»: статус ready, трекер localhost:8080; описание пусто.",
+    "role": "doc",
+    "contentHash": "346cf7867001d164e2c1d22a3b879ff7fef080185c99f9eceec46cdb763a6e2d",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:22:00.936Z"
+  },
+  {
+    "relativePath": "openspec/changes/diagnostika-seo-prosadki-w1do-posle-pereobkhoda-ves-sait-otc-51/tasks.md",
+    "summary": "Задачи #51: базовая линия и доступы, инвентаризация URL из трёх источников, проверка обхода, дубли, перелинковка, отчёт, P0-фиксы с раскаткой после выборки; пункты открыты.",
+    "role": "doc",
+    "contentHash": "d7c22b07d9ca771c13d8a837971fb3b8e0e1068c9948d16f95e8aacd4927a4f1",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:22:00.968Z"
+  },
+  {
+    "relativePath": "openspec/changes/home-seo-landing/.openspec.yaml",
+    "summary": "Метаданные изменения home-seo-landing: schema spec-driven, создано 2026-10-14.",
+    "role": "config",
+    "contentHash": "cd54fe01555559ffd5cf6f7f1d1b06209492e5ba9147cdc3800201c09e2291d0",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:22:01.002Z"
+  },
+  {
+    "relativePath": "openspec/changes/home-seo-landing/copy.md",
+    "summary": "Финальные тексты главной / под ключ «ии агенты для бизнеса»: SEO-мета, Hero с фактами, H2-блоки, FAQ; голос команды AiCRAFT, факты без источника помечены [НУЖНЫ ДАННЫЕ].",
+    "role": "doc",
+    "contentHash": "19f07cb4a188ede1c6afbc52cc018564f7848cab8a51a9d08e801835df264be1",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:22:01.037Z"
+  },
+  {
+    "relativePath": "openspec/changes/home-seo-landing/proposal.md",
+    "summary": "Предложение home-seo-landing: главная / под «ии агенты для бизнеса» из copy.md; порядок секций, pageSeo, FAQ из HOME_ORIGINAL_FAQS, очистка брендинга W1DO в JSON-LD.",
+    "role": "doc",
+    "contentHash": "f3bee57453f1434b21864163de85c445c4d9e45d6840938c9b5a318113e847a3",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:22:01.070Z"
+  },
+  {
+    "relativePath": "openspec/changes/home-seo-landing/tasks.md",
+    "summary": "Задачи home-seo-landing: FAQ 19 вопросов, title/H1 готовы, JSON-LD очищен через brandStructuredData, Segments переопределён props; остались [НУЖНЫ ДАННЫЕ] и визуальные проверки владельца.",
+    "role": "doc",
+    "contentHash": "8287818cbe8751a69b8b02d27703cb428952276e4f1bfe944782c9ee572e9098",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:22:23.008Z"
+  },
+  {
+    "relativePath": "openspec/changes/komponent-partnerskogo-bloka-virtualnykh-kart-wanth-to-pay-s-14/design.md",
+    "summary": "Дизайн #14: партнёрский баннер WANTH TO PAY — сетка 4 карт (Easy/Smart/Gift/Prepaid), промокод W1DO с копированием, CTA в Telegram-бот, фича-флаг PARTNER_BLOCK_ENABLED.",
+    "role": "doc",
+    "contentHash": "7f6f0fc003eb0dfd50e46b12996db31f1dbdcb74f389d50644d45bc302689720",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:22:01.104Z"
+  },
+  {
+    "relativePath": "openspec/changes/komponent-partnerskogo-bloka-virtualnykh-kart-wanth-to-pay-s-14/proposal.md",
+    "summary": "Предложение #14: партнёрский блок карт WANTH TO PAY с промокодом W1DO (−30% на 6 покупок) и SEO-текстом на семантике research-panel; внедрение на главной, /ai-agents, /pricing.",
+    "role": "doc",
+    "contentHash": "e55811cb83e0fe1e4fc0320092f623657d5c9dea54de0b5853c0786234a991b1",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:22:01.150Z"
+  },
+  {
+    "relativePath": "openspec/changes/komponent-partnerskogo-bloka-virtualnykh-kart-wanth-to-pay-s-14/specs/partner-cards-block/spec.md",
+    "summary": "Спека partner-cards-block: фича-флаг PARTNER_BLOCK_ENABLED, сетка 4 карт с приоритетом Smart (бейдж «Хит», анимированный бордер), промокод с копированием, CTA и SEO-текст.",
+    "role": "doc",
+    "contentHash": "7ee6eea02743176774c96f961026a51f728875903f5c802a440d5dfe3ea2a5e2",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:22:01.177Z"
+  },
+  {
+    "relativePath": "openspec/changes/komponent-partnerskogo-bloka-virtualnykh-kart-wanth-to-pay-s-14/task.md",
+    "summary": "Карточка задачи #14 «Партнёрский блок виртуальных карт WANTH TO PAY с промокодом W1DO»: статус ready, трекер localhost:8080; описание пусто.",
+    "role": "doc",
+    "contentHash": "a67956dba1459da532713f817df9411662a95d48eb90b1ef301deafef468e1ff",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:22:01.273Z"
+  },
+  {
+    "relativePath": "openspec/changes/komponent-partnerskogo-bloka-virtualnykh-kart-wanth-to-pay-s-14/tasks.md",
+    "summary": "Задачи #14: семантика из research-panel, каркас блока на главной, /ai-agents и /pricing, сетка 4/2/1, бейдж «Хит», промокод с копированием, фича-флаг; пункты закрыты.",
+    "role": "doc",
+    "contentHash": "99d68ae7c7cc3c252148a52b0812eef034f2ae426aa831df50514c227b40dd25",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:23:39.195Z"
+  },
+  {
+    "relativePath": "openspec/changes/make-site-selling/.openspec.yaml",
+    "summary": "Метаданные изменения make-site-selling: schema spec-driven, создано 2026-11-19.",
+    "role": "config",
+    "contentHash": "4c809c0a23df2b5d2324425b77ae5ff9b6d93d0a0f8c42e9dc20695839cf2478",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:23:39.350Z"
+  },
+  {
+    "relativePath": "openspec/changes/make-site-selling/design.md",
+    "summary": "Дизайн make-site-selling: аудит 2026-11-19 — сайт технически в порядке, но не продаёт; четыре волны: оффер, воронка, бренд, мобильность; ограничения CMS и шаблона.",
+    "role": "doc",
+    "contentHash": "7da161b4147e79de388c0d792b9d074049dd5defec5ce82046fde856fd9c52e5",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:23:39.503Z"
+  },
+  {
+    "relativePath": "openspec/changes/make-site-selling/proposal.md",
+    "summary": "Предложение: aicraft.agency не продаёт — автопопап чата, нет формы на главной, цены в 4 местах, раздвоенный бренд; меняем оффер, пути заявки, квалификацию, доверие и скорость.",
+    "role": "doc",
+    "contentHash": "19619c4094fe58bc01b9ad2c16d4a73f5d702ae026a2d344bc6ac9b7a7e2eb70",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:23:39.649Z"
+  },
+  {
+    "relativePath": "openspec/changes/make-site-selling/qa-local.md",
+    "summary": "Локальная проверка 19–20.11.2026: astro dev с mock CMS, Playwright 320/390/1440 px; 301, калькулятор, UTM, форма, мобильное меню — ОК; исправлено 5 дефектов; CWV не мерились.",
+    "role": "doc",
+    "contentHash": "c89c95b5381549ba2a20988beea9d11ee3819c41b052cf8a859ae3e233bafc6f",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:23:39.845Z"
+  },
+  {
+    "relativePath": "openspec/changes/make-site-selling/specs/brand-consistency/spec.md",
+    "summary": "Спека brand-consistency: единое имя AiCRAFT.AGENCY в title, JSON-LD, шапке и футере; голос агентства во множественном числе; контакты на домене бренда, старые — редиректом.",
+    "role": "doc",
+    "contentHash": "f5e6c6503926969b44e25eeb196d5f2fd3623549e05fea8ef634cad86528028d",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:23:39.993Z"
+  },
+  {
+    "relativePath": "openspec/changes/make-site-selling/specs/lead-capture/spec.md",
+    "summary": "Спека lead-capture: форма до 3 полей на главной без чата, чат открывается только по действию и ≤70% viewport, квалификация калькулятором, цели в Метрике.",
+    "role": "doc",
+    "contentHash": "dff023ee0c716f3aa559530eb75f83e0af504a354f5c4b7e6d996f53eaadc01f",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:23:40.151Z"
+  },
+  {
+    "relativePath": "openspec/changes/make-site-selling/specs/mobile-and-performance/spec.md",
+    "summary": "Спека mobile-and-performance: без горизонтального скролла на 360–430px, бюджеты LCP ≤2,5 с, CLS ≤0,1, INP ≤200 мс на production-сборке.",
+    "role": "doc",
+    "contentHash": "5df87831a516b950dec5405c570cfe2183b7308f1aba5de971a4052e712884cd",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:23:41.469Z"
+  },
+  {
+    "relativePath": "openspec/changes/make-site-selling/specs/pricing-transparency/spec.md",
+    "summary": "Спека pricing-transparency: один источник цен на всех страницах, единая сетка 3–4 пакетов с ценами «от» и вилками, без смешения единиц измерения.",
+    "role": "doc",
+    "contentHash": "2b9a4639e648b3a8c8c5519d182a43dc300a0aa72858fb10961368e818bdef5e",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:23:41.571Z"
+  },
+  {
+    "relativePath": "openspec/changes/make-site-selling/specs/seo-architecture/spec.md",
+    "summary": "Спека seo-architecture: единая иерархия услуг, дубли под 301 и только канонический URL в sitemap, городские версии с уникальным содержанием или noindex.",
+    "role": "doc",
+    "contentHash": "9a9bb93635a0dd92898f53bc84ddbc0a1e45b98b9fed16680beb8acee7e5ea86",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:23:41.667Z"
+  },
+  {
+    "relativePath": "openspec/changes/make-site-selling/specs/site-offer/spec.md",
+    "summary": "Спека site-offer: H1 первого экрана — результат и сегмент, не профессия; два действия (форма + кейсы/цены); посадочная услуга по единой структуре.",
+    "role": "doc",
+    "contentHash": "a749f65b3999a3383073c747b7f9e41d0c6e3edeeb89de01d299e160b8e9e4c5",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:23:41.712Z"
+  },
+  {
+    "relativePath": "openspec/changes/make-site-selling/specs/trust-and-proof/spec.md",
+    "summary": "Спека trust-and-proof: кейс обязан иметь метрику до/после, срок и отрасль; отзыв — имя, роль, компанию, дату и ссылку на источник; без источников не публикуются.",
+    "role": "doc",
+    "contentHash": "bfef8fa050bd6b2c9b4108b032bb04da91e2665736a90636977ac2feba391320",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:23:41.800Z"
+  },
+  {
+    "relativePath": "openspec/changes/make-site-selling/tasks.md",
+    "summary": "Задачи make-site-selling: baseline и цели Метрики, Lighthouse, снятие автопопапа и bottom sheet чата, оффер, цены из одного источника; часть пунктов закрыта.",
+    "role": "doc",
+    "contentHash": "8b7bb1cb7c9faefaba5c497c9ce28faa83af04adf2513d51352d6d8eb5c7e6d6",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:26:57.465Z"
+  },
+  {
+    "relativePath": "openspec/changes/perepisat-agents-md-i-sozdat-docs-components-md-s-kartoi-kom-15/design.md",
+    "summary": "Дизайн #15: карта компонентов docs/components.md как источник правды, короткий блок правил в AGENTS.md, статусы по импортам; изменение только документационное, код не трогается.",
+    "role": "doc",
+    "contentHash": "2830d102174a23e4d30fa7906285dcac8328d67615e8882fdab024304eb508c2",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:26:57.502Z"
+  },
+  {
+    "relativePath": "openspec/changes/perepisat-agents-md-i-sozdat-docs-components-md-s-kartoi-kom-15/proposal.md",
+    "summary": "Предложение #15: агент выдумывает компоненты вместо переиспользования; создаём docs/components.md (путь, назначение, пропсы, пример, статус) и правила в AGENTS.md; код не меняется.",
+    "role": "doc",
+    "contentHash": "da18b248a5f0dd891d0d68ade883097ace2ab6fb0df2c5f9f34c3f416865b0a2",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:27:28.683Z"
+  },
+  {
+    "relativePath": "openspec/changes/perepisat-agents-md-i-sozdat-docs-components-md-s-kartoi-kom-15/specs/component-catalog/spec.md",
+    "summary": "Спека component-catalog: карта описывает каждый компонент с путём, пропсами, примером и статусом; сверка с картой до вёрстки обязательна, новый компонент — только при отсутствии подходящего.",
+    "role": "doc",
+    "contentHash": "d7c33628df95e5b670b31047fd45d49d3982ed2fb2ae59e5969d04cb7350531c",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:26:57.556Z"
+  },
+  {
+    "relativePath": "openspec/changes/perepisat-agents-md-i-sozdat-docs-components-md-s-kartoi-kom-15/task.md",
+    "summary": "Карточка задачи #15 «Переписать AGENTS.md и создать docs/components.md с картой компонентов»: статус ready, проект W1DO, трекер localhost:8080.",
+    "role": "doc",
+    "contentHash": "51cb94ef8714431d12277ca883f430a56a1148754763420a823e289e022c2b57",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:26:57.587Z"
+  },
+  {
+    "relativePath": "openspec/changes/perepisat-agents-md-i-sozdat-docs-components-md-s-kartoi-kom-15/tasks.md",
+    "summary": "Задачи #15: инвентаризация компонентов со статусами по импортам, карта docs/components.md (59 записей), правила в AGENTS.md, проверка покрытия; сверка с #14 и пробный прогон открыты.",
+    "role": "doc",
+    "contentHash": "be7e2cfd670f1d8ce330489f3fa331e6569be5a27c9e1c34deb94a44b23bf36b",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:26:57.615Z"
+  },
+  {
+    "relativePath": "openspec/changes/seo-rewrite-services-and-posts/.openspec.yaml",
+    "summary": "Метаданные изменения seo-rewrite-services-and-posts: schema spec-driven, создано 2026-12-07.",
+    "role": "config",
+    "contentHash": "c9658ff01ea200222055d94243e573d3c74ea9e8b35ad3ebedd3d4b8bf61e7b5",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:26:57.648Z"
+  },
+  {
+    "relativePath": "openspec/changes/seo-rewrite-services-and-posts/design.md",
+    "summary": "Дизайн SEO-рерайта: правки сущностей CMS, репо — только лендинги, lastmod и канон цен; приоритет — балл слабости W1–W6 из аудита и кэша ключей; карта «кластер → страница».",
+    "role": "doc",
+    "contentHash": "6b901075e7716c0720d7b6df565e40ed3e1704f95aa579703396ac94c85d5383",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:26:57.674Z"
   },
   {
     "relativePath": "openspec/changes/seo-rewrite-services-and-posts/execution-log.md",
-    "summary": "Журнал change: §1–10 работы по контуру CMS, §11 замер повторного аудита 07.12 до/после, закрытые хвосты и остаток.",
+    "summary": "Журнал SEO-рерайта на 07.12.2026: посты блога 45 из 45 с SEO-полями, услуги, код (lastmod, robots, канон цен), аудит 07.12; правки только черновиком, публикация — отдельным действием.",
     "role": "doc",
-    "contentHash": "d806a4bea4fce7e348478d3007f1dbe287a6e0c54666c610168598e3a3284c48",
+    "contentHash": "59e9fb3c8c1655598b5926dc8a627f3a1a1734b4e1f9950f75c0e04696c75b08",
     "author": "agent",
-    "updatedAt": "2026-12-07T17:12:21.412Z"
+    "updatedAt": "2026-12-31T16:26:57.701Z"
   },
   {
     "relativePath": "openspec/changes/seo-rewrite-services-and-posts/proposal.md",
-    "summary": "OpenSpec proposal SEO-рерайта услуг и блога: цели, non-goals (запрет переименований URL), инвариант адресов (цель 10), факт 301 ai-process-audit → /consultation/ai-audit.",
+    "summary": "Предложение SEO-рерайта: сайт индексируется, но не отвечает на коммерческий спрос (одна позиция в топ-20 Яндекса); тексты услуг не под кластер; рерайт в CMS без переименований URL, 8 целей.",
     "role": "doc",
-    "contentHash": "83d20b5fd628f6fb3f588994a8a62a5f5f8d788cd80644ae07013501310fa34a",
+    "contentHash": "e807fac61390f3ae0327a3bcd3a86b5a6b18f9ebe11e24027a187333bd16e9d5",
     "author": "agent",
-    "updatedAt": "2026-12-07T12:45:42.000Z"
+    "updatedAt": "2026-12-31T16:26:57.743Z"
   },
   {
     "relativePath": "openspec/changes/seo-rewrite-services-and-posts/tasks.md",
-    "summary": "Задачи change: группы 0–7 и §8 по аудиту 07.12 (35 закрытых, 52 открытых), доказательства и остаток по каждому потоку.",
+    "summary": "Задачи SEO-рерайта: правила брифов и приёмки по охвату кластера, пометки [CMS]/[репо]/[человек], цикл seo_list → seo_update полным набором полей; открытые пункты за человеком.",
     "role": "doc",
-    "contentHash": "b56c7276a149e53b68d83d91a657bb4c853bf6116c9ab517221ebd36efd83602",
+    "contentHash": "769752c16bce07ef1c9469353417c86419a830983d9ddd2a3eb316e370f9bc26",
     "author": "agent",
-    "updatedAt": "2026-12-07T17:12:21.421Z"
+    "updatedAt": "2026-12-31T16:26:57.787Z"
+  },
+  {
+    "relativePath": "openspec/changes/stranitsa-kursov-po-ii-khab-seo-klastery-podpiska-2500-mes-24/design.md",
+    "summary": "Дизайн #24: хаб /courses с кластерами, подписка 2500 ₽/мес через pay API бэкенда, доступ по grants_access, первый урок открыт, остальные за замком; контент из CMS, видео ссылками.",
+    "role": "doc",
+    "contentHash": "3aa9e00c851a178359609d19537ce843c34ef247963f8b411b3705ca64346001",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:26:57.814Z"
+  },
+  {
+    "relativePath": "openspec/changes/stranitsa-kursov-po-ii-khab-seo-klastery-podpiska-2500-mes-24/proposal.md",
+    "summary": "Предложение #24: спрос на обучение уходит к конкурентам; новый хаб /courses с кластерами и страницами курсов, подписка 2500 ₽/мес через pay API, контент в CMS, первый урок открыт.",
+    "role": "doc",
+    "contentHash": "5706ae7395983802edc80a3d2e1e887b871f7758d04eea990f4b8a2600f36d3b",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:29:07.944Z"
+  },
+  {
+    "relativePath": "openspec/changes/stranitsa-kursov-po-ii-khab-seo-klastery-podpiska-2500-mes-24/specs/ai-courses-subscription-hub/spec.md",
+    "summary": "Спека ai-courses-subscription-hub: хаб /courses, кластеры и страницы курсов; первый урок открыт, платные — за замком с модалкой, video_url не попадает в HTML гостя.",
+    "role": "doc",
+    "contentHash": "b7c0801f95bec2eda49e8164a66d7c647822784e16eb85d2adf676b10720d001",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:29:07.983Z"
+  },
+  {
+    "relativePath": "openspec/changes/stranitsa-kursov-po-ii-khab-seo-klastery-podpiska-2500-mes-24/task.md",
+    "summary": "Карточка задачи #24 «Страница курсов по ИИ: хаб, SEO-кластеры, подписка 2500 ₽/мес»: статус ready, проект W1DO.",
+    "role": "doc",
+    "contentHash": "74c1ab5f35f969ec0ad5fb96f70d2b18551af43083f2f8e32821d22b596c8710",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:29:08.140Z"
+  },
+  {
+    "relativePath": "openspec/changes/stranitsa-kursov-po-ii-khab-seo-klastery-podpiska-2500-mes-24/tasks.md",
+    "summary": "Задачи #24: бэкенд-коллекции и план 2500 ₽/мес, маршруты /courses, доступ по grants_access, SEO, компоненты; все пункты закрыты, кроме 6.1 — нужен живой подписчик.",
+    "role": "doc",
+    "contentHash": "a9611c3a09c6845716bb271eb9fa9dd2819583ea8402cc252d2ac1fcea5236c0",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:29:08.166Z"
+  },
+  {
+    "relativePath": "openspec/changes/switch-chat-to-rag/.openspec.yaml",
+    "summary": "Метаданные изменения switch-chat-to-rag: schema spec-driven, создано 2026-10-21.",
+    "role": "config",
+    "contentHash": "30cfdee007123f96b2ab27ca107e406084602caf445d6b7cd2130ab329668ed3",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:29:08.296Z"
   },
   {
     "relativePath": "openspec/changes/switch-chat-to-rag/design.md",
@@ -374,6 +870,110 @@
     "contentHash": "f8a4833c249f87ad82e16c26a51d5a1f82d7d6472e8bf84e561aef8f438f6785",
     "author": "agent",
     "updatedAt": "2026-11-08T10:01:13.257Z"
+  },
+  {
+    "relativePath": "openspec/changes/switch-chat-to-rag/proposal.md",
+    "summary": "Предложение switch-chat-to-rag: ассистент отвечает только по RAG Vector без выдумок, тёплый тон; плавающее окно на всех страницах с автооткрытием раз за сессию; заявка и лимиты без изменений.",
+    "role": "doc",
+    "contentHash": "2516cb97ddcf8504c07bbcff6147e9bec0e20207694a914218d94bed4da00a5f",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:29:08.913Z"
+  },
+  {
+    "relativePath": "openspec/changes/switch-chat-to-rag/specs/rag-assistant/spec.md",
+    "summary": "Спека rag-assistant: на каждый ход запрос контекста в RAG (max_chars 4000), в промпт — только найденное; запрет выдумывать цены и гарантии; дружелюбный тон, ссылки только из фрагментов.",
+    "role": "doc",
+    "contentHash": "c23f2a15888eeae1362b1308fccd3f87c972c57e66e79a5671a6f5d4b0ed2cbb",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:29:08.969Z"
+  },
+  {
+    "relativePath": "openspec/changes/switch-chat-to-rag/tasks.md",
+    "summary": "Задачи switch-chat-to-rag: env RAG_API_URL/KEY/PROJECT_ID, клиент fetchRagContext с таймаутом, промпт только по context, ChatPopup с автооткрытием, тесты; открыт 6.1 — обновить README.",
+    "role": "doc",
+    "contentHash": "da2aab2937b0a8ff707a04f013ee72f87272f2843fa84aa8ce2fe4652a63dd6d",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:29:08.996Z"
+  },
+  {
+    "relativePath": "openspec/changes/unifikatsiia-full-width-konteinerov-i-sektsii-na-vsekh-stran-23/design.md",
+    "summary": "Дизайн #23: единый компонент-обёртка секции full (по умолчанию) и center, отступы токенами, SEO-блок full-width с акцентной подложкой; локальные обёртки удаляются.",
+    "role": "doc",
+    "contentHash": "d63a792c115a0eef7bb1fa090efcf787de47f4d0181968eedee6dd7f44076c4a",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:29:09.142Z"
+  },
+  {
+    "relativePath": "openspec/changes/unifikatsiia-full-width-konteinerov-i-sektsii-na-vsekh-stran-23/proposal.md",
+    "summary": "Предложение #23: контейнеры страниц разнобой относительно эталона главной; единая обёртка с режимами full-width/center, переоформление SEO-блока на всех страницах; тексты и URL не меняются.",
+    "role": "doc",
+    "contentHash": "2d67e7e340596209bedcd0292860a3a658e4a4a21a13a64fe6632ab4c7385620",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:29:09.170Z"
+  },
+  {
+    "relativePath": "openspec/changes/unifikatsiia-full-width-konteinerov-i-sektsii-na-vsekh-stran-23/specs/layout-container-unification/spec.md",
+    "summary": "Спека layout-container-unification: единый полноширинный контейнер с отступами главной, запрет локальных max-width, без горизонтального скролла 320–1920 px, SEO-блок на каждой странице.",
+    "role": "doc",
+    "contentHash": "467e824f4b7d5e831f30cae50fe223fa50db29ff42ce1dc75852adb78ac47231",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:29:09.249Z"
+  },
+  {
+    "relativePath": "openspec/changes/unifikatsiia-full-width-konteinerov-i-sektsii-na-vsekh-stran-23/task.md",
+    "summary": "Карточка задачи #23 «Унификация full-width контейнеров и секций + единый SEO-блок»: статус ready, проект W1DO.",
+    "role": "doc",
+    "contentHash": "13c1f7157dde4211c5fa7f207bcbcd94c02ef778d7b48c2770d32a4d30d756a8",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:29:09.353Z"
+  },
+  {
+    "relativePath": "openspec/changes/unifikatsiia-full-width-konteinerov-i-sektsii-na-vsekh-stran-23/tasks.md",
+    "summary": "Задачи #23: аудит страниц и эталона главной, компонент-обёртка с режимами full/center, перевод страниц, единый SEO-блок, проверка 320–1920 px; все пункты открыты.",
+    "role": "doc",
+    "contentHash": "04777fb911d2667ff75f921b0f2ee249c2ba7fcb29e3eec34992a7924c0d3edf",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:31:23.660Z"
+  },
+  {
+    "relativePath": "openspec/changes/zimnii-komponent-seasonalwinter-girlianda-sneg-robot-86/design.md",
+    "summary": "Дизайн #86: один WinterTheme.astro (разметка, стили, скрипт внутри) со строкой подключения в Layout; гирлянда, снег, робот, скидка 15%, бюджеты JS ≤6 КБ; авторский SVG вместо media-assets.",
+    "role": "doc",
+    "contentHash": "e1060e366735e0fa5e185d48ed70a81952cf0d300fc32aa1a3ce990fbaccc00f",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:31:23.746Z"
+  },
+  {
+    "relativePath": "openspec/changes/zimnii-komponent-seasonalwinter-girlianda-sneg-robot-86/proposal.md",
+    "summary": "Предложение #86: сезонный слой без следа в коде — WinterTheme.astro одной строкой в Layout; гирлянда без клик-перехвата, снег на canvas, робот со скидкой 15% и модалка; prefers-reduced-motion.",
+    "role": "doc",
+    "contentHash": "66483d51a4c7d59d4d2a681ddd59aa13453bef18e29f19910685ccd5c2affb23",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:31:23.893Z"
+  },
+  {
+    "relativePath": "openspec/changes/zimnii-komponent-seasonalwinter-girlianda-sneg-robot-86/specs/winter-theme/spec.md",
+    "summary": "Спека winter-theme: компонент полностью отключается и не оставляет следов; гирлянда и снег с pointer-events: none, снег на canvas с плотностью пропсом; доступность и бюджеты веса.",
+    "role": "doc",
+    "contentHash": "55924a81466eae11610a77ba1d8c4816cb64c31bb7c2acfb9776436617899090",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:31:24.032Z"
+  },
+  {
+    "relativePath": "openspec/changes/zimnii-komponent-seasonalwinter-girlianda-sneg-robot-86/task.md",
+    "summary": "Карточка задачи #86 «Зимний компонент SeasonalWinter: гирлянда, снег, робот со скидкой 15%»: статус review, WinterTheme.astro уже в карте.",
+    "role": "doc",
+    "contentHash": "4e1303584a7474519157c0de406dcfa01b3a8ff434431ad6663d814ef67133ac",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:31:24.108Z"
+  },
+  {
+    "relativePath": "openspec/changes/zimnii-komponent-seasonalwinter-girlianda-sneg-robot-86/tasks.md",
+    "summary": "Задачи #86: спека и карта компонентов, каркас WinterTheme с пропсами, гирлянда, снег, робот, модалка — закрыты; доступность и бюджеты (7.1–7.3) не измерены.",
+    "role": "doc",
+    "contentHash": "194b75d7433555d3fb54d2470777addd824d87026fa2d7975380939b89eef806",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:31:24.250Z"
   },
   {
     "relativePath": "openspec/config.yaml",
@@ -385,11 +985,11 @@
   },
   {
     "relativePath": "package.json",
-    "summary": "Зависимости: astro 6, @astrojs/node (standalone), react 19, redis, parse5/sax, terser; node >=22.12; скрипты dev/build/preview.",
+    "summary": "Манифест пакета ai-agency: astro 6 с @astrojs/node и react 19, redis, parse5/sax, sitemap; скрипты dev, build (check-content + astro build), preview, indexnow; node от 22.12.",
     "role": "config",
-    "contentHash": "ebc51fdd840fd5fdcdd922a660d77b2e3a5e31d062100eb66df15885c8664ab1",
+    "contentHash": "a666ec8423ead0bae25dc41a08218300574e53f8b212fa88ac8edd106b617bd8",
     "author": "agent",
-    "updatedAt": "2026-11-08T10:00:57.195Z"
+    "updatedAt": "2026-12-31T16:13:27.161Z"
   },
   {
     "relativePath": "plan.md",
@@ -446,6 +1046,14 @@
     "contentHash": "b083b5b4e8a25e097d20ed910b5cf6d4d7950f1337d85529d39a9ed31632f1b1",
     "author": "agent",
     "updatedAt": "2026-10-14T11:55:37.355Z"
+  },
+  {
+    "relativePath": "server.mjs",
+    "summary": "Node-сервер прод-рантайма: статика dist/client с MIME и кеш-заголовками (хешированные файлы — навсегда), gzip, SSR через dist/server/entry.mjs, порт 4321, прогрев кеша после старта.",
+    "role": "entry",
+    "contentHash": "7fc459e41fb9a7b325288022459fbb72c34e3299280500ea90234ca3823cbc2b",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:13:27.182Z"
   },
   {
     "relativePath": "source/css/animate.css",
@@ -2566,5 +3174,13 @@
     "contentHash": "4f17210966c1b832bae80f7a48855adc9d851f3e37bdc457564196bba7580ffd",
     "author": "agent",
     "updatedAt": "2026-12-09T13:38:42.504Z"
+  },
+  {
+    "relativePath": "tsconfig.json",
+    "summary": "TypeScript-конфиг: наследует строгий пресет Astro, включает типы .astro и все файлы проекта, исключает dist.",
+    "role": "config",
+    "contentHash": "b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9",
+    "author": "agent",
+    "updatedAt": "2026-12-31T16:13:27.191Z"
   }
 ]
