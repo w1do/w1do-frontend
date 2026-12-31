@@ -14,7 +14,6 @@ const counterId = (Astro.props.counterId ?? import.meta.env.PUBLIC_YM_COUNTER_ID
             m[i].l = 1 * new Date();
 
             var id = Number(counterId);
-            var acceptedKey = 'w1do-cookie-notice-accepted';
             var sourceKey = 'w1do:ai_source';
             var sourceTtl = 1800000;
             var sources = [
@@ -153,14 +152,7 @@ const counterId = (Astro.props.counterId ?? import.meta.env.PUBLIC_YM_COUNTER_ID
                 else m.addEventListener('load', load, { once: true });
             }
 
-            var accepted = false;
-            try { accepted = m.localStorage.getItem(acceptedKey) === 'true'; } catch (error) {}
-
-            if (accepted) {
-                start();
-            } else {
-                m.addEventListener('w1do-cookie-accepted', load, { once: true });
-            }
+            start();
         })(window, document, 'script', `https://mc.yandex.ru/metrika/tag.js?id=${counterId}`, 'ym');
     </script>
 )}

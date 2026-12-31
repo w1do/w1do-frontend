@@ -868,7 +868,7 @@ import CitySelector from "../components/shared/CitySelector.astro";
 ### shared/CookieNotice.astro
 - **Путь**: `src/components/shared/CookieNotice.astro`
 - **Статус**: активен (`src/layouts/Layout.astro`)
-- **Назначение**: Плашка уведомления об использовании cookie с кнопкой «Понятно» и ссылками на юридические документы. Согласие хранится в `localStorage` под ключом `w1do-cookie-notice-accepted` (`'true'`); при нажатии кнопки на `window` диспатчится событие `w1do-cookie-accepted` (его слушает `shared/YandexMetrika.astro` и сразу инициализирует счётчик). При уже данном согласии плашка не показывается. Повторно инициализируется на `astro:after-swap`.
+- **Назначение**: Плашка уведомления об использовании cookie с кнопкой «Понятно» и ссылками на юридические документы. Согласие хранится в `localStorage` под ключом `w1do-cookie-notice-accepted` (`'true'`). При уже данном согласии плашка не показывается. Повторно инициализируется на `astro:after-swap`.
 - **Props**: нет.
 - **Пример**:
 ```astro
@@ -1149,7 +1149,7 @@ import WinterTheme from "../components/shared/WinterTheme.astro";
 ### shared/YandexMetrika.astro
 - **Путь**: `src/components/shared/YandexMetrika.astro`
 - **Статус**: активен (`src/layouts/Layout.astro`)
-- **Назначение**: Счётчик Яндекс.Метрики. Номер берётся из пропса `counterId` или `PUBLIC_YM_COUNTER_ID`; при пустом значении компонент ничего не выводит. Счётчик загружается только после согласия на cookie: согласие читается из `localStorage` (`w1do-cookie-notice-accepted` = `'true'`, ставит `shared/CookieNotice.astro`), при уже данном согласии — после `window.load` (async, без блокировки рендера), при принятии на странице — сразу по событию `window` `w1do-cookie-accepted`. `noscript`-пиксель не выводится. Для headless-браузеров (UA содержит `HeadlessChrome` или `PhantomJS`) счётчик не инициализируется. При инициализации отправляет параметр визита `ai_source` (по `utm_source` и `document.referrer`, хранится в `sessionStorage` `w1do:ai_source` с TTL 30 минут); цели `click_phone`, `click_email`, `click_telegram` отправляются делегированным кликом по ссылкам, `scroll_50` — при прокрутке 50 % страницы один раз за просмотр. Опции `init`: `ssr:true`, `webvisor:true`, `clickmap:true`, `ecommerce:"dataLayer"`, `referrer`, `url`, `accurateTrackBounce:true`, `trackLinks:true`. События до инициализации счётчика не отправляются. Подробнее — `docs/analytics-metrika.md`.
+- **Назначение**: Счётчик Яндекс.Метрики. Номер берётся из пропса `counterId` или `PUBLIC_YM_COUNTER_ID`; при пустом значении компонент ничего не выводит. Счётчик инициализируется всегда после `window.load` (async, без блокировки рендера), независимо от согласия на cookie. `noscript`-пиксель не выводится. Для headless-браузеров (UA содержит `HeadlessChrome` или `PhantomJS`) счётчик не инициализируется. При инициализации отправляет параметр визита `ai_source` (по `utm_source` и `document.referrer`, хранится в `sessionStorage` `w1do:ai_source` с TTL 30 минут); цели `click_phone`, `click_email`, `click_telegram` отправляются делегированным кликом по ссылкам, `scroll_50` — при прокрутке 50 % страницы один раз за просмотр. Опции `init`: `ssr:true`, `webvisor:true`, `clickmap:true`, `ecommerce:"dataLayer"`, `referrer`, `url`, `accurateTrackBounce:true`, `trackLinks:true`. После `init` выставляется `window.__ymReady = true`; события до инициализации счётчика не отправляются (`trackGoal` проверяет флаг). Подробнее — `docs/analytics-metrika.md`.
 - **Props**:
 
 | Пропс | Тип | Обязательный | Значение по умолчанию |

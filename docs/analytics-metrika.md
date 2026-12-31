@@ -26,14 +26,11 @@
   - Docker: build-arg `PUBLIC_YM_COUNTER_ID` (`Dockerfile`), проброс в `docker-compose.yml`.
   - Dokploy, стек `aicraft-landing`: в env стека добавлено `PUBLIC_YM_COUNTER_ID=115219456`. Без неё при пересборке счётчик не отрендерится.
   - Локально — `.env` (в git не коммитится).
-- Загрузка только после согласия на cookie:
-  - согласие хранится в `localStorage` под ключом `w1do-cookie-notice-accepted` = `'true'` (ставит `src/components/shared/CookieNotice.astro`);
-  - если согласие уже дано — счётчик грузится после `window.load`, `async`, без блокировки рендера;
-  - при нажатии «Понятно» `CookieNotice` диспатчит на `window` событие `w1do-cookie-accepted`, по которому счётчик инициализируется сразу.
-- `<noscript>`-пиксель убран (по условию согласия).
+- Загрузка: счётчик инициализируется всегда после `window.load` (`async`, без блокировки рендера), независимо от согласия на cookie. Плашка `CookieNotice` и ключ `w1do-cookie-notice-accepted` в `localStorage` на загрузку Метрики не влияют.
+- `<noscript>`-пиксель не выводится.
 - Headless-браузеры: если UA содержит `HeadlessChrome` или `PhantomJS`, счётчик не инициализируется (исключение мусорных визитов аудитов и мониторинга).
 - Опции `init`: `ssr:true`, `webvisor:true`, `clickmap:true`, `ecommerce:"dataLayer"`, `referrer:document.referrer`, `url:location.href`, `accurateTrackBounce:true`, `trackLinks:true`.
-- События до инициализации счётчика (до согласия или загрузки) не отправляются.
+- События до инициализации счётчика не отправляются: компонент выставляет `window.__ymReady = true` после `init`, а `trackGoal` из `src/lib/analytics.ts` проверяет этот флаг.
 
 ## Цели-события
 
