@@ -137,7 +137,8 @@ import { LEGAL_DOCS } from "../../lib/legal";
         acceptButton.addEventListener('click', () => {
             localStorage.setItem(COOKIE_NOTICE_STORAGE_KEY, 'true');
             notice.classList.remove('is-visible');
-        });
+            window.dispatchEvent(new CustomEvent('w1do-cookie-accepted'));
+        }, { once: true });
     }
 
     setupCookieNotice();

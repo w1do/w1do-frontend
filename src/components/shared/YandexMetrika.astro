@@ -7,23 +7,159 @@ const counterId = (Astro.props.counterId ?? import.meta.env.PUBLIC_YM_COUNTER_ID
 ---
 
 {counterId && (
-    <>
-        <script type="text/javascript" is:inline define:vars={{ counterId }}>
-            (function(m,e,t,r,i,k,a){
-                m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-                m[i].l=1*new Date();
-                a=function(){
-                    for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-                    var s=e.createElement(t), f=e.getElementsByTagName(t)[0];
-                    s.async=1; s.src=r; f.parentNode.insertBefore(s,f);
-                };
-                k=function(){
-                    a();
-                    m[i](Number(counterId),'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});
-                };
-                if (e.readyState==='complete') k(); else m.addEventListener('load', k, {once:true});
-            })(window, document,'script',`https://mc.yandex.ru/metrika/tag.js?id=${counterId}`, 'ym');
-        </script>
-        <noscript><div><img src={`https://mc.yandex.ru/watch/${counterId}`} style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-    </>
+    <script type="text/javascript" is:inline define:vars={{ counterId }}>
+        (function (m, e, t, r, i) {
+            if (/HeadlessChrome|PhantomJS/i.test(navigator.userAgent)) return;
+            m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); };
+            m[i].l = 1 * new Date();
+
+            var id = Number(counterId);
+            var acceptedKey = 'w1do-cookie-notice-accepted';
+            var sourceKey = 'w1do:ai_source';
+            var sourceTtl = 1800000;
+            var sources = [
+                ['chatgpt', ['chatgpt.com', 'chat.openai.com', 'openai.com'], ['chatgpt', 'chatgpt.com', 'openai', 'openai.com']],
+                ['perplexity', ['perplexity.ai'], ['perplexity', 'perplexity.ai']],
+                ['claude', ['claude.ai', 'anthropic.com'], ['claude', 'claude.ai', 'anthropic']],
+                ['gemini', ['gemini.google.com', 'bard.google.com'], ['gemini', 'gemini.google.com']],
+                ['copilot', ['copilot.microsoft.com'], ['copilot', 'copilot.microsoft.com']],
+                ['deepseek', ['deepseek.com'], ['deepseek', 'deepseek.com']],
+                ['grok', ['grok.com', 'x.ai'], ['grok', 'grok.com', 'x.ai']],
+                ['meta', ['meta.ai'], []],
+                ['you', ['you.com'], []],
+                ['poe', ['poe.com'], []],
+                ['mistral', ['mistral.ai', 'chat.mistral.ai'], ['mistral', 'mistral.ai']],
+                ['gigachat', ['giga.chat', 'gigachat.ru'], ['gigachat', 'giga.chat']],
+                ['alice', ['alice.yandex.ru'], ['alice', 'alice.yandex.ru']],
+                ['whisk', [], ['whisk']]
+            ];
+
+            function normalizeHost(value) {
+                return value.toLowerCase().replace(/^www\./, '');
+            }
+
+            function matchesHost(host, domain) {
+                return host === domain || host.slice(-(domain.length + 1)) === '.' + domain;
+            }
+
+            function detectSource() {
+                var utm = '';
+                try { utm = (new URLSearchParams(m.location.search).get('utm_source') || '').trim().toLowerCase(); } catch (error) {}
+                if (utm) {
+                    for (var a = 0; a < sources.length; a++) {
+                        if (sources[a][2].indexOf(utm) !== -1) return sources[a][0];
+                    }
+                }
+                var host = '';
+                try { host = normalizeHost(new URL(e.referrer).hostname); } catch (error) {}
+                if (host) {
+                    for (var b = 0; b < sources.length; b++) {
+                        var domains = sources[b][1];
+                        for (var c = 0; c < domains.length; c++) {
+                            if (matchesHost(host, domains[c])) return sources[b][0];
+                        }
+                    }
+                }
+                return '';
+            }
+
+            function readStoredSource() {
+                try {
+                    var raw = m.sessionStorage.getItem(sourceKey);
+                    if (!raw) return '';
+                    var parsed = JSON.parse(raw);
+                    if (!parsed || typeof parsed.s !== 'string' || !parsed.s) return '';
+                    if (typeof parsed.t !== 'number' || Date.now() - parsed.t > sourceTtl) {
+                        m.sessionStorage.removeItem(sourceKey);
+                        return '';
+                    }
+                    return parsed.s;
+                } catch (error) {
+                    return '';
+                }
+            }
+
+            function storeSource(source) {
+                try { m.sessionStorage.setItem(sourceKey, JSON.stringify({ s: source, t: Date.now() })); } catch (error) {}
+            }
+
+            var source = detectSource();
+            if (source) storeSource(source);
+            else source = readStoredSource();
+
+            function track(name) {
+                if (!ready || typeof m[i] !== 'function') return;
+                m[i](id, 'reachGoal', name);
+            }
+
+            var loaded = false;
+            var ready = false;
+            var scrollTracked = false;
+
+            function checkScroll() {
+                if (!ready || scrollTracked) return;
+                var doc = e.documentElement;
+                var body = e.body;
+                var scrollHeight = Math.max(doc.scrollHeight, body ? body.scrollHeight : 0);
+                var viewport = m.innerHeight || doc.clientHeight;
+                var scrollable = scrollHeight - viewport;
+                var scrolled = m.pageYOffset || doc.scrollTop || (body ? body.scrollTop : 0);
+                if (scrollable <= 0 || scrolled >= scrollable * 0.5) {
+                    scrollTracked = true;
+                    m.removeEventListener('scroll', checkScroll);
+                    track('scroll_50');
+                }
+            }
+
+            e.addEventListener('click', function (event) {
+                var target = event.target;
+                if (!(target instanceof Element)) return;
+                var link = target.closest('a[href]');
+                if (!link) return;
+                var href = (link.getAttribute('href') || '').trim().toLowerCase();
+                var goal = '';
+                if (href.indexOf('tel:') === 0) {
+                    goal = 'click_phone';
+                } else if (href.indexOf('mailto:') === 0) {
+                    goal = 'click_email';
+                } else {
+                    var url;
+                    try { url = new URL(link.href, e.baseURI); } catch (error) { return; }
+                    var host = normalizeHost(url.hostname);
+                    if (host === 't.me' || host === 'telegram.me' || host === 'telegram.dog') goal = 'click_telegram';
+                }
+                if (goal) track(goal);
+            }, { passive: true });
+
+            m.addEventListener('scroll', checkScroll, { passive: true });
+
+            function load() {
+                if (loaded) return;
+                loaded = true;
+                for (var j = 0; j < e.scripts.length; j++) { if (e.scripts[j].src === r) break; }
+                if (j === e.scripts.length) {
+                    var s = e.createElement(t), f = e.getElementsByTagName(t)[0];
+                    s.async = 1; s.src = r; f.parentNode.insertBefore(s, f);
+                }
+                m[i](id, 'init', {ssr:true,webvisor:true,clickmap:true,ecommerce:"dataLayer",referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});
+                if (source) m[i](id, 'params', {params: {ai_source: source}});
+                ready = true;
+                if ((m.pageYOffset || e.documentElement.scrollTop) > 0) checkScroll();
+            }
+
+            function start() {
+                if (e.readyState === 'complete') load();
+                else m.addEventListener('load', load, { once: true });
+            }
+
+            var accepted = false;
+            try { accepted = m.localStorage.getItem(acceptedKey) === 'true'; } catch (error) {}
+
+            if (accepted) {
+                start();
+            } else {
+                m.addEventListener('w1do-cookie-accepted', load, { once: true });
+            }
+        })(window, document, 'script', `https://mc.yandex.ru/metrika/tag.js?id=${counterId}`, 'ym');
+    </script>
 )}

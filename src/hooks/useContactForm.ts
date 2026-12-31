@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { LEGAL_CONSENT_VALUE } from "../lib/legal";
+import { trackGoal } from "../lib/analytics";
 
 export interface UseContactFormOptions {
     /** Which form the lead came from, e.g. "contact-page" or "cta-block". */
@@ -162,6 +163,7 @@ export function useContactForm({ source, descriptionPrepared = false }: UseConta
             }
 
             setStatus("success");
+            trackGoal("form_submit");
             setMessage("Заявка отправлена!");
             formEl.reset();
         } catch {

@@ -43,6 +43,8 @@ const telegramUrl = import.meta.env.PUBLIC_TELEGRAM_URL || "https://t.me/W1DO_DI
 </dialog>
 
 <script>
+    import { trackGoal } from "../../lib/analytics";
+
     const modal = document.getElementById("request-modal") as HTMLDialogElement | null;
 
     if (modal) {
@@ -54,7 +56,10 @@ const telegramUrl = import.meta.env.PUBLIC_TELEGRAM_URL || "https://t.me/W1DO_DI
                 history.replaceState(null, "", "#quick-request-" + service);
                 window.dispatchEvent(new HashChangeEvent("hashchange"));
             }
-            if (!modal.open) modal.showModal();
+            if (!modal.open) {
+                modal.showModal();
+                trackGoal("popup_open_request");
+            }
             document.body.classList.add("request-modal-open");
             modal.querySelector<HTMLElement>("[data-request-close]")?.focus({ preventScroll: true });
         };

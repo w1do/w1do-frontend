@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import AiChat from "./AiChat";
+import { trackGoal } from "../../lib/analytics";
 
 const STORAGE_KEY = "w1do-chat-popup";
 
@@ -21,6 +22,7 @@ export default function ChatPopup() {
         focusTarget.current = focusInput ? "input" : null;
         setMounted(true);
         setOpen(true);
+        trackGoal("popup_open_chat");
     };
 
     const hide = () => {

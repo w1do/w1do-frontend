@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { subscriptionPeriodLabel, subscriptionPriceLabel } from "../../lib/courses/labels";
 import type { CoursesAccess, CoursesApiError, CoursesPlan } from "../../lib/courses/types";
+import { trackGoal } from "../../lib/analytics";
 import "./SubscriptionModal.css";
 
 /**
@@ -115,6 +116,7 @@ export default function SubscriptionModal({
 
     useEffect(() => {
         if (!open) return;
+        trackGoal("popup_open_subscription");
         const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         document.body.classList.add("courses-modal-open");
         const first = dialogRef.current?.querySelector<HTMLElement>(FOCUSABLE);

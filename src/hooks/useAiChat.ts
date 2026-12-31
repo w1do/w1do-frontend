@@ -4,6 +4,7 @@ import {
     type ChatLeadDraft, type ChatLeadNotice, type ChatMessage, type ChatResponse, type ChatSource,
 } from "../lib/chat";
 import { collectPayload } from "./useContactForm";
+import { trackGoal } from "../lib/analytics";
 
 export type ChatStatus = "idle" | "loading" | "error";
 
@@ -72,6 +73,7 @@ export function useAiChat(source: ChatSource): {
                 if (result.lead) {
                     setLeadNotice(result.lead);
                 }
+                trackGoal("chat_message");
                 return;
             }
 
@@ -111,6 +113,7 @@ export function useAiChat(source: ChatSource): {
                 setLeadNotice(result.lead);
                 if (result.lead.status === "sent" || result.lead.status === "duplicate") {
                     setLeadDraft(null);
+                    trackGoal("form_submit");
                 }
                 return;
             }
