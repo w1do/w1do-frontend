@@ -5,6 +5,7 @@ type YmFunction = (counterId: number, method: string, ...args: unknown[]) => voi
 declare global {
     interface Window {
         ym?: YmFunction;
+        __ymReady?: boolean;
     }
 }
 
@@ -19,7 +20,7 @@ export function trackGoal(goal: string, params?: Record<string, unknown>): void 
     const counterId = getYmCounterId();
     const ym = window.ym;
 
-    if (!counterId || typeof ym !== "function") return;
+    if (!counterId || window.__ymReady !== true || typeof ym !== "function") return;
 
     if (params) {
         ym(counterId, "reachGoal", goal, params);

@@ -40,19 +40,15 @@ const {
 </div>
 
 <script>
+    import { trackGoal } from "../../lib/analytics";
+
     document.addEventListener("click", (event) => {
         const target = event.target;
         if (!(target instanceof Element)) return;
         const cta = target.closest<HTMLAnchorElement>("[data-tg-cta]");
         const goal = cta?.dataset.goal;
         if (!goal) return;
-        const counterId = Number(import.meta.env.PUBLIC_YM_COUNTER_ID);
-        if (!Number.isFinite(counterId) || !counterId) return;
-        const { ym } = window as Window & {
-            ym?: (counter: number, method: string, goal: string) => void;
-        };
-        if (typeof ym !== "function") return;
-        ym(counterId, "reachGoal", goal);
+        trackGoal(goal);
     });
 </script>
 
