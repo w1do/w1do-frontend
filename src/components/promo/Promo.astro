@@ -1,0 +1,20 @@
+---
+import PromoBar from "./PromoBar.astro";
+import PromoModal from "./PromoModal.astro";
+import { PROMO_OFFER, isPromoActive, type PromoOffer } from "../../lib/promo";
+
+interface Props {
+    offer?: PromoOffer;
+}
+
+const { offer = PROMO_OFFER } = Astro.props;
+const active = isPromoActive(offer);
+const quiet = offer.quietPaths.some((path) => Astro.url.pathname.startsWith(path));
+---
+
+{active && (
+    <>
+        <PromoBar text={offer.barText} shortText={offer.barShortText} ctaLabel={offer.barCta} />
+        <PromoModal {...offer} autoOpen={!quiet} />
+    </>
+)}

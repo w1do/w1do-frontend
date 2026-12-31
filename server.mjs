@@ -38,6 +38,7 @@ const MIME = {
 // Хешированные файлы сборки живут вечно, остальные — час в браузере и сутки на CDN.
 function cacheControl(pathname) {
     if (pathname.startsWith("/_astro/") || pathname.startsWith("/assets/")) return "public, max-age=31536000, immutable";
+    if (/\.(?:avif|webp|png|jpe?g|gif|svg|ico|woff2?|mp4|webm)$/i.test(pathname)) return "public, max-age=604800, stale-while-revalidate=2592000";
     return "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800";
 }
 
@@ -98,6 +99,26 @@ const BROTLI_OPTIONS = {
     },
 };
 const GZIP_OPTIONS = { level: 6 };
+const STATIC_BROTLI_OPTIONS = {
+    params: {
+        [zlib.constants.BROTLI_PARAM_QUALITY]: 9,
+        [zlib.constants.BROTLI_PARAM_MODE]: zlib.constants.BROTLI_MODE_TEXT,
+    },
+};
+const compressedFiles = new Map();
+
+function compressedFile(filePath, stats, encoding) {
+    const key = `${encoding}:${stats.mtimeMs}:${filePath}`;
+    let body = compressedFiles.get(key);
+    if (!body) {
+        const source = fs.readFileSync(filePath);
+        body = encoding === "br"
+            ? zlib.brotliCompressSync(source, STATIC_BROTLI_OPTIONS)
+            : zlib.gzipSync(source, GZIP_OPTIONS);
+        compressedFiles.set(key, body);
+    }
+    return body;
+}
 
 function isCompressible(type) {
     const mime = String(type || "").split(";")[0].trim().toLowerCase();
@@ -211,13 +232,15 @@ function serveStatic(req, res, pathname) {
 
     const { filePath, stats } = file;
     const etag = `W/"${stats.size.toString(16)}-${Math.floor(stats.mtimeMs).toString(16)}"`;
+    const type = MIME[path.extname(filePath).toLowerCase()] || "application/octet-stream";
     const headers = {
-        "Content-Type": MIME[path.extname(filePath).toLowerCase()] || "application/octet-stream",
+        "Content-Type": type,
         "Cache-Control": cacheControl(pathname),
         "ETag": etag,
         "Last-Modified": stats.mtime.toUTCString(),
         "Accept-Ranges": "bytes",
     };
+    if (isCompressible(type)) headers.Vary = "Accept-Encoding";
 
     if (notModified(req, etag, stats.mtimeMs)) {
         res.writeHead(304, headers);
@@ -238,6 +261,14 @@ function serveStatic(req, res, pathname) {
             return true;
         }
         fs.createReadStream(filePath, { start: range.start, end: range.end }).pipe(res);
+        return true;
+    }
+
+    const encoding = isCompressible(type) ? negotiateEncoding(req.headers["accept-encoding"]) : undefined;
+    if (encoding) {
+        const body = compressedFile(filePath, stats, encoding);
+        res.writeHead(200, { ...headers, "Content-Encoding": encoding, "Content-Length": body.length });
+        res.end(req.method === "HEAD" ? undefined : body);
         return true;
     }
 

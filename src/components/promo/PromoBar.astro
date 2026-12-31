@@ -1,0 +1,132 @@
+---
+interface Props {
+    text: string;
+    shortText: string;
+    ctaLabel: string;
+    closeLabel?: string;
+    storageKey?: string;
+}
+
+const { text, shortText, ctaLabel, closeLabel = "Закрыть полосу со скидкой", storageKey = "aicraft-promo-bar-closed" } = Astro.props;
+---
+
+<div class="promo-bar" data-promo-bar data-storage-key={storageKey}>
+    <i class="fa-solid fa-gift" aria-hidden="true"></i>
+    <p><span class="promo-bar__full">{text}</span><span class="promo-bar__short">{shortText}</span></p>
+    <button class="promo-bar__cta" type="button" data-promo-open>{ctaLabel} <span aria-hidden="true">→</span></button>
+    <button class="promo-bar__close" type="button" data-promo-bar-close aria-label={closeLabel}>×</button>
+</div>
+
+<script is:inline define:vars={{ storageKey }}>
+    try {
+        if (localStorage.getItem(storageKey) === "1") document.documentElement.classList.add("promo-bar-closed");
+    } catch {}
+</script>
+
+<script>
+    const bar = document.querySelector<HTMLElement>("[data-promo-bar]");
+    bar?.querySelector("[data-promo-bar-close]")?.addEventListener("click", () => {
+        document.documentElement.classList.add("promo-bar-closed");
+        try {
+            localStorage.setItem(bar.dataset.storageKey ?? "", "1");
+        } catch {
+            return;
+        }
+    });
+</script>
+
+<style is:global>
+    html:not(.promo-bar-closed):has([data-promo-bar]) {
+        --promo-height: 48px;
+    }
+
+    html:has([data-promo-bar]) body {
+        padding-top: var(--promo-height, 0px);
+    }
+
+    .promo-bar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        left: 0;
+        z-index: 996;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        height: 48px;
+        padding: 0 56px 0 16px;
+        background: var(--accent-color);
+        color: #10150a;
+        font-family: var(--default-font), sans-serif;
+        font-size: 15px;
+        font-weight: 650;
+    }
+
+    .promo-bar-closed .promo-bar {
+        display: none;
+    }
+
+    .promo-bar p {
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    .promo-bar__short {
+        display: none;
+    }
+
+    .promo-bar__cta {
+        min-height: 32px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 999px;
+        background: #10150a;
+        color: var(--white-color);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .promo-bar__close {
+        position: absolute;
+        right: 8px;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        background: none;
+        color: #10150a;
+        font-size: 26px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    @media (max-width: 767px) {
+        .promo-bar {
+            justify-content: flex-start;
+            gap: 10px;
+            padding-left: 12px;
+            font-size: 13px;
+        }
+
+        .promo-bar__full {
+            display: none;
+        }
+
+        .promo-bar__short {
+            display: inline;
+        }
+
+        .promo-bar__cta {
+            margin-left: auto;
+            padding: 0 12px;
+            font-size: 13px;
+        }
+
+        .promo-bar__cta span {
+            display: none;
+        }
+    }
+</style>

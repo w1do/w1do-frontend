@@ -123,9 +123,41 @@ import Feature from "../components/Feature.astro";
 <Feature title="Как проектируем окружение" buttonText="Обсудить" />
 ```
 
+### HeroAgentDemo.astro
+- **Путь**: `src/components/HeroAgentDemo.astro`
+- **Статус**: активен (`src/pages/index.astro`)
+- **Назначение**: главный экран главной: H1, подзаголовок, заявка в одну строку (`hero/HeroLeadForm.tsx`, `layout="inline"`), строка о бесплатном разборе, ссылка в Telegram (`shared/TelegramBotCta.astro`, вариант `link`), рейтинг, пример диалога `hero/AgentDialogDemo.astro` и ряд интеграций. Атрибуты `data-winter-avoid` и `data-winter-robot-right` задают новогоднему роботу `shared/WinterTheme.astro` занятые зоны и сторону на телефоне.
+- **Props**: `title`, `description`, `submitLabel`, `reviewNote`, `telegramLabel`, `telegramGoal`, `ratingValue`, `ratingNote` (все `string`), `scenarios: HeroScenario[]`, `integrations: string[]` обязательны; `formSource?: string`, по умолчанию `"hero"`.
+- **Слот**: `after-hero`.
+- **Пример**:
+```astro
+<HeroAgentDemo
+    title="ИИ-агенты для бизнеса"
+    description="Запускаем пилот на одном процессе."
+    submitLabel="Рассчитать проект"
+    reviewNote="Разбор бесплатный."
+    telegramLabel="или напишите в Telegram"
+    telegramGoal="cta_click_hero_telegram"
+    ratingValue="4.9 из 5"
+    ratingNote="более 100 отзывов на фриланс-биржах"
+    scenarios={HERO_SCENARIOS}
+    integrations={["amoCRM", "Telegram"]}
+/>
+```
+
+### hero/AgentDialogDemo.astro
+- **Путь**: `src/components/hero/AgentDialogDemo.astro`
+- **Статус**: активен (`src/components/HeroAgentDemo.astro`)
+- **Назначение**: пример работы агента: вкладки сценариев на radio, диалог и карточка результата. Реплики появляются по очереди средствами CSS; небольшой скрипт компонента переключает вкладки по кругу (8 с), ставит паузу при наведении, фокусе и вне экрана и отключает автопереключение после выбора пользователя. При `prefers-reduced-motion: reduce` всё показано сразу. Переключение рассчитано на три сценария. Данные лежат в `src/lib/hero-scenarios.ts`.
+- **Props**: `scenarios: HeroScenario[]`; `legend?: string`, `agentName?: string`, `exampleLabel?: string` со значениями по умолчанию.
+- **Пример**:
+```astro
+<AgentDialogDemo scenarios={HERO_SCENARIOS} />
+```
+
 ### Hero.astro
 - **Путь**: `src/components/Hero.astro`
-- **Статус**: активен (`src/pages/index.astro`)
+- **Статус**: не подключён; на главной заменён на `HeroAgentDemo.astro`, сохранён для отката
 - **Назначение**: главный экран с заголовком, описанием, CTA в Telegram-бота (`shared/TelegramBotCta.astro`, вариант `hero`) в колонке `.hero-copy`, форм-лидом `HeroLeadForm` и блоком доказательств.
 - **Props**: `title?: string`, `description?: string`, `ctaLabel?: string`, `ctaNote?: string`, `ctaGoal?: string`. Значения по умолчанию заданы в коде; главная передаёт тексты CTA пропсами.
 - **Внутри**: React-остров `hero/HeroLeadForm.tsx`, подключён в `Hero.astro` с `client:load` и `source="hero"`.
@@ -443,23 +475,33 @@ import RequestModal from "../components/contact/RequestModal.astro";
 
 ## Главный экран — `hero/`
 
+### hero/HeroVideoBackground.astro
+- **Путь**: `src/components/hero/HeroVideoBackground.astro`
+- **Статус**: активен (`src/components/HeroAgentDemo.astro`, проп `backdrop`)
+- **Назначение**: фон главного экрана из нескольких роликов, которые по кругу сменяют друг друга кроссфейдом. Видео грузятся после `load` по одному; на экранах уже 1024px берётся вертикальный `mobileVideo`. При `prefers-reduced-motion` и экономии трафика остаётся постер первого слайда. Пауза вне экрана и в скрытой вкладке.
+- **Пропсы**: `slides: HeroBackdropSlide[]` (`video`, `mobileVideo?`, `poster`, `mobilePoster?`), данные — `src/lib/hero-backdrop.ts`, файлы — `public/videos/hero/`.
+- **Пример**:
+```astro
+<HeroVideoBackground slides={HERO_BACKDROP} />
+```
+
 ### hero/HeroLeadForm.tsx
 - **Путь**: `src/components/hero/HeroLeadForm.tsx`
-- **Статус**: активен (`src/components/Hero.astro`)
-- **Назначение**: форма лида на главном экране. Источник заявки — `source = "hero"`.
-- **Props**: нет внешних пропсов; `source` фиксирован.
----
-
-## Юридические тексты — `legal/`
-
+- **Статус**: активен (`src/components/HeroAgentDemo.astro`, `src/components/Hero.astro`)
+- **Назначение**: форма лида на главном экране: имя, телефон, согласие и ловушка от ботов. Имя обязательно и на сервере.
+- **Props**: `source?: string` (по умолчанию `"hero"`), `layout?: "stacked" | "inline"` (в `inline` кнопка идёт перед согласием), `submitLabel?: string`, `note?: string` (пустая строка убирает подпись), `service?: string` (уходит в заявке как услуга). Стили `.hero-lead__*` задаёт родительский hero.
 - **Пример**:
 
 ```astro
 ---
 import HeroLeadForm from "../components/hero/HeroLeadForm";
 ---
-<HeroLeadForm client:load source="hero" />
+<HeroLeadForm client:load source="hero" layout="inline" submitLabel="Рассчитать проект" note="" />
 ```
+
+---
+
+## Юридические тексты — `legal/`
 
 ### legal/LegalConsent.tsx
 - **Путь**: `src/components/legal/LegalConsent.tsx`
@@ -650,17 +692,15 @@ import SpokeCard from "../components/services/cluster/SpokeCard.astro";
 
 ## Сегменты аудиторий — `segments/`
 
-### segments/AudienceDirections.astro
-- **Путь**: `src/components/segments/AudienceDirections.astro`
+### segments/AudienceShowcase.astro
+- **Путь**: `src/components/segments/AudienceShowcase.astro`
 - **Статус**: активен (`src/pages/index.astro`)
-- **Назначение**: блок направлений по аудиториям.
-- **Props**: `id?`, `subTitle?`, `title?`, `titleAccent?`, `description?`, `allHref?`, `allLabel?`, `ctaLabel?`, `audiences?: Audience[]`, `defaultSlug?` — все опциональные.
+- **Назначение**: второй экран главной: крупная карточка техподдержки, четыре карточки сфер, полоса пилота, три SEO-текста, ссылки на услуги и свёрнутый список всех направлений. Только HTML и CSS, без скрипта и анимаций. Заменил `segments/AudienceDirections.astro`.
+- **Props**: поля `AudienceShowcaseContent` из `src/lib/audience-showcase.ts` (`eyebrow`, `title`, `titleAccent`, `description`, `featured`, `cards`, `pilot`, `articles`, `services`, `directions`); `id?: string`, по умолчанию `"directions"`.
 - **Пример**:
+
 ```astro
----
-import AudienceDirections from "../components/segments/AudienceDirections.astro";
----
-<AudienceDirections title="Для кого" defaultSlug="sales" />
+<AudienceShowcase {...AUDIENCE_SHOWCASE} />
 ```
 
 ---
@@ -670,27 +710,12 @@ import AudienceDirections from "../components/segments/AudienceDirections.astro"
 ### partner/PartnerCardsBlock.astro
 - **Путь**: `src/components/partner/PartnerCardsBlock.astro`
 - **Статус**: активен. Монтируется в `src/pages/index.astro` (слот `after-hero`, внутри `<Hero>`), `src/pages/pricing.astro` (между `<About />` и `<DevPricing />`) и `src/layouts/LandingClusterLayout.astro` — только при `partnerBlock: true` во frontmatter лендинга (сейчас у `src/content/landings/ai-agents/index.md`). Показ управляется переменной `PARTNER_BLOCK_ENABLED`: блок выключен только при значениях `false`, `0` или `off` (без учёта регистра); если переменной нет или она пустая, блок включён. Флаг читается на сервере при рендере, при `false` разметка в HTML отсутствует.
-- **Назначение**: партнёрский блок виртуальных карт WANTH TO PAY для оплаты нейросетей. Содержит заголовок, плашки сервисов, сетку из четырёх карт (Easy, Smart, Gift, Prepaid), промокод W1DO с кнопкой копирования и тремя фактами, ссылку на сайт сервиса, CTA в Telegram-бот и SEO-панель с ключами под карточками. Карточки и бейдж «Хит» на Smart берутся из данных. Бренд-материалы: логотип WANTH TO PAY в шапке блока, арт карт Easy и Smart; для Gift и Prepaid вместо арта выводится текстовая плашка-локап (знак и wordmark WANTH TO PAY).
-- **Раскладка карточек**: CSS-грид `repeat(4, minmax(0, 1fr))`; при `max-width: 1200px` — 2 колонки, при `max-width: 640px` — 1 колонка. Свайпера, стрелок и drag-логики в блоке нет: все карточки выводятся сразу.
-- **Обёртка и ширина**: секция строится через `shared/Section.astro` с `mode="full"`; ширину и центрирование задаёт `src/styles/sections.css`, локальный `.container` и `max-width` в блоке не используются.
-- **Композиция**: SEO-текст реализован внутри блока, а не через `shared/SeoBlock.astro`, чтобы не вкладывать самостоятельную секцию в оффер. Выведен в панели `partner-cards__seo`: двухколоночная раскладка, при `max-width: 900px` — одна колонка; ключи показываются чипами (7 штук). CTA до и после SEO-части разделены и выровнены по сетке.
-- **Данные**: тексты, карточки, промокод, реферальные ссылки и SEO-абзацы находятся в `src/lib/partner-block.ts`. Экспорты: `PARTNER_CARDS`, `PARTNER_PROMO`, `PARTNER_PROMO_FACTS` (три факта для правой колонки плашки промокода), `PARTNER_ASSETS` (пути и размеры логотипа и знака), `PARTNER_SERVICES`, `PARTNER_SECTION`, `PARTNER_SEO`, функция `isPartnerBlockEnabled()`. Пропсы передаются поверх этих значений.
-- **Карточка `PartnerCard`**: `id` (идентификатор карты), `name` (название), `price` (условия карты: Easy «990 ₽», Smart «1 590 ₽», Gift «От 429 ₽», Prepaid «0 ₽»; выводится условно, если пустой), `priceNote` (мелкая подпись под ценой: «за выпуск», «подарочные карты», «бесплатный выпуск»), `kind` (`main` — основной продукт, `one-time` — разовая покупка; подпись берётся из `PARTNER_CARD_KIND_LABELS`), `description` (описание), `badge` (необязательный бейдж, например «Хит»), `image` (необязательный путь к арту карты).
-- **Ассеты**: `public/images/partner/`, форматы WebP, 4 файла общим весом около 16 КБ (`card-easy.webp` 5,7 КБ, `card-smart.webp` 5,8 КБ, `wanttopay-logo.webp` 1,6 КБ, `wanttopay-mark.webp` 3,1 КБ; `du -sh` показывает 28K из-за блочного размера ФС). Арт карт и логотип грузятся с `loading="eager"`.
-- **Props**: все опциональные, значения по умолчанию из `src/lib/partner-block.ts`.
-
-| Пропс | Тип | Обязательный | Значение по умолчанию |
-|---|---|---|---|
-| id | string | нет | `"partner-cards"` |
-| subTitle | string | нет | `PARTNER_SECTION.subTitle` |
-| title | string | нет | `PARTNER_SECTION.title` |
-| description | string | нет | `PARTNER_SECTION.description` |
-| cards | PartnerCard[] | нет | `PARTNER_CARDS` |
-| seoTitle | string | нет | `PARTNER_SEO.title` |
-| seoParagraphs | string[] | нет | `PARTNER_SEO.paragraphs` |
-| ctaLabel | string | нет | `PARTNER_SECTION.ctaLabel` |
-
+- **Назначение**: компактный партнёрский блок карт wanttopay для оплаты нейросетей на серой подложке `bg-section` с шапкой как у `ExpertiseVideos` (метка, заголовок слева, логотип и пояснение справа): в панели слева промокод с копированием и кнопка в Telegram, справа четыре строки карт (строка целиком ведёт в бота), ниже свёрнутый раздел с SEO-текстом, описаниями карт и ссылкой на сайт сервиса.
+- **Обёртка и стили**: `shared/Section.astro`; стили глобальные с префиксом `.partner-cards`, потому что корень секции рендерит `Section`.
+- **Props**: `id?`, `subTitle?`, `title?`, `description?`, `cards?: readonly PartnerCard[]`, `seoTitle?`, `seoParagraphs?`, `ctaLabel?`; значения по умолчанию из `src/lib/partner-block.ts`.
+- **Карточка `PartnerCard`**: `id`, `name`, `price`, `priceNote`, `summary` (строка в списке), `description` (в свёрнутом разделе), `badge?`, `image?`.
 - **Пример**:
+
 ```astro
 ---
 import PartnerCardsBlock from "../components/partner/PartnerCardsBlock.astro";
@@ -852,16 +877,27 @@ import Breadcrumbs from "../components/shared/Breadcrumbs.astro";
 <Breadcrumbs title="Услуги" withSchema />
 ```
 
+- **Компактный вариант**: `compact` убирает большую фоновую шапку и анимацию заголовка; используется на странице кейса с разбором.
+
+### shared/CityBlock.astro
+- **Путь**: `src/components/shared/CityBlock.astro`
+- **Статус**: активен (`src/components/shared/Footer.astro`, то есть на всех страницах с подвалом)
+- **Назначение**: блок городов перед подвалом: плитки всех городов из CMS со ссылками на городские главные, текущий город выделен. Если список городов недоступен, блок не выводится.
+- **Props**: `id?` (по умолчанию `"cities"`, на него ведёт «Все города» из шапки), `subTitle?`, `title?`, `description?`, `currentLabel?`.
+- **Пример**:
+
+```astro
+<CityBlock />
+```
+
 ### shared/CitySelector.astro
 - **Путь**: `src/components/shared/CitySelector.astro`
 - **Статус**: активен (`src/components/shared/Header.astro`)
-- **Назначение**: Выбор города в шапке: список городов текущего региона из `Astro.locals.region`.
-- **Props**: нет.
+- **Назначение**: выбор города в шапке: значок, название и панель со всеми городами в колонки. Выводится только там, где определён регион (главная и городские главные).
+- **Props**: `heading?`, `allLabel?`, `allHref?` (по умолчанию `"#cities"`).
 - **Пример**:
+
 ```astro
----
-import CitySelector from "../components/shared/CitySelector.astro";
----
 <CitySelector />
 ```
 
@@ -896,6 +932,7 @@ import Footer from "../components/shared/Footer.astro";
 - **Статус**: активен; новая навигация — по умолчанию, `menuVariant="legacy"` — аварийный откат на прежнюю шапку
 - **Назначение**: Шапка сайта: навигация, CTA в Telegram-бота (`shared/TelegramBotCta.astro`, вариант `compact`), выбор города (`CitySelector`) и мобильное меню. По умолчанию рендерится новая навигация с панелью «Услуги».
   - **Новое меню (по умолчанию)**: `ul.nav-proto-menu` с шестью пунктами из `src/lib/navigation/menu.ts` — «Услуги» (панель `shared/MegaMenuCards.astro`, вариант A), «ИИ-агенты» (`/ai-agents`, небольшой dropdown), «Курсы», «Кейсы», «Блог», «Агентство» (`/about`, dropdown на 6 ссылок). Пункта «Главная» нет — логотип ведёт на `/`; «Консультации» и «Вайб-кодинг» живут внутри панели «Услуги». Вместо кнопки «Связаться» выводится `TelegramBotCta` с подписью «ИИ-ассистент», `ariaLabel` «Открыть ИИ-ассистента в Telegram» и целью `cta_click_header_telegram`; `CitySelector` и логотип не меняются.
+  - **Вид и состояния**: шапка без подложки, `position: fixed`; после прокрутки получает класс `is-scrolled` и непрозрачную полосу с нижней линией. Стили — `src/styles/header.css` под `.header-quiet`; при включённой гирлянде отступ сверху 50px. Текущий раздел помечается классом `is-current` (`src/lib/navigation/active.ts`), текущая ссылка — `aria-current="page"`.
   - **CTA на всех брейкпоинтах**: `.header-btn` вынесен из `.main-menu`, поэтому кнопка видна и при скрытом мобильном меню; на 576px и шире выводится подпись, на 575px и уже — только иконка 44×44 с доступным именем из `ariaLabel`. На 480px и уже логотип уменьшен до 156px и уменьшены отступы, чтобы ряд с `CitySelector`, CTA и бургером помещался на 360px.
   - **Выпадающие списки** «ИИ-агенты» и «Агентство»: разметка `li[data-nav-dropdown]` → триггер `a[data-nav-dropdown-trigger]` с `aria-haspopup`, `aria-expanded`, `aria-controls` и `ul.nav-proto-dropdown[data-nav-dropdown-panel]`. Поведение (скрипт компонента): hover с задержкой 150мс на открытие и закрытие, клик/Enter — переключение, `ArrowDown` — открыть и перейти к первой ссылке, Escape — закрыть и вернуть фокус на триггер, клик вне — закрыть. Состояние открытия — класс `is-open`; правила `custom.css` для hover перекрыты scoped-стилями, поэтому список не открывается «сам по себе».
   - **Мобильное меню (<992px)**: бургер `button[data-nav-burger]` (44×44, `aria-expanded`, `aria-controls="mobile-nav"`) открывает шторку `div.nav-proto-drawer` со `shared/NavAccordion.astro` (аккордеон: 6 пунктов → 6 направлений «Услуг» → все услуги направления → «Все услуги»; «Агентство» раскрывается в 6 ссылок). При открытом меню на `body` висит класс `nav-proto-locked` (блокировка скролла), Escape и кнопка «×» закрывают меню с возвратом фокуса на бургер, клик по ссылке — тоже закрывает. Шторка вынесена за `.header-sticky`, потому что `backdrop-filter` создаёт containing block для `position: fixed`.
@@ -1067,10 +1104,59 @@ import Spacer from "../components/shared/Spacer.astro";
 <Spacer height="40px" />
 ```
 
+### promo/Promo.astro
+- **Путь**: `src/components/promo/Promo.astro`
+- **Статус**: активен (`src/layouts/Layout.astro`)
+- **Назначение**: акция со скидкой: выводит полосу и окно, пока `isPromoActive` возвращает `true`. Настройки (скидка, срок `endsAt`, тексты, задержка, тихие страницы) лежат в `src/lib/promo.ts`.
+- **Props**: `offer?: PromoOffer`.
+- **Пример**: `<Promo />`
+
+### promo/PromoBar.astro
+- **Путь**: `src/components/promo/PromoBar.astro`
+- **Статус**: активен (`src/components/promo/Promo.astro`)
+- **Назначение**: фиксированная полоса над шапкой, высота в `--promo-height`; крестик закрывает её и запоминает это в `localStorage`.
+- **Props**: `text`, `shortText`, `ctaLabel`, `closeLabel?`, `storageKey?`.
+- **Пример**: `<PromoBar text="Скидка" shortText="Скидка" ctaLabel="Получить" />`
+
+### promo/PromoModal.astro
+- **Путь**: `src/components/promo/PromoModal.astro`
+- **Статус**: активен (`src/components/promo/Promo.astro`)
+- **Назначение**: окно с формой `hero/HeroLeadForm` (`source="promo"`): открывается через `delaySeconds` или при уходе курсора, один раз на посетителя, не открывается поверх ввода; на телефоне панель снизу. Открывается также кнопками `[data-promo-open]` и событием `promo:open` (его шлёт новогодний робот).
+- **Props**: `discount`, `label`, `title`, `description`, `scope`, `submitLabel`, `declineLabel`, `leadNote`, `delaySeconds`, `autoOpen?`, `storageKey?`.
+- **Пример**: `<PromoModal {...PROMO_OFFER} />`
+
+### cases/CaseCards.astro
+- **Путь**: `src/components/cases/CaseCards.astro`
+- **Статус**: активен (`src/pages/index.astro`, сразу под hero)
+- **Назначение**: карточки кейсов со ссылками на `/case/...` и фильтрами по темам. Данные в `src/lib/case-cards.ts`. Картинка карточки плавно переходит в обложку кейса (`src/styles/case-transition.css`, View Transitions; без поддержки браузера обычный переход).
+- **Props**: `id?` (по умолчанию `"cases"`), `subTitle?`, `title?`, `description?`, `cases?: CaseCard[]`, `openLabel?`.
+- **Пример**: `<CaseCards />`
+
+### cases/BeforeAfter.astro
+- **Путь**: `src/components/cases/BeforeAfter.astro`
+- **Статус**: активен (`cases/CaseCards.astro`, `cases/CaseStory.astro`) для кейсов из `src/lib/case-comparisons.ts`, сейчас это автосервис
+- **Назначение**: шторка «Было / Теперь»: при появлении проигрывает хаос и порядок, дальше черта тянется мышью, пальцем и клавиатурой; на телефоне переключатель. Тексты в HTML, анимации на CSS (`src/styles/before-after.css`), при `prefers-reduced-motion` всё видно сразу.
+- **Props**: `comparison: CaseComparison`, `transitionName?`, `label?`.
+- **Пример**: `<BeforeAfter comparison={CASE_COMPARISONS["autoservice-automation"]} />`
+
+### cases/CaseStory.astro
+- **Путь**: `src/components/cases/CaseStory.astro`
+- **Статус**: активен (`src/layouts/ProjectLayout.astro`, когда страница кейса передаёт `story`)
+- **Назначение**: пошаговый разбор кейса: обложка, шаги «Что было / Что сделали / Что получилось» со схемами, заявка и ссылка на следующий кейс. Весь текст в HTML. Собирается для любого кейса из CMS функцией `buildCaseStory` (`src/lib/case-story.ts`): задачи, шаги подхода и итог; фразы от первого лица отбрасываются. Тип схемы определяется по названию шага, уточнить подписи можно в `src/lib/case-scenes.ts`.
+- **Props**: `story: CaseStoryData`, `schemeLabel?`, `ctaTitle?`, `ctaLabel?`, `backLabel?`, `backHref?`, `next?`.
+- **Пример**: `<CaseStory story={story} next={nextCase} />`
+
+### cases/StoryScene.astro
+- **Путь**: `src/components/cases/StoryScene.astro`
+- **Статус**: активен (`src/components/cases/CaseStory.astro`)
+- **Назначение**: декоративная схема шага (`aria-hidden`): `problem`, `call`, `calendar`, `documents`, `routing`, `chart`, `review`, `flow`, `result`.
+- **Props**: `scene`, `items: string[]`, `lines?: string[]`.
+- **Пример**: `<StoryScene scene="calendar" items={["Пн", "Вт", "Ср", "Чт", "Пт"]} />`
+
 ### shared/TelegramBotCta.astro
 - **Путь**: `src/components/shared/TelegramBotCta.astro`
-- **Статус**: активен (`src/components/Hero.astro`, `src/components/shared/Header.astro`)
-- **Назначение**: CTA в Telegram-бота @w1do_digital_bot: акцентная кнопка с иконкой из `/images/media/icon-telegram-chat.svg`, подписью-пояснением и анимацией свечения и шиммера на `transform`/`opacity`. Ссылка открывается в новой вкладке с `rel="noopener noreferrer"`. Клик по `[data-tg-cta]` отправляет цель Метрики через `ym(counterId, 'reachGoal', goal)`, номер берётся из `PUBLIC_YM_COUNTER_ID`; без Метрики переход не прерывается. Классы `.tg-cta*` не совпадают с `a.btn-default` и `a[data-open-chat]`, поэтому `ChatPopup` ссылку не перехватывает. При `prefers-reduced-motion: reduce` анимации и переходы отключены. `variant="hero"` — блок с подписью для первого экрана, `variant="compact"` — кнопка для шапки и других компактных мест; на экранах до 575px подпись компактной кнопки скрыта визуально, остаётся иконка 44×44.
+- **Статус**: активен (`src/components/HeroAgentDemo.astro`, `src/components/shared/Header.astro`, `src/components/Hero.astro`)
+- **Назначение**: CTA в Telegram-бота @w1do_digital_bot: акцентная кнопка с иконкой из `/images/media/icon-telegram-chat.svg`, подписью-пояснением и анимацией свечения и шиммера на `transform`/`opacity`. Ссылка открывается в новой вкладке с `rel="noopener noreferrer"`. Клик по `[data-tg-cta]` отправляет цель Метрики через `ym(counterId, 'reachGoal', goal)`, номер берётся из `PUBLIC_YM_COUNTER_ID`; без Метрики переход не прерывается. Классы `.tg-cta*` не совпадают с `a.btn-default` и `a[data-open-chat]`, поэтому `ChatPopup` ссылку не перехватывает. При `prefers-reduced-motion: reduce` анимации и переходы отключены. `variant="hero"` — блок с подписью для первого экрана, `variant="compact"` — кнопка для шапки и других компактных мест; на экранах до 575px подпись компактной кнопки скрыта визуально, остаётся иконка 44×44. `variant="link"` — тихая текстовая ссылка без иконки с той же целью аналитики.
 - **Props**:
 
 | Пропс | Тип | Обязательный | Значение по умолчанию |
@@ -1424,3 +1510,15 @@ import FaqSidebar from "../components/shared/faq/FaqSidebar.astro";
 3. `contact/RequestModal.astro` хардкодит список услуг. Для переиспользования его стоит вынести в пропсы.
 4. Тестов на компоненты нет, кроме `tests/chat-markdown.test.ts` для `chat/chat-markdown.ts`.
 5. Импортёры проверены по `src/`: `Blog.astro` — только `pages/index.astro`; `CitySelector.astro` — только `shared/Header.astro`; `FaqPageContent.astro` — только `pages/knowledge/index.astro`; `FaqSidebar.astro` — только `shared/faq/FaqPageContent.astro`; `ChatConsent.tsx` и `ChatLeadCard.tsx` — только `chat/AiChat.tsx`. Статусы приведены в соответствие с этими данными.
+
+### ResponsiblePerson.astro
+- **Путь**: `src/components/shared/ResponsiblePerson.astro`
+- **Статус**: активен (`src/pages/index.astro`, первым в слоте `after-hero`)
+- **Назначение**: карточка ответственного за проект — фото (или инициалы), роль, описание, чипы навыков и контакты.
+- **Props**: `title`, `name`, `role`, `description`, `initials` (required); `id?` (по умолчанию `responsible`), `photo?` (`{ src, alt, width, height }`, вырезанное фото по пояс), `facts?: string[]` (опыт), `skills?: string[]`, `contacts?: { href, label, icon }[]` (icon — классы Font Awesome).
+- **Пример**:
+
+```astro
+<ResponsiblePerson title="Кто отвечает за ваш проект" name="Имя Фамилия" role="Роль"
+    description="Что делает в проекте." initials="ИФ" skills={["ИИ-агенты"]} />
+```

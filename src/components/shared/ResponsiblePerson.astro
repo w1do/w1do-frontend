@@ -1,0 +1,259 @@
+---
+/**
+ * Карточка ответственного за проект: фото (или инициалы), роль, описание, навыки и контакты.
+ * Все тексты и ссылки приходят пропсами.
+ */
+import Section from "./Section.astro";
+
+interface Props {
+    id?: string;
+    title: string;
+    name: string;
+    role: string;
+    description: string;
+    /** Вырезанное фото по пояс на прозрачном фоне. Без него выводятся инициалы. */
+    photo?: { src: string; alt: string; width: number; height: number };
+    initials: string;
+    facts?: string[];
+    skills?: string[];
+    contacts?: { href: string; label: string; icon: string }[];
+}
+
+const {
+    id = "responsible",
+    title,
+    name,
+    role,
+    description,
+    photo,
+    initials,
+    facts = [],
+    skills = [],
+    contacts = [],
+} = Astro.props;
+---
+
+<Section id={id} labelledBy={`${id}-title`} class="responsible">
+    <div class="section-title">
+        <h2 id={`${id}-title`}>{title}</h2>
+    </div>
+
+    <div class:list={["responsible-card", { "has-photo": photo }]}>
+        <div class="responsible-media">
+            {photo ? (
+                <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    width={photo.width}
+                    height={photo.height}
+                    loading="lazy"
+                    decoding="async"
+                />
+            ) : (
+                <span class="responsible-initials" aria-hidden="true">{initials}</span>
+            )}
+        </div>
+
+        <div class="responsible-body">
+            <i class="fa-solid fa-quote-left responsible-quote" aria-hidden="true"></i>
+            <h3>{name}</h3>
+            <p class="responsible-role">{role}</p>
+            <p class="responsible-text">{description}</p>
+
+            {facts.length > 0 && (
+                <ul class="responsible-facts" aria-label="Опыт">
+                    {facts.map((fact) => <li>{fact}</li>)}
+                </ul>
+            )}
+
+            {skills.length > 0 && (
+                <ul class="responsible-skills" aria-label="Навыки">
+                    {skills.map((skill) => <li>{skill}</li>)}
+                </ul>
+            )}
+
+            {contacts.length > 0 && (
+                <div class="responsible-contacts">
+                    {contacts.map((contact) => (
+                        <a href={contact.href} target="_blank" rel="noopener">
+                            <span class="responsible-icon"><i class={contact.icon} aria-hidden="true"></i></span>
+                            {contact.label}
+                        </a>
+                    ))}
+                </div>
+            )}
+        </div>
+    </div>
+</Section>
+
+<style>
+    /* Корень секции рисует Section.astro, поэтому селектор глобальный. */
+    :global(.responsible) {
+        margin-block: clamp(48px, 6vw, 96px);
+    }
+
+    /* Карточка идёт по ширине соседнего блока, заголовок — по его внутреннему отступу. */
+    .section-title {
+        padding-inline: clamp(14px, 2.4vw, 44px);
+    }
+
+    @media (max-width: 575px) {
+        .section-title {
+            padding-inline: 5px;
+        }
+    }
+
+    .responsible-card {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        margin-top: clamp(40px, 5vw, 64px);
+        background: #161616;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 28px;
+    }
+
+    .responsible-media {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 420px;
+        border-radius: 27px 0 0 27px;
+        background: radial-gradient(circle at 50% 50%, rgba(207, 248, 94, 0.42), rgba(207, 248, 94, 0.1) 38%, transparent 66%);
+    }
+
+    .responsible-media img {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: calc(100% + 32px);
+        object-fit: contain;
+        object-position: bottom;
+        border-bottom-left-radius: 27px;
+    }
+
+    .responsible-initials {
+        display: grid;
+        place-items: center;
+        width: clamp(160px, 18vw, 232px);
+        aspect-ratio: 1;
+        border: 1px solid var(--accent-color);
+        border-radius: 50%;
+        background: #0c0c0c;
+        color: var(--accent-color);
+        font-size: clamp(52px, 6vw, 76px);
+    }
+
+    .responsible-body {
+        position: relative;
+        padding: clamp(24px, 4vw, 56px);
+    }
+
+    .responsible-quote {
+        position: absolute;
+        top: clamp(24px, 4vw, 48px);
+        right: clamp(24px, 4vw, 48px);
+        color: var(--accent-color);
+        font-size: clamp(32px, 4.5vw, 64px);
+    }
+
+    h3 {
+        margin: 0;
+        padding-right: clamp(48px, 6vw, 88px);
+        color: var(--primary-color);
+        font-size: clamp(28px, 3.4vw, 46px);
+        line-height: 1.1;
+    }
+
+    .responsible-role {
+        margin: 12px 0 0;
+        color: var(--accent-color);
+        font-size: 20px;
+    }
+
+    .responsible-text {
+        max-width: 58ch;
+        margin: 20px 0 0;
+        color: var(--text-color);
+        font-size: 17px;
+        line-height: 1.6;
+    }
+
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 24px 0 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .responsible-facts {
+        flex-direction: column;
+        color: var(--text-color);
+    }
+
+    .responsible-skills li {
+        padding: 9px 18px;
+        border: 1px solid rgba(207, 248, 94, 0.55);
+        border-radius: 12px;
+        color: var(--primary-color);
+        font-size: 16px;
+    }
+
+    .responsible-contacts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 32px;
+        margin-top: 28px;
+        padding-top: 24px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .responsible-contacts a {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 44px;
+        color: var(--primary-color);
+        overflow-wrap: anywhere;
+    }
+
+    .responsible-contacts a:hover {
+        color: var(--accent-color);
+    }
+
+    .responsible-contacts a:focus-visible {
+        outline: 2px solid var(--accent-color);
+        outline-offset: 4px;
+    }
+
+    .responsible-icon {
+        display: grid;
+        flex: 0 0 44px;
+        place-items: center;
+        height: 44px;
+        border: 1px solid rgba(207, 248, 94, 0.55);
+        border-radius: 50%;
+    }
+
+    @media (max-width: 991px) {
+        .responsible-card {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .responsible-media {
+            min-height: 260px;
+            border-radius: 27px 27px 0 0;
+        }
+
+        .has-photo .responsible-media {
+            min-height: 360px;
+        }
+
+        .responsible-media img {
+            border-radius: 0;
+        }
+    }
+</style>

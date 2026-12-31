@@ -2,8 +2,13 @@
 import Layout from '../layouts/Layout.astro';
 import { HOME_ORIGINAL_FAQS } from "../lib/home-faqs";
 import Header from "../components/shared/Header.astro";
-import Hero from "../components/Hero.astro";
-import AudienceDirections from "../components/segments/AudienceDirections.astro";
+import HeroAgentDemo from "../components/HeroAgentDemo.astro";
+import { HERO_SCENARIOS } from "../lib/hero-scenarios";
+import { HERO_BACKDROP } from "../lib/hero-backdrop";
+import CaseCards from "../components/cases/CaseCards.astro";
+import ResponsiblePerson from "../components/shared/ResponsiblePerson.astro";
+import AudienceShowcase from "../components/segments/AudienceShowcase.astro";
+import { AUDIENCE_SHOWCASE } from "../lib/audience-showcase";
 import About from "../components/About.astro";
 import MediaResources from "../components/media/MediaResources.astro";
 import Services from "../components/Services.astro";
@@ -218,17 +223,38 @@ const homeSchemas = [homeServiceSchema, homeProcessSchema, homeFaqSchema];
 	schema={homeSchemas}
 >
 	<Header/>
-	<Hero
-		title="ИИ-агенты для бизнеса: разработка, внедрение и сопровождение под ключ"
-		description="Команда AiCRAFT разрабатывает ИИ-агентов для бизнеса: поддержки, продаж и работы с документами. Подключаем CRM, 1С и мессенджеры, а результат проверяем на ваших примерах до запуска в работу."
-		ctaLabel="Начать консультацию в Telegram"
-		ctaNote="Предварительная консультация и первичная заявка — в переписке с ИИ-ассистентом."
-		ctaGoal="cta_click_hero_telegram"
+	<HeroAgentDemo
+		title="ИИ-агенты для бизнеса, которые отвечают клиентам и ведут CRM"
+		description={`Запускаем пилот на одном процессе за 2–4 недели, от ${formatRubleAmount(STARTING_PROJECT_PRICE)} ₽. До запуска проверяем на ваших примерах.`}
+		submitLabel="Рассчитать проект"
+		reviewNote="Разбор бесплатный: перезвоним, расспросим о задаче и предложим сценарий с оценкой."
+		telegramLabel="или напишите в Telegram"
+		telegramGoal="cta_click_hero_telegram"
+		ratingValue="4.9 из 5"
+		ratingNote="более 100 отзывов на фриланс-биржах"
+		scenarios={HERO_SCENARIOS}
+		integrations={["amoCRM", "Bitrix24", "1С", "Telegram", "Телефония"]}
+		backdrop={HERO_BACKDROP}
 	>
-		<AudienceDirections slot="after-hero" />
+		<ResponsiblePerson
+			slot="after-hero"
+			title="Кто отвечает за ваш проект"
+			name="Денис Митрофанов"
+			role="Отвечает за интеграцию и внедрение"
+			description="Денис ведёт проект от разбора задачи до передачи в поддержку: собирает архитектуру, подключает интеграции и проверяет результат на ваших примерах."
+			initials="ДМ"
+			photo={{ src: "/images/denis-mitrofanov.webp", alt: "Денис Митрофанов, отвечает за интеграцию и внедрение в AiCRAFT", width: 900, height: 1173 }}
+			skills={["ИИ-агенты", "LLM и RAG", "MCP-серверы", "CRM и 1С"]}
+			contacts={[
+				{ href: "https://t.me/W1DO_DIGITAL", label: "@W1DO_DIGITAL", icon: "fa-brands fa-telegram" },
+				{ href: "https://www.youtube.com/@w1do_digital", label: "@w1do_digital", icon: "fa-brands fa-youtube" },
+			]}
+		/>
+		<CaseCards slot="after-hero" />
+		<AudienceShowcase slot="after-hero" {...AUDIENCE_SHOWCASE} />
 		<ExpertiseVideos slot="after-hero" formId={offerFormId} />
 		<PartnerCardsBlock slot="after-hero" />
-	</Hero>
+	</HeroAgentDemo>
 	<Feature homeOriginal
 		subTitle="Основы"
 		title="Что такое ИИ-агент и чем он отличается от чат-бота"

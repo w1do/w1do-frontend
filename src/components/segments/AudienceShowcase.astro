@@ -1,0 +1,541 @@
+---
+import Section from "../shared/Section.astro";
+import type { AudienceShowcaseContent } from "../../lib/audience-showcase";
+
+type Props = AudienceShowcaseContent & { id?: string };
+
+const {
+    id = "directions",
+    eyebrow,
+    title,
+    titleAccent,
+    description,
+    featured,
+    cards,
+    pilot,
+    articles,
+    services,
+    directions,
+} = Astro.props;
+---
+
+<Section class="audience" id={id} labelledBy={`${id}-title`}>
+    <header class="audience__head">
+        <span class="audience__eyebrow">{eyebrow}</span>
+        <h2 class="audience__title" id={`${id}-title`}>
+            {title}
+            <span>{titleAccent}</span>
+        </h2>
+        <p class="audience__lead">{description}</p>
+    </header>
+
+    <div class="audience__grid">
+        <article class="audience__card audience__card--featured">
+            <i class:list={["fa-solid", featured.icon, "audience__icon"]} aria-hidden="true"></i>
+            <h3 class="audience__name">{featured.title}</h3>
+            <p class="audience__label">Задача</p>
+            <p class="audience__text">{featured.task}</p>
+            <p class="audience__label">Что делает агент</p>
+            <ul class="audience__steps" role="list">
+                {featured.steps.map((step) => (
+                    <li><i class="fa-solid fa-check" aria-hidden="true"></i>{step}</li>
+                ))}
+            </ul>
+            <p class="audience__result"><strong>Результат:</strong> {featured.result}</p>
+            <a class="audience__link" href={featured.link.href}>{featured.link.title} <span aria-hidden="true">→</span></a>
+        </article>
+
+        {cards.map((card) => (
+            <article class="audience__card">
+                <i class:list={["fa-solid", card.icon, "audience__icon"]} aria-hidden="true"></i>
+                <h3 class="audience__name">{card.title}</h3>
+                <p class="audience__text">{card.text}</p>
+                <ul class="audience__tags" role="list">
+                    {card.tags.map((tag) => <li>{tag}</li>)}
+                </ul>
+                <a class="audience__link" href={card.link.href}>{card.link.title} <span aria-hidden="true">→</span></a>
+            </article>
+        ))}
+    </div>
+
+    <div class="audience__pilot">
+        <div>
+            <p class="audience__pilot-title">{pilot.title}</p>
+            <p class="audience__pilot-note">{pilot.note}</p>
+        </div>
+        <a class="audience__pilot-cta" href="/contact" data-request-modal>{pilot.ctaLabel} <span aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="audience__articles">
+        {articles.map((article) => (
+            <div class="audience__article">
+                <h3>{article.title}</h3>
+                {article.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+            </div>
+        ))}
+    </div>
+
+    <nav class="audience__services" aria-label="Услуги для внедрения">
+        {services.map((service) => <a href={service.href}>{service.title}</a>)}
+    </nav>
+
+    <details class="audience__all">
+        <summary>
+            <span>
+                {directions.label}
+                <small>{directions.hint}</small>
+            </span>
+        </summary>
+        <div class="audience__all-body">
+            <h3>{directions.heading}</h3>
+            <p>{directions.intro}</p>
+            <div class="audience__groups">
+                {directions.groups.map((group) => (
+                    <div class="audience__group">
+                        <h4><i class:list={["fa-solid", group.icon]} aria-hidden="true"></i>{group.title}</h4>
+                        <ul role="list">
+                            {group.names.map((name) => <li>{name}</li>)}
+                        </ul>
+                    </div>
+                ))}
+            </div>
+            <p class="audience__disclaimer">{directions.disclaimer}</p>
+        </div>
+    </details>
+</Section>
+
+<style is:global>
+    .audience {
+        padding-block: clamp(48px, 5vw, 88px);
+        font-family: var(--default-font), sans-serif;
+    }
+
+    .audience p,
+    .audience ul,
+    .audience li {
+        margin: 0;
+        padding: 0;
+    }
+
+    .audience ul {
+        list-style: none;
+    }
+
+    .audience__eyebrow {
+        display: inline-block;
+        padding: 8px 18px;
+        border: 1px solid var(--accent-color);
+        border-radius: 999px;
+        color: var(--accent-color);
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .audience__title {
+        margin: 22px 0 0;
+        color: var(--white-color);
+        font-size: clamp(32px, 4.2vw, 68px);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.08;
+    }
+
+    .audience__title span {
+        display: block;
+        color: var(--accent-color);
+    }
+
+    .audience .audience__lead {
+        max-width: 46em;
+        margin-top: 18px;
+        color: #b9beb4;
+        font-size: clamp(16px, 1.3vw, 20px);
+        line-height: 1.55;
+    }
+
+    .audience__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin-top: clamp(28px, 3vw, 44px);
+    }
+
+    .audience__card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: clamp(20px, 2.2vw, 34px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 18px;
+        background: #141614;
+        transition: border-color 0.2s ease;
+    }
+
+    .audience__card:hover,
+    .audience__card:focus-within {
+        border-color: rgba(207, 248, 94, 0.55);
+    }
+
+    .audience__card--featured {
+        grid-row: span 2;
+        border-color: var(--accent-color);
+        background: #1a1f12;
+    }
+
+    .audience__icon {
+        color: var(--accent-color);
+        font-size: 34px;
+    }
+
+    .audience__card--featured .audience__icon {
+        font-size: 46px;
+    }
+
+    .audience__name {
+        margin: 20px 0 0;
+        color: var(--white-color);
+        font-size: clamp(20px, 1.6vw, 26px);
+        font-weight: 650;
+        line-height: 1.22;
+    }
+
+    .audience__card--featured .audience__name {
+        font-size: clamp(24px, 2.4vw, 38px);
+    }
+
+    .audience .audience__label {
+        margin-top: 26px;
+        color: var(--white-color);
+        font-size: 17px;
+        font-weight: 650;
+    }
+
+    .audience .audience__text {
+        margin-top: 10px;
+        color: #b9beb4;
+        font-size: 16px;
+        line-height: 1.55;
+    }
+
+    .audience .audience__steps {
+        display: grid;
+        gap: 14px;
+        margin-top: 14px;
+    }
+
+    .audience__steps li {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        color: #d7dad2;
+        font-size: 16px;
+        line-height: 1.4;
+    }
+
+    .audience__steps i {
+        display: inline-flex;
+        flex: 0 0 28px;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--accent-color);
+        color: #10150a;
+        font-size: 13px;
+    }
+
+    .audience .audience__result {
+        align-self: stretch;
+        margin-top: 28px;
+        padding: 20px 24px;
+        border-radius: 14px;
+        background: var(--accent-color);
+        color: #10150a;
+        font-size: 17px;
+        line-height: 1.45;
+    }
+
+    .audience__result strong {
+        color: #10150a;
+    }
+
+    .audience .audience__tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+    }
+
+    .audience__tags li {
+        padding: 6px 14px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 10px;
+        color: #d7dad2;
+        font-size: 14px;
+    }
+
+    .audience__link {
+        margin-top: auto;
+        padding-top: 22px;
+        color: var(--accent-color);
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .audience__pilot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        margin-top: 20px;
+        padding: clamp(24px, 3vw, 48px);
+        border-radius: 18px;
+        background: var(--accent-color);
+        color: #10150a;
+    }
+
+    .audience .audience__pilot-title {
+        font-size: clamp(26px, 2.8vw, 46px);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+    }
+
+    .audience .audience__pilot-note {
+        margin-top: 8px;
+        font-size: clamp(16px, 1.3vw, 20px);
+        line-height: 1.45;
+    }
+
+    .audience__pilot-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        min-height: 64px;
+        padding: 0 40px;
+        border-radius: 14px;
+        background: #10150a;
+        color: var(--white-color);
+        font-size: 17px;
+        font-weight: 650;
+    }
+
+    .audience__pilot-cta:hover {
+        color: var(--accent-color);
+    }
+
+    .audience__articles {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(24px, 3vw, 56px);
+        margin-top: clamp(36px, 4vw, 64px);
+    }
+
+    .audience__article::before {
+        content: "";
+        display: block;
+        width: 48px;
+        height: 4px;
+        border-radius: 4px;
+        background: var(--accent-color);
+    }
+
+    .audience__article h3 {
+        margin: 20px 0 14px;
+        color: var(--white-color);
+        font-size: clamp(19px, 1.5vw, 24px);
+        font-weight: 650;
+        line-height: 1.3;
+    }
+
+    .audience .audience__article p {
+        margin-top: 10px;
+        color: #b9beb4;
+        font-size: 16px;
+        line-height: 1.65;
+    }
+
+    .audience__services {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px 36px;
+        margin-top: clamp(28px, 3vw, 44px);
+        padding-top: 24px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .audience__services a {
+        color: var(--accent-color);
+        font-size: 15px;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    .audience__all {
+        margin-top: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        background: #141614;
+    }
+
+    .audience__all summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px 26px;
+        color: var(--white-color);
+        font-size: 18px;
+        font-weight: 650;
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .audience__all summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .audience__all summary::after {
+        content: "+";
+        color: var(--accent-color);
+        font-size: 28px;
+        font-weight: 400;
+        line-height: 1;
+    }
+
+    .audience__all[open] summary::after {
+        content: "−";
+    }
+
+    .audience__all summary small {
+        display: block;
+        margin-top: 4px;
+        color: #8f958b;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .audience__all-body {
+        padding: clamp(20px, 2.4vw, 36px) clamp(14px, 1.8vw, 26px) 24px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .audience__all-body h3 {
+        margin: 0;
+        color: var(--white-color);
+        font-size: clamp(22px, 2vw, 32px);
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .audience .audience__all-body > p {
+        margin-top: 10px;
+        color: #b9beb4;
+        font-size: 16px;
+        line-height: 1.55;
+    }
+
+    .audience__groups {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 24px;
+    }
+
+    .audience__group {
+        padding: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        background: #0f110f;
+        transition: border-color 0.2s ease;
+    }
+
+    .audience__group:hover {
+        border-color: rgba(207, 248, 94, 0.45);
+    }
+
+    .audience__group h4 {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 14px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--white-color);
+        font-size: 17px;
+        font-weight: 650;
+        line-height: 1.3;
+    }
+
+    .audience__group h4 i {
+        display: inline-flex;
+        flex: 0 0 38px;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: rgba(207, 248, 94, 0.12);
+        color: var(--accent-color);
+        font-size: 16px;
+    }
+
+    .audience .audience__group li {
+        position: relative;
+        padding-left: 16px;
+        color: #c9cec3;
+        font-size: 15px;
+        line-height: 1.9;
+    }
+
+    .audience__group li::before {
+        content: "";
+        position: absolute;
+        top: 0.85em;
+        left: 0;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--accent-color);
+    }
+
+    .audience .audience__all-body > .audience__disclaimer {
+        margin-top: 20px;
+        color: #8f958b;
+        font-size: 13px;
+    }
+
+    @media (max-width: 1199px) {
+        .audience__grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .audience__card--featured {
+            grid-column: 1 / -1;
+            grid-row: auto;
+        }
+
+        .audience__groups {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 767px) {
+        .audience {
+            padding-inline: 5px;
+        }
+
+        .audience__grid,
+        .audience__articles,
+        .audience__groups {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .audience__pilot-cta {
+            width: 100%;
+        }
+    }
+</style>

@@ -4,9 +4,19 @@ import LegalConsent from "../legal/LegalConsent";
 
 interface HeroLeadFormProps {
     source?: string;
+    layout?: "stacked" | "inline";
+    submitLabel?: string;
+    note?: string;
+    service?: string;
 }
 
-export default function HeroLeadForm({ source = "hero" }: HeroLeadFormProps) {
+export default function HeroLeadForm({
+    source = "hero",
+    layout = "stacked",
+    submitLabel = "Получить расчёт",
+    note = "Перезвоним и разберём задачу. Без рассылок.",
+    service,
+}: HeroLeadFormProps) {
     const { status, message, handleSubmit } = useContactForm({ source });
     const uid = useId().replaceAll(":", "");
     const successRef = useRef<HTMLDivElement>(null);
@@ -30,6 +40,14 @@ export default function HeroLeadForm({ source = "hero" }: HeroLeadFormProps) {
         );
     }
 
+    const consent = <LegalConsent id={`${uid}-legal`} />;
+    const submit = (
+        <button type="submit" className="hero-lead__submit" disabled={isLoading}>
+            {isLoading ? "Отправляем…" : submitLabel}
+            {!isLoading && <span aria-hidden="true">→</span>}
+        </button>
+    );
+
     return (
         <form className="hero-lead__form" method="POST" onSubmit={handleSubmit} noValidate>
             {/* Honeypot: скрыт от людей, привлекателен для ботов. */}
@@ -39,6 +57,8 @@ export default function HeroLeadForm({ source = "hero" }: HeroLeadFormProps) {
                     <input type="text" name="max" tabIndex={-1} autoComplete="off" />
                 </label>
             </div>
+
+            {service && <input type="hidden" name="service" value={service} />}
 
             <div className="hero-lead__field">
                 <label htmlFor={`${uid}-name`}>Имя</label>
@@ -65,12 +85,17 @@ export default function HeroLeadForm({ source = "hero" }: HeroLeadFormProps) {
                 />
             </div>
 
-            <LegalConsent id={`${uid}-legal`} />
-
-            <button type="submit" className="hero-lead__submit" disabled={isLoading}>
-                {isLoading ? "Отправляем…" : "Получить расчёт"}
-                {!isLoading && <span aria-hidden="true">→</span>}
-            </button>
+            {layout === "inline" ? (
+                <>
+                    {submit}
+                    {consent}
+                </>
+            ) : (
+                <>
+                    {consent}
+                    {submit}
+                </>
+            )}
 
             {isError && (
                 <p className="hero-lead__error" role="alert">
@@ -78,7 +103,7 @@ export default function HeroLeadForm({ source = "hero" }: HeroLeadFormProps) {
                 </p>
             )}
 
-            <p className="hero-lead__note">Перезвоним и разберём задачу. Без рассылок.</p>
+            {note && <p className="hero-lead__note">{note}</p>}
         </form>
     );
 }

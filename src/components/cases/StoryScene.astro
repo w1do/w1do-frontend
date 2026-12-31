@@ -1,0 +1,77 @@
+---
+import type { StoryScene } from "../../lib/case-story";
+
+type Props = StoryScene;
+
+const { scene, items, lines = [] } = Astro.props;
+const bars = [38, 62, 47, 78, 56, 90, 66];
+const order = (index: number) => `--order: ${index}`;
+---
+
+<div class:list={["story-scene", `story-scene--${scene}`]} aria-hidden="true">
+    {scene === "problem" && items.map((item, index) => (
+        <p class="story-scene__alert" style={order(index)}><i class="fa-solid fa-triangle-exclamation"></i>{item}</p>
+    ))}
+
+    {scene === "call" && (
+        <>
+            <div class="story-scene__wave">
+                {Array.from({ length: 28 }, (_, index) => <b style={`${order(index)}; --height: ${22 + ((index * 37) % 70)}%`}></b>)}
+            </div>
+            {lines.map((line, index) => <p class="story-scene__bubble" style={order(index)}>{line}</p>)}
+            <div class="story-scene__chips">
+                {items.map((item, index) => <span style={order(index + 2)}>{item}</span>)}
+            </div>
+        </>
+    )}
+
+    {scene === "calendar" && (
+        <div class="story-scene__week">
+            {items.map((day, index) => (
+                <div style={order(index)}>
+                    <small>{day}</small>
+                    <span></span>
+                    <span class:list={{ "is-picked": index === 3 }}></span>
+                    <span></span>
+                </div>
+            ))}
+        </div>
+    )}
+
+    {(scene === "documents" || scene === "flow") && (
+        <div class="story-scene__chain">
+            {items.map((item, index) => (
+                <span style={order(index)}>
+                    <i class:list={["fa-solid", scene === "flow" ? "fa-circle-nodes" : "fa-file-lines"]}></i>
+                    {item}
+                </span>
+            ))}
+        </div>
+    )}
+
+    {scene === "routing" && (
+        <div class="story-scene__route">
+            <span style={order(0)}>{items[0]}</span>
+            <div>
+                <span style={order(1)}>{items[1]}</span>
+                <span class="is-picked" style={order(2)}>{items[2]}</span>
+            </div>
+            <span class="is-picked" style={order(3)}><i class="fa-solid fa-user"></i>{items[3]}</span>
+        </div>
+    )}
+
+    {scene === "chart" && (
+        <>
+            <div class="story-scene__bars">
+                {bars.map((height, index) => <b style={`--order: ${index}; --height: ${height}%`}></b>)}
+            </div>
+            <div class="story-scene__chips">
+                {items.map((item, index) => <span style={order(index + 4)}>{item}</span>)}
+            </div>
+        </>
+    )}
+
+    {(scene === "review" || scene === "result") && items.map((item, index) => (
+        <p class="story-scene__check" style={order(index)}><i class="fa-solid fa-check"></i>{item}</p>
+    ))}
+</div>

@@ -8,8 +8,9 @@ import Faqs from "../components/Faqs.astro";
 import Cta from "../components/Cta.astro";
 import Testimonials from "../components/Testimonials.astro";
 import Section from "../components/shared/Section.astro";
+import CaseStory from "../components/cases/CaseStory.astro";
 
-const { frontmatter } = Astro.props;
+const { frontmatter, story, nextCase } = Astro.props;
 
 const seoTitle = frontmatter.seoTitle || frontmatter.title;
 const seoDescription = frontmatter.seoDescription || frontmatter.description;
@@ -76,9 +77,11 @@ const schema = [projectSchema, breadcrumbSchema, faqSchema].filter(Boolean);
 
 <Layout title={seoTitle} description={seoDescription} schema={schema} image={frontmatter.image}>
     <Header/>
-    <Breadcrumbs title={frontmatter.title} breadcrumbItems={breadcrumbItems}/>
+    <Breadcrumbs title={frontmatter.title} breadcrumbItems={breadcrumbItems} compact={Boolean(story)}/>
 
     <!-- Page Project Single Start -->
+        {story && <CaseStory story={story} next={nextCase} />}
+
         <Section class="page-project-single">
             <div class="row">
                 <div class="col-lg-4">
@@ -122,11 +125,11 @@ const schema = [projectSchema, breadcrumbSchema, faqSchema].filter(Boolean);
                     <!-- Project Single Content Start -->
                     <div class="project-single-content">
                         <!-- Page Single image Start -->
-                        <div class="page-single-image">
+                        {!story && (<div class="page-single-image">
                             <figure class="image-anime reveal">
                                 <img class:list={{ "project-cover-svg": projectCoverIsSvg }} style={projectCoverIsSvg ? "filter: brightness(0) invert(1) !important" : undefined} src={frontmatter.image} alt={frontmatter.title}>
                             </figure>
-                        </div>
+                        </div>)}
                         <!-- Page Single image End -->
 
                         <!-- Project Entry Start -->
@@ -136,7 +139,7 @@ const schema = [projectSchema, breadcrumbSchema, faqSchema].filter(Boolean);
                             </div>
 
                             <!-- Project Entry Challenge Box Start -->
-                            {frontmatter.challenges?.length > 0 && (
+                            {!story && frontmatter.challenges?.length > 0 && (
                             <div class="project-entry-challenge-box">
                                 <!-- Section Title Start -->
                                 <div class="section-title">
@@ -182,7 +185,7 @@ const schema = [projectSchema, breadcrumbSchema, faqSchema].filter(Boolean);
                             <!-- Project Entry Challenge Box End -->
 
                             <!-- Project Work Box Start -->
-                            {frontmatter.approach?.length > 0 && (
+                            {!story && frontmatter.approach?.length > 0 && (
                             <div class="project-work-box">
                                 <!-- Section Title Start -->
                                 <div class="section-title">
@@ -246,7 +249,7 @@ const schema = [projectSchema, breadcrumbSchema, faqSchema].filter(Boolean);
                         <!-- Project Entry End -->
 
                         <!-- Page Single FAQs Start -->
-                        {frontmatter.projectFaqs?.length > 0 && (
+                        {!story && frontmatter.projectFaqs?.length > 0 && (
                         <div class="page-single-faq">
                             <!-- Section Title Start -->
                             <div class="section-title">

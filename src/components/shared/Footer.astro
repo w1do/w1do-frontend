@@ -1,5 +1,6 @@
 ---
 import { FOOTER_LEGAL_LINKS } from '../../lib/legal';
+import CityBlock from './CityBlock.astro';
 import { CONTACT_EMAILS } from '../../lib/contact-emails';
 import { REQUISITES } from '../../lib/requisites';
 import { getServiceHubs } from '../../lib/server/w1do/services';
@@ -40,6 +41,8 @@ const navigationLinks = [
     { label: "Открытые проекты", href: "/opensource" },
 ];
 ---
+<CityBlock />
+
 <div class="main-footer-prime bg-section">
     <div class="container">
         <div class="row">

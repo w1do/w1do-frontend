@@ -132,7 +132,7 @@ const {
 <style>
     .winter-garland {
         position: fixed;
-        top: 0;
+        top: var(--promo-height, 0px);
         left: 0;
         right: 0;
         z-index: 990;
@@ -628,18 +628,18 @@ const {
             }
 
             const content = Array.from(
-                document.querySelectorAll<HTMLElement>("h1, h2, h3, p, a, button, input, textarea, select, form, label")
+                document.querySelectorAll<HTMLElement>("h1, h2, h3, p, a, button, input, textarea, select, form, label, [data-winter-avoid]")
             )
                 .filter((element) => !element.closest("[data-winter-theme], header, footer"))
                 .map((element) => ({
                     rect: element.getBoundingClientRect(),
-                    weight: ["A", "BUTTON", "INPUT", "TEXTAREA", "SELECT", "FORM", "LABEL"].includes(element.tagName) ? 4 : 1,
+                    weight: element.matches("a, button, input, textarea, select, form, label, [data-winter-avoid]") ? 4 : 1,
                 }))
                 .filter(({ rect }) => rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < height);
 
-            const xs = width < 768
-                ? [pad, width - size - pad]
-                : [pad, Math.round(width * 0.5 - size / 2), width - size - pad];
+            const rightEdge = width - size - pad;
+            const freeXs = width < 768 ? [pad, rightEdge] : [pad, Math.round(width * 0.5 - size / 2), rightEdge];
+            const xs = document.querySelector("[data-winter-robot-right]") ? [rightEdge] : freeXs;
             const candidates: Array<{ x: number; y: number; cost: number }> = [];
             for (let y = topLimit; y <= maxY; y += 56) {
                 for (const x of xs) {
@@ -670,6 +670,10 @@ const {
 
         robot.addEventListener("click", () => {
             if (modal.open) return;
+            if (document.querySelector("[data-promo-modal]")) {
+                document.dispatchEvent(new CustomEvent("promo:open"));
+                return;
+            }
             modal.showModal();
             document.body.classList.add("winter-theme-modal-open");
             modal.querySelector<HTMLElement>("[data-winter-close]")?.focus({ preventScroll: true });

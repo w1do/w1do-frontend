@@ -1,0 +1,158 @@
+---
+import "../../styles/before-after.css";
+import type { CaseComparison } from "../../lib/case-comparisons";
+
+interface Props {
+    comparison: CaseComparison;
+    transitionName?: string;
+    label?: string;
+}
+
+const { comparison, transitionName, label = "Сравнить, как было и как стало" } = Astro.props;
+const { before, after, photo, photoAlt, exampleLabel, hint } = comparison;
+const order = (index: number) => `--order: ${index}`;
+const weekDays = ["Пн", "Вт", "Ср", "Чт", "Пт"];
+---
+
+<div class="compare" data-compare style={transitionName ? `view-transition-name: ${transitionName}` : undefined}>
+    <div class="compare__side compare__side--after">
+        <img src={photo} alt={photoAlt} decoding="async" />
+        <p class="compare__title">{after.title}<span>{after.caption}</span></p>
+
+        <div class="compare__day">
+            <p>{after.dayTitle}</p>
+            <ul role="list">
+                {after.day.map((entry, index) => <li style={order(index)}>{entry}</li>)}
+            </ul>
+        </div>
+
+        <p class="compare__status"><i class="fa-solid fa-phone" aria-hidden="true"></i>{after.status}<i class="fa-solid fa-check" aria-hidden="true"></i></p>
+
+        <div class="compare__chat">
+            <p class="compare__agent">{after.agentName}</p>
+            {after.chat.map((message, index) => (
+                <p class:list={["compare__message", `compare__message--${message.from}`]} style={order(index)}>{message.text}</p>
+            ))}
+        </div>
+
+        <div class="compare__request">
+            <p>{after.requestTitle}</p>
+            <dl>
+                {after.request.map((row, index) => (
+                    <div style={order(index)}>
+                        <dt>{row.label}</dt>
+                        <dd>{row.value}<i class="fa-solid fa-check" aria-hidden="true"></i></dd>
+                    </div>
+                ))}
+            </dl>
+        </div>
+
+        <div class="compare__week">
+            <p>{after.weekTitle}</p>
+            <div>
+                {weekDays.map((day, index) => (
+                    <div>
+                        <small>{day}</small>
+                        <span class:list={{ "is-booked": index === 2 }}>{index === 2 ? after.slot : ""}</span>
+                        <span></span>
+                    </div>
+                ))}
+            </div>
+        </div>
+
+        <p class="compare__verdict">{after.verdict}<i class="fa-solid fa-check" aria-hidden="true"></i></p>
+    </div>
+
+    <div class="compare__side compare__side--before">
+        <img src={photo} alt="" loading="lazy" decoding="async" />
+        <p class="compare__title">{before.title}<span>{before.caption}</span></p>
+
+        <p class="compare__phone">
+            <i class="fa-solid fa-phone-slash" aria-hidden="true"></i>
+            {before.phoneLabel}
+            <b data-compare-missed={before.missed}>{before.missed}</b>
+        </p>
+
+        <ul class="compare__alerts" role="list">
+            {before.alertTimes.map((time, index) => (
+                <li style={order(index)}>
+                    <i class="fa-solid fa-phone" aria-hidden="true"></i>{before.alert}<time>{time}</time>
+                </li>
+            ))}
+        </ul>
+
+        {before.notes.map((note, index) => <p class="compare__note" style={order(index)}>{note}</p>)}
+        <p class="compare__complaint"><i class="fa-solid fa-face-angry" aria-hidden="true"></i>{before.complaint}</p>
+        <p class="compare__verdict">{before.verdict}</p>
+    </div>
+
+    <span class="compare__handle" aria-hidden="true"><b><i class="fa-solid fa-left-right"></i></b></span>
+    <input class="compare__range" type="range" min="0" max="100" value="50" aria-label={label} />
+    <p class="compare__hint">{hint} · {exampleLabel}</p>
+    <div class="compare__tabs">
+        <button type="button" data-compare-to="100">{before.title}</button>
+        <button type="button" data-compare-to="0">{after.title}</button>
+    </div>
+</div>
+
+<script>
+    for (const block of document.querySelectorAll<HTMLElement>("[data-compare]")) setUpComparison(block);
+
+    function setUpComparison(block: HTMLElement) {
+        const range = block.querySelector<HTMLInputElement>(".compare__range")!;
+        const narrow = window.matchMedia("(max-width: 767px)").matches;
+        const rest = narrow ? 0 : 50;
+        const timers: number[] = [];
+
+        const moveTo = (split: number) => {
+            block.style.setProperty("--split", `${split}%`);
+            range.value = String(split);
+        };
+        const takeOver = () => {
+            timers.forEach(window.clearTimeout);
+            block.classList.add("is-revealed", "is-manual");
+        };
+
+        range.addEventListener("input", () => {
+            takeOver();
+            moveTo(Number(range.value));
+        });
+        block.querySelectorAll<HTMLElement>("[data-compare-to]").forEach((button) =>
+            button.addEventListener("click", () => {
+                takeOver();
+                block.classList.remove("is-manual");
+                moveTo(Number(button.dataset.compareTo));
+            }),
+        );
+
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return moveTo(rest);
+
+        block.classList.add("is-waiting");
+        moveTo(100);
+        new IntersectionObserver((entries, observer) => {
+            if (!entries[0].isIntersecting) return;
+            observer.disconnect();
+            block.classList.add("is-playing");
+            countMissed(block);
+            timers.push(
+                window.setTimeout(() => {
+                    block.classList.add("is-revealed");
+                    moveTo(narrow ? 0 : 12);
+                }, 3000),
+                window.setTimeout(() => moveTo(rest), 5200),
+            );
+        }, { threshold: 0.5 }).observe(block);
+    }
+
+    function countMissed(block: HTMLElement) {
+        const badge = block.querySelector<HTMLElement>("[data-compare-missed]");
+        if (!badge) return;
+        const total = Number(badge.dataset.compareMissed);
+        let current = 1;
+        const tick = () => {
+            badge.textContent = String(current);
+            if (current++ < total) window.setTimeout(tick, 130);
+        };
+        tick();
+    }
+</script>

@@ -56,6 +56,14 @@
     "updatedAt": "2026-11-08T10:00:57.212Z"
   },
   {
+    "relativePath": "docs/analytics-metrika.md",
+    "summary": "Memo по аналитике: счётчик 115219456, подключение и согласие cookie, цели-события с ID, UTM/поисковые запросы, ai_source, аудит 31.12.2026, проверка.",
+    "role": "doc",
+    "contentHash": "48af4563fe8e8143324b3bf6957fdce847aec5c7200a3d8e4e4a0e8663616f8d",
+    "author": "agent",
+    "updatedAt": "2026-12-31T08:35:44.984Z"
+  },
+  {
     "relativePath": "docs/cases-copy-review.md",
     "summary": "Черновик и статус обновления текстов кейсов W1DO, применённых к опубликованным записям.",
     "role": "doc",
@@ -70,6 +78,30 @@
     "contentHash": "0a439734c93d83e1fc04986d9609e55172293e25989153ddafbb2f34418e920d",
     "author": "agent",
     "updatedAt": "2026-12-05T10:15:13.510Z"
+  },
+  {
+    "relativePath": "docs/content/ii-bot-avito.md",
+    "summary": "Статья про ИИ-бота для Авито (черновик CMS 106): H2-каркас, раздел ВК/MAX, таблица, FAQ; 2094 слова, ссылки только на существующие маршруты.",
+    "role": "doc",
+    "contentHash": "ef5be334273f24f6e64714e6910908718bea168dc301a781cc0109f26bd0989f",
+    "author": "agent",
+    "updatedAt": "2026-12-08T15:33:57.212Z"
+  },
+  {
+    "relativePath": "docs/content/razrabotchik-ii-agentov-blocks.md",
+    "summary": "Черновик 12 блоков продающей статьи «Разработчик ИИ-агентов» и SEO-шапка; формат === BLOCK для загрузки в CMS post 19. Источник текста, который сейчас опубликован.",
+    "role": "doc",
+    "contentHash": "e0226d19838e1c5952eafc6a0c71dcbd2f38e17bcdd68a65c646713604607d64",
+    "author": "agent",
+    "updatedAt": "2026-12-07T12:08:52.074Z"
+  },
+  {
+    "relativePath": "docs/courses.md",
+    "summary": "Memo раздела /courses: URL, хаб и SEO, страница курса, модель данных, коллекции CMS и поля курса, кеш каталога v3, подписка, API.",
+    "role": "doc",
+    "contentHash": "c59a90f4a1b651a8fbabca0cdc04bc28aadda2332881c9399fd70ba13eebc26e",
+    "author": "agent",
+    "updatedAt": "2026-12-07T00:06:39.756Z"
   },
   {
     "relativePath": "docs/legal-documents.md",
@@ -104,12 +136,76 @@
     "updatedAt": "2026-10-14T11:54:07.320Z"
   },
   {
+    "relativePath": "docs/seo-diagnostics-2026-12-09.md",
+    "summary": "Диагностика просадки после переобхода: 209 URL, 10 доказанных причин, реестр гипотез, план P0/P1/P2, метрики 7/14/28 день",
+    "role": "doc",
+    "contentHash": "a32efbbddb361ba77f25a8ca107561b62fca4c60b6657c716da97fbdadba12d6",
+    "author": "agent",
+    "updatedAt": "2026-12-09T13:15:16.300Z"
+  },
+  {
     "relativePath": "docs/seo-rebuild-ai-developer.md",
     "summary": "Пересборка главной страницы под запрос «Разработчик ИИ»: SEO-переориентация и выполненные изменения.",
     "role": "doc",
     "contentHash": "6c63d042aaf4f80a2d80932e6ebe31c55c254341be2865a9840130713e130b3a",
     "author": "agent",
     "updatedAt": "2026-10-14T11:54:09.438Z"
+  },
+  {
+    "relativePath": "docs/seo/audit-2026-12-05.json",
+    "summary": "Сырые данные аудита: 175 URL (коды, TTFB, title/description, canonical, JSON-LD, вес) + блок siteChecks и repoFindings.",
+    "role": "doc",
+    "contentHash": "81bdc86d88bfb1e6034159bcef2d08eb2c1eccdb1ea0a9602c6f8b6366363f47",
+    "author": "agent",
+    "updatedAt": "2026-12-05T18:15:30.195Z"
+  },
+  {
+    "relativePath": "docs/seo/audit-2026-12-05.md",
+    "summary": "Технический SEO-аудит 175 URL w1do.ru: сжатие, вес страниц, клоны городов, дубли рубрик, перелинковка, security-заголовки.",
+    "role": "doc",
+    "contentHash": "93868efd057f794715fd4d075af49b4635f0fe4be0e2a3382494731bcb50033f",
+    "author": "agent",
+    "updatedAt": "2026-12-05T18:21:57.886Z"
+  },
+  {
+    "relativePath": "docs/seo/cover-catalog.md",
+    "summary": "Каталог обложек блога: стиль isometric Stroke/Titled, 29 slug с media_id, локальными svg+jpg и темами, порядок добавления обложки через assets_search/media_import.",
+    "role": "doc",
+    "contentHash": "caef2c623620118dea1cb25e2f33905cfbda6ffb7132638e0e7b075755867748",
+    "author": "agent",
+    "updatedAt": "2026-12-09T08:25:11.947Z"
+  },
+  {
+    "relativePath": "docs/seo/hourly-posts-playbook.md",
+    "summary": "Операционный плейбук часовой публикации SEO-постов w1do.ru: выбор кластера, каркас, SEO, FAQ section-faq, blocks, пайплайн publish, антидубли, state-файл.",
+    "role": "doc",
+    "contentHash": "175e7e3e1bb5059db4cac63e29800cdee953ab5285810e3023638ab8f4167048",
+    "author": "agent",
+    "updatedAt": "2026-12-08T15:45:31.371Z"
+  },
+  {
+    "relativePath": "docs/seo/hourly-posts-state.json",
+    "summary": "Состояние часовой публикации: covered (посты 105, 107) и queue из 5 тем с брифом, объёмом и категорией; обновляется каждый час.",
+    "role": "doc",
+    "contentHash": "a503a0c615d937272aebc27cf45b767ac21ff809a42ebf06a754e260589ac325",
+    "author": "agent",
+    "updatedAt": "2026-12-08T15:45:45.980Z"
+  },
+  {
+    "relativePath": "docs/seo/report-2026-12-05.md",
+    "summary": "Причины низкого трафика w1do.ru: сайт переписан за две недели, 4 запроса вне топ-10, спрос и свободный спрос, вес страниц без сжатия, каннибализация, устаревший индекс Яндекса, план.",
+    "role": "doc",
+    "contentHash": "5aa67a590e49bca437386085f7856297f3157b66b949e8696a55ce34905382ca",
+    "author": "agent",
+    "updatedAt": "2026-12-05T18:37:45.911Z"
+  },
+  {
+    "relativePath": "docs/seo/seo-backlog-2026-12-07.md",
+    "summary": "SEO-бэклог change: §0 статус и врезка метрик аудита 07.12, остаток (рубрики, перелинковка, /vnedrenie-ii, цифры), решения человека.",
+    "role": "doc",
+    "contentHash": "eb5a36158256c0d8e08ef97869afaf466d389ee5cbd504198eed0067deff5e8f",
+    "author": "agent",
+    "updatedAt": "2026-12-07T17:12:26.766Z"
   },
   {
     "relativePath": "docs/ui-components.md",
@@ -238,6 +334,38 @@
     "contentHash": "f7df2ac7eef36785df70ba9f14b058eea1ca1977d9c9e99c10ed488166180c88",
     "author": "agent",
     "updatedAt": "2026-10-14T11:55:02.511Z"
+  },
+  {
+    "relativePath": "openspec/changes/seo-rewrite-services-and-posts/design.md",
+    "summary": "Дизайн change seo-rewrite: карта «кластер → страница», стандарт текста, где живёт SEO в CMS (body_html/body, seo.*), SEO-контур всех сущностей и что требует кода (только lastmod услуг).",
+    "role": "doc",
+    "contentHash": "4815a2dec4fe024b9f7d338dbe07749fda084f982c04adceb775a9da21a6c0d0",
+    "author": "agent",
+    "updatedAt": "2026-12-07T13:10:45.777Z"
+  },
+  {
+    "relativePath": "openspec/changes/seo-rewrite-services-and-posts/execution-log.md",
+    "summary": "Журнал change: §1–10 работы по контуру CMS, §11 замер повторного аудита 07.12 до/после, закрытые хвосты и остаток.",
+    "role": "doc",
+    "contentHash": "d806a4bea4fce7e348478d3007f1dbe287a6e0c54666c610168598e3a3284c48",
+    "author": "agent",
+    "updatedAt": "2026-12-07T17:12:21.412Z"
+  },
+  {
+    "relativePath": "openspec/changes/seo-rewrite-services-and-posts/proposal.md",
+    "summary": "OpenSpec proposal SEO-рерайта услуг и блога: цели, non-goals (запрет переименований URL), инвариант адресов (цель 10), факт 301 ai-process-audit → /consultation/ai-audit.",
+    "role": "doc",
+    "contentHash": "83d20b5fd628f6fb3f588994a8a62a5f5f8d788cd80644ae07013501310fa34a",
+    "author": "agent",
+    "updatedAt": "2026-12-07T12:45:42.000Z"
+  },
+  {
+    "relativePath": "openspec/changes/seo-rewrite-services-and-posts/tasks.md",
+    "summary": "Задачи change: группы 0–7 и §8 по аудиту 07.12 (35 закрытых, 52 открытых), доказательства и остаток по каждому потоку.",
+    "role": "doc",
+    "contentHash": "b56c7276a149e53b68d83d91a657bb4c853bf6116c9ab517221ebd36efd83602",
+    "author": "agent",
+    "updatedAt": "2026-12-07T17:12:21.421Z"
   },
   {
     "relativePath": "openspec/changes/switch-chat-to-rag/design.md",
@@ -656,6 +784,86 @@
     "updatedAt": "2026-11-21T17:38:17.114Z"
   },
   {
+    "relativePath": "src/components/courses/ClusterHero.astro",
+    "summary": "Вводный блок кластера/курса: описание, вступление и метки. H1 выводит shared/Breadcrumbs, ключи в разметку не попадают.",
+    "role": "module",
+    "contentHash": "c34ddc833e5330f9787bdabc3cf91e30dc2a8d02ffaa33ab3a2814476f9e7c13",
+    "author": "agent",
+    "updatedAt": "2026-12-05T16:57:55.474Z"
+  },
+  {
+    "relativePath": "src/components/courses/CourseAccess.tsx",
+    "summary": "Остров курсов: читает /api/courses/access, разблокирует уроки через /api/courses/lesson, открывает модалку по data-courses-subscribe.",
+    "role": "module",
+    "contentHash": "235fba8675adb15dd35d427417e04c3e8bff6ac6793c698cc0faf2ea6123fc41",
+    "author": "agent",
+    "updatedAt": "2026-12-05T17:23:45.046Z"
+  },
+  {
+    "relativePath": "src/components/courses/CourseCard.astro",
+    "summary": "Карточка курса (и категории на хабе): номер, заголовок-ссылка, описание, метки; сетку держит .page-services &gt; .row родителя.",
+    "role": "module",
+    "contentHash": "6dff41bc9e6e779201970f3e06a668fd2cc4c3576beabbe11a87999568aa88d5",
+    "author": "agent",
+    "updatedAt": "2026-12-05T16:57:54.396Z"
+  },
+  {
+    "relativePath": "src/components/courses/CourseSteps.astro",
+    "summary": "Шаги «Как проходит обучение»: карточки из пропсов steps на классах process-item, внутри shared/Section.",
+    "role": "module",
+    "contentHash": "f3d878543805c49d8eb47770e7adae3dfb23bcb0f21acf1e9a8604f407a7f35b",
+    "author": "agent",
+    "updatedAt": "2026-12-07T00:08:43.201Z"
+  },
+  {
+    "relativePath": "src/components/courses/EmptyClusterNotice.astro",
+    "summary": "Состояние «в кластере нет курсов»: заголовок, описание, пометка «Скоро появится видео» и ссылка на хаб.",
+    "role": "module",
+    "contentHash": "abe38418d42bdcce59d0960d1fe957f04876ebe328950142fd167dd44eff6ec8",
+    "author": "agent",
+    "updatedAt": "2026-12-05T16:58:01.252Z"
+  },
+  {
+    "relativePath": "src/components/courses/LessonList.astro",
+    "summary": "Программа курса: открытый урок целиком (видео или пометка, HTML-тело), закрытые — название, длительность и LessonLock.",
+    "role": "module",
+    "contentHash": "5c576f7258de1cf5fe71845ca6c60c5e6f1b0d02221b26367c4b96f99d66b2f6",
+    "author": "agent",
+    "updatedAt": "2026-12-05T16:58:01.262Z"
+  },
+  {
+    "relativePath": "src/components/courses/LessonLock.astro",
+    "summary": "Замок платного урока: иконка, текст, кнопка-заглушка с data-courses-subscribe и data-plan-code; контент урока не получает.",
+    "role": "module",
+    "contentHash": "47a1f17b17b95b502e2af50c6e07f832a456256e2e0dc92c8e1efbec84759b53",
+    "author": "agent",
+    "updatedAt": "2026-12-05T16:58:07.616Z"
+  },
+  {
+    "relativePath": "src/components/courses/RoleTracks.astro",
+    "summary": "Блок «Курсы по ИИ для вашей роли»: карточки роль/задача/кластер со ссылкой; сетка внутри shared/Section.",
+    "role": "module",
+    "contentHash": "cda418843c3998b2e4fad3d7761f00f0b983c7cb1e4dd9368e8d4c7abeffe802",
+    "author": "agent",
+    "updatedAt": "2026-12-07T00:08:43.192Z"
+  },
+  {
+    "relativePath": "src/components/courses/SubscriptionModal.tsx",
+    "summary": "Модалка подписки: вход/регистрация/выход, оформление с ключом из sessionStorage, срок подписки, ошибки 401/402/422/429/503, фокус-трап.",
+    "role": "module",
+    "contentHash": "1c4ec335264aeacfa4f7b56b99450fd284b47f5a566f0bb0e98ef4498e30a24e",
+    "author": "agent",
+    "updatedAt": "2026-12-05T17:30:09.914Z"
+  },
+  {
+    "relativePath": "src/components/courses/SubscriptionOffer.astro",
+    "summary": "Оффер подписки на курсы: цена из плана бэкенда, название плана и кнопка-заглушка с data-courses-subscribe и data-plan-code.",
+    "role": "module",
+    "contentHash": "3029e207d72afc08613fd52af3ca53ff63a5f2bf7d240005c4af7ff50f5cd7a7",
+    "author": "agent",
+    "updatedAt": "2026-12-05T16:58:07.624Z"
+  },
+  {
     "relativePath": "src/components/hire/HireFaqs.astro",
     "summary": "FAQ страницы найма разработчика: вопросы и ответы для раздела найма, вывод через FaqSection и FaqItem.",
     "role": "module",
@@ -697,11 +905,11 @@
   },
   {
     "relativePath": "src/components/pricing/DevPricing.astro",
-    "summary": "components/pricing — тарифы разработки на /pricing.",
+    "summary": "Блок тарифов на пропсах: items/retainer, тексты, benefits, калькулятор-CTA; карточки с пунктами «что входит» (заголовок + описание), priceNote, «Кому подходит».",
     "role": "module",
-    "contentHash": "706117fe906fc749744b2bdc4164cb54a86a6a69689c6dbfc90b8f5e747c0cc2",
+    "contentHash": "acbdc98c13c00d6a4d26597a2bb35a2d0a51f2ad19fe786810bad7d9ab9de2cc",
     "author": "agent",
-    "updatedAt": "2026-11-08T10:01:31.142Z"
+    "updatedAt": "2026-12-05T14:39:38.131Z"
   },
   {
     "relativePath": "src/components/projects/ProjectCard.astro",
@@ -744,6 +952,14 @@
     "updatedAt": "2026-10-14T12:37:10.212Z"
   },
   {
+    "relativePath": "src/components/services/ServicesCatalog.astro",
+    "summary": "Каталог /services по 6 направлениям из menu.ts: чипы-якоря со скролл-спаем, группы с summary, карточки ServiceCard; услуги вне маппинга — в «Другое».",
+    "role": "module",
+    "contentHash": "d093e9421f61e90a01e7eebc3c0155e6f80a369cd4a20fdda00c3bded7174873",
+    "author": "agent",
+    "updatedAt": "2026-12-07T01:26:57.406Z"
+  },
+  {
     "relativePath": "src/components/services/ServicesList.astro",
     "summary": "Список услуг: выводит карточки ServiceCard для каталога услуг.",
     "role": "module",
@@ -753,11 +969,11 @@
   },
   {
     "relativePath": "src/components/services/cluster/ClusterSpokes.astro",
-    "summary": "components/services/cluster — блок перелинковки хаб→spokes (ClusterSpokes + SpokeCard) в стиле service-offer-item-list; спokesTitle/Details из frontmatter.",
+    "summary": "Список спиц кластера через SpokeCard; опциональный hubLink добавляет карточку-ссылку на хаб (блок «Другие направления»).",
     "role": "module",
-    "contentHash": "8c6c7f4bd5caaa35f70f629b14ce2e91001e2de33e7cf87953a5e167797cc1d1",
+    "contentHash": "8669cd68a2979c078e32dff6a1e95ace490e3f258ebf2c2e1c776221d6114284",
     "author": "agent",
-    "updatedAt": "2026-11-08T10:01:31.177Z"
+    "updatedAt": "2026-12-06T16:49:28.644Z"
   },
   {
     "relativePath": "src/components/services/cluster/SpokeCard.astro",
@@ -801,11 +1017,11 @@
   },
   {
     "relativePath": "src/components/shared/Header.astro",
-    "summary": "Навигация AiCRAFT для разработки ИИ-агентов, agent harness и Claude Code с проверкой отображения от мобильной до desktop ширины.",
+    "summary": "Шапка: по умолчанию новая навигация (6 пунктов, панель A), dropdown-скрипт, бургер + NavAccordion на мобиле; menuVariant=\"legacy\" — откат на 10 пунктов.",
     "role": "module",
-    "contentHash": "d06d4f54c37b6e226b0bc332e9d1d4943cbb69944f1573b19068b23da9311074",
+    "contentHash": "e69be35c673eb69518285ed802cbd6b2ac5b9a5e0aabb19190d2a2de0fc168e9",
     "author": "agent",
-    "updatedAt": "2026-11-20T17:37:23.553Z"
+    "updatedAt": "2026-12-07T01:41:45.226Z"
   },
   {
     "relativePath": "src/components/shared/JsonLd.astro",
@@ -814,6 +1030,38 @@
     "contentHash": "18a945c9d30b4eb9e769d485ad7baafdbfdcd0a0fc4142ca1bc29c17a2fbff32",
     "author": "agent",
     "updatedAt": "2026-10-14T12:37:10.378Z"
+  },
+  {
+    "relativePath": "src/components/shared/MegaMenu.astro",
+    "summary": "Мегаменю шапки: сетка ссылок items (title, description, link, icon/image) с превью активного пункта; columns → --mega-menu-columns, классы .mega-menu*. Используется в Header.",
+    "role": "module",
+    "contentHash": "b5dbba143749e27383bd84208ca39f5d16e16ab49141721131d43deb10cd4769",
+    "author": "agent",
+    "updatedAt": "2026-12-06T16:41:53.986Z"
+  },
+  {
+    "relativePath": "src/components/shared/MegaMenuCards.astro",
+    "summary": "Панель «Услуги» прототипа: варианты a (1240px, 3 колонки, «Популярное» 220px) и b (980px, полоса); иконки 48px, описание 11px в 2 строки, hover/клик/Escape.",
+    "role": "module",
+    "contentHash": "4cf8b548e307988664a5cf71510d5ab0e139fe34c22c0e682a9a37d371d681a4",
+    "author": "agent",
+    "updatedAt": "2026-12-07T01:26:57.424Z"
+  },
+  {
+    "relativePath": "src/components/shared/NavAccordion.astro",
+    "summary": "Мобильный аккордеон новой навигации: направления «Услуг» и их услуги, кнопки с aria-expanded/aria-controls, тап-зона 44px, все 32 ссылки услуг.",
+    "role": "module",
+    "contentHash": "82aad79fde09aaa67873e10546b2db89c145065f74f42def438b52be909e7641",
+    "author": "agent",
+    "updatedAt": "2026-12-07T01:01:32.254Z"
+  },
+  {
+    "relativePath": "src/components/shared/ProseText.astro",
+    "summary": "Единая типографика длинного текста: h2/h3, p 20px/1.7, списки с акцентными маркерами, blockquote, mark, strong, ссылки. Ширину задаёт родитель.",
+    "role": "module",
+    "contentHash": "c47d2bd4ab77c540878339331b5f58936462b138bf67631e03b606cee754b874",
+    "author": "agent",
+    "updatedAt": "2026-12-05T15:51:00.356Z"
   },
   {
     "relativePath": "src/components/shared/Section.astro",
@@ -825,11 +1073,11 @@
   },
   {
     "relativePath": "src/components/shared/SeoBlock.astro",
-    "summary": "SEO-блок внизу страницы: текст слотом, ключи пропсом keys ({label, href}); не рендерится без текста и ключей.",
+    "summary": "SEO-блок внизу страницы: чёрная карточка на сетке, отступы как у .expertise-videos, текст одной колонкой во всю ширину через ProseText, без ключей.",
     "role": "module",
-    "contentHash": "f99739ca174e6e3dd3ba963c1981282404cc78dd5f804d7952b9390a60f6f3ef",
+    "contentHash": "ca0887a14c6abe20cf816e213b3cb196fffcd6a052c6bf9a205deca4039a1a96",
     "author": "agent",
-    "updatedAt": "2026-12-05T12:16:05.914Z"
+    "updatedAt": "2026-12-05T15:51:00.365Z"
   },
   {
     "relativePath": "src/components/shared/Spacer.astro",
@@ -840,12 +1088,28 @@
     "updatedAt": "2026-10-14T12:39:24.487Z"
   },
   {
+    "relativePath": "src/components/shared/TelegramBotCta.astro",
+    "summary": "Переиспользуемый анимированный CTA в Telegram-бота @w1do_digital_bot: варианты hero/compact, подпись, цель Метрики, доступность и reduced-motion.",
+    "role": "module",
+    "contentHash": "0ff16d2c912ee410ea19296004979b02d12ccb6aa8e04e7d3c42cfe5412f643d",
+    "author": "agent",
+    "updatedAt": "2026-12-17T09:24:37.302Z"
+  },
+  {
     "relativePath": "src/components/shared/VoiceInput.tsx",
     "summary": "Диктовка в формах заявок. Подтверждение обработки, WAV PCM 16 кГц и вставка редактируемого черновика либо расшифровки с сохранением текущего текста.",
     "role": "module",
     "contentHash": "0970964a844c6f58b490c9f1378580a474339bd5f9b9c48e260f91dded5003a7",
     "author": "agent",
     "updatedAt": "2026-11-24T09:29:08.931Z"
+  },
+  {
+    "relativePath": "src/components/shared/YandexMetrika.astro",
+    "summary": "Счётчик Метрики: загрузка после согласия cookie (событие w1do-cookie-accepted), skip headless, ai_source в sessionStorage и параметр визита, цели click_*/scroll_50.",
+    "role": "module",
+    "contentHash": "fd82b0bfa7cd3644aac85b48c9a3b79b2ee8f6a74c81c3856447533f3cf402dd",
+    "author": "agent",
+    "updatedAt": "2026-12-31T08:35:44.874Z"
   },
   {
     "relativePath": "src/components/shared/faq/FaqItem.astro",
@@ -960,6 +1224,14 @@
     "updatedAt": "2026-10-14T12:39:52.399Z"
   },
   {
+    "relativePath": "src/content/landings/consultation/ai-audit.md",
+    "summary": "Сателлит «Аудит процессов перед внедрением ИИ» (order 6): аудит, roadmap, ROI, план на 6 месяцев; SEO-блок ai-audit-seo-title.",
+    "role": "doc",
+    "contentHash": "98c91fc58fab4d283c19fd6f4f9c11bc8df70fd7b0c3d8f9813d5e350ef6dab4",
+    "author": "agent",
+    "updatedAt": "2026-12-06T16:59:31.531Z"
+  },
+  {
     "relativePath": "src/content/landings/consultation/business-automation-consultation.md",
     "summary": "Spoke-страница кластера консультаций: консультация по автоматизации бизнеса; коллекция landingSpoke.",
     "role": "doc",
@@ -984,12 +1256,36 @@
     "updatedAt": "2026-10-14T12:39:52.432Z"
   },
   {
+    "relativePath": "src/content/landings/consultation/konsultaciya-po-ai-agentam.md",
+    "summary": "Сателлит «Консультация по ИИ-агентам» (order 7): выбор сценария, данные, интеграции, критерии пилота; мост на /ai-agents.",
+    "role": "doc",
+    "contentHash": "3c4d4738a8e300d6ffeebda4047be5c80a387ec515610da7df8d6753ad1ea512",
+    "author": "agent",
+    "updatedAt": "2026-12-06T16:59:31.543Z"
+  },
+  {
     "relativePath": "src/content/landings/consultation/online-ai-consultation.md",
     "summary": "Spoke-страница кластера консультаций: онлайн-консультация по ИИ; коллекция landingSpoke.",
     "role": "doc",
     "contentHash": "0a26e87f1e9d93e83fa62ef7c280ce73452a8f5ea72aa75e158ce95f53a2ac4e",
     "author": "agent",
     "updatedAt": "2026-10-14T12:39:52.443Z"
+  },
+  {
+    "relativePath": "src/content/landings/consultation/stoimost-vnedreniya-ai.md",
+    "summary": "Сателлит «Стоимость внедрения ИИ» (order 5): факторы цены и форматы с опубликованными ценами, SEO-блок stoimost-vnedreniya-ai-seo-title.",
+    "role": "doc",
+    "contentHash": "c1bfddafacb9a0fc5f6e41a6eae95b79f4aed85c6dcc682d73bc92c0c8ed105c",
+    "author": "agent",
+    "updatedAt": "2026-12-06T16:52:59.420Z"
+  },
+  {
+    "relativePath": "src/content/landings/consultation/vnedrenie-ai.md",
+    "summary": "Сателлит «Внедрение ИИ в бизнес» (order 4): аудит, план, пилот, запуск; цены из опубликованных фактов, SEO-блок vnedrenie-ai-seo-title.",
+    "role": "doc",
+    "contentHash": "2f9d5b4aaf4b30cc0dc4e51d164e78fb7c4087d5fe6d69def57364c5518f056e",
+    "author": "agent",
+    "updatedAt": "2026-12-06T16:52:59.410Z"
   },
   {
     "relativePath": "src/content/landings/sozdanie-saita/index.md",
@@ -1033,11 +1329,11 @@
   },
   {
     "relativePath": "src/content/landings/vibe-coding/index.md",
-    "summary": "Хаб кластера vibe-coding (hub: true) в коллекции landingCluster; ссылки на spoke-страницы кластера.",
+    "summary": "Hub-лендинг /vibe-coding: тексты и SEO-блок про вайб-кодинг под спрос research-panel — что это, инструменты, проверки прототипа, сайты и приложения, обучение, FAQ.",
     "role": "doc",
-    "contentHash": "6948c6cecd389643915567a84e431e3c18524e7d0e3265632db0c31c06bb953f",
+    "contentHash": "95e6d5ac553061e319a9b9fe5fa1bd4bbfdb3d86d45fd83e68bfd1f5ff1ce9bb",
     "author": "agent",
-    "updatedAt": "2026-10-14T12:39:52.506Z"
+    "updatedAt": "2026-12-05T23:50:52.683Z"
   },
   {
     "relativePath": "src/content/landings/vibe-coding/mlops-engineer.md",
@@ -1054,6 +1350,22 @@
     "contentHash": "d06ce58af25158fd2fe2a86caaf789bb97e26d5a1a8db582bb29097889ee2dd2",
     "author": "agent",
     "updatedAt": "2026-10-14T12:39:52.528Z"
+  },
+  {
+    "relativePath": "src/content/landings/vnedrenie-ii/index.md",
+    "summary": "Хаб /vnedrenie-ii: внедрение ИИ в бизнес, 10 секций LandingCluster, автосписок сфер-сателлитов; SEO-тело 8,8 тыс. знаков, 13 ключей run 109.",
+    "role": "doc",
+    "contentHash": "07c0b029508518944d07827484b90b9438f62ab9f74555d1aa73add1c597ed69",
+    "author": "agent",
+    "updatedAt": "2026-12-06T16:57:25.091Z"
+  },
+  {
+    "relativePath": "src/content/landings/vnedrenie-ii/medicina.md",
+    "summary": "Сателлит /vnedrenie-ii/medicina: ИИ в медицине, 9 FAQ + FAQPage, эталон для 13 сфер; тело 8,8 тыс. знаков, 16 ключей run 110/111.",
+    "role": "doc",
+    "contentHash": "abeed4cdf48cb4ad20009ccbd3ac129533ddc1503e6843150c7c89b388d21ec5",
+    "author": "agent",
+    "updatedAt": "2026-12-06T16:57:25.113Z"
   },
   {
     "relativePath": "src/env.d.ts",
@@ -1089,19 +1401,19 @@
   },
   {
     "relativePath": "src/layouts/LandingClusterLayout.astro",
-    "summary": "Макет landing-кластеров (hub/spoke): блоки коллекций, Section для bg-section и «Направлений», SeoBlock только с текстом из слота (без keys).",
+    "summary": "Шаблон кластеров и спиц: пробрасывает frontmatter-блоки в секции; блок projects отдаёт тексты в Projects, без значений остаются дефолты компонента.",
     "role": "module",
-    "contentHash": "25c538a35b0d7839e5a27a1a3cf39901d6d3d8aced92f379e816b82acc9ce825",
+    "contentHash": "b004aaadc1c617e78ee0405bf9115319de13efcc5bb21d413d5b43eb9ae04ab1",
     "author": "agent",
-    "updatedAt": "2026-12-05T12:26:11.166Z"
+    "updatedAt": "2026-12-06T00:51:26.624Z"
   },
   {
     "relativePath": "src/layouts/Layout.astro",
-    "summary": "layouts/ — глобальный Layout: canonical, OG, Twitter, JSON-LD Organization/WebSite/WebPage (+городские схемы); Service/ServiceLanding добавляют Service+Breadcrumb+FAQ; Project — кейсы; Blog — article.",
+    "summary": "Общий layout сайта: единственный head, SEO-метаданные, включая meta zen-verification для Яндекс Дзена; через него идут все остальные layouts и страницы.",
     "role": "module",
-    "contentHash": "6a722e117277b830f2e7857b02dc98c077d0c1d622b4981fb066f573a0f1b2a7",
+    "contentHash": "7040112bed0dc7a1d22f8aac8538ebf3a789cd06b675bb669faa29ef1cba35f8",
     "author": "agent",
-    "updatedAt": "2026-11-08T10:01:48.085Z"
+    "updatedAt": "2026-12-20T04:57:37.364Z"
   },
   {
     "relativePath": "src/layouts/ProjectLayout.astro",
@@ -1136,6 +1448,14 @@
     "updatedAt": "2026-11-20T17:38:03.182Z"
   },
   {
+    "relativePath": "src/lib/analytics.ts",
+    "summary": "Хелперы Метрики: getYmCounterId из PUBLIC_YM_COUNTER_ID, trackGoal вызывает ym(counterId,'reachGoal',goal[,params]) только при window.__ymReady===true.",
+    "role": "module",
+    "contentHash": "ceebda2567d3ab5df925dfb9272aeed9aa4faef88082b2bbb71e4e6ca39856c8",
+    "author": "agent",
+    "updatedAt": "2026-12-31T08:35:44.815Z"
+  },
+  {
     "relativePath": "src/lib/chat.ts",
     "summary": "Общие типы, лимиты, API-маршруты и пользовательские сообщения ИИ-чата.",
     "role": "module",
@@ -1152,12 +1472,60 @@
     "updatedAt": "2026-10-23T06:20:37.629Z"
   },
   {
+    "relativePath": "src/lib/courses/hub.ts",
+    "summary": "Контент хаба /courses: seoText под кластер «обучение ии», 6 FAQ, 20 ключей, роли, шаги и COURSES_RELATED_LINKS по кластерам.",
+    "role": "module",
+    "contentHash": "c3e5c06f09e7816020ce7592a5fe3fd41cae35dbeb096b62608ceb04f6d5ffd8",
+    "author": "agent",
+    "updatedAt": "2026-12-07T00:23:24.078Z"
+  },
+  {
+    "relativePath": "src/lib/courses/labels.ts",
+    "summary": "Подписи курсов: пометка «Скоро появится видео», уровни, склонения «курс/урок», цена подписки из плана.",
+    "role": "module",
+    "contentHash": "004e98864012a91092e3dcc19821a355e7c38eef00e2d7ddb8f36c0d0fb143b3",
+    "author": "agent",
+    "updatedAt": "2026-12-05T16:57:47.969Z"
+  },
+  {
+    "relativePath": "src/lib/courses/schema.ts",
+    "summary": "faqSchema(faq): FAQPage JSON-LD из вопросов категории; без вопросов возвращает null. Передаётся в Layout через prop schema.",
+    "role": "module",
+    "contentHash": "e99681a03c739bce4f495f6a2f23c54e0d606814c19bfd78cf7954575136d8f3",
+    "author": "agent",
+    "updatedAt": "2026-12-05T17:45:18.825Z"
+  },
+  {
+    "relativePath": "src/lib/courses/seed.ts",
+    "summary": "Аварийный seed каталога: 7 кластеров и 6 курсов с SEO-текстом, FAQ, ключами и intro; значения совпадают с коллекциями CMS; 24 урока.",
+    "role": "module",
+    "contentHash": "2a8fdcc7e2f8e11c8d142acc7fceeafeb543137e34f44830f35fbbcc73c55abd",
+    "author": "agent",
+    "updatedAt": "2026-12-07T00:06:39.713Z"
+  },
+  {
+    "relativePath": "src/lib/courses/types.ts",
+    "summary": "Типы раздела /courses: CourseCategory, Course, Lesson (body — HTML), PublicLesson, CoursesPlan, CoursesCatalog.",
+    "role": "module",
+    "contentHash": "1520cfaa1803877472699433a3f8a5c9e534a85732f437549b5988cef921b0e9",
+    "author": "agent",
+    "updatedAt": "2026-12-05T16:57:42.618Z"
+  },
+  {
     "relativePath": "src/lib/home-faqs.ts",
     "summary": "Наборы FAQ: HOME_FAQS для внутренних страниц и HOME_ORIGINAL_FAQS (19 вопросов) для главной и её FAQPage JSON-LD.",
     "role": "module",
     "contentHash": "3e798b5105361142fc470e800cec8a9bd5ad3565aedfe18994f46a87951b8a7a",
     "author": "agent",
     "updatedAt": "2026-12-05T09:33:18.835Z"
+  },
+  {
+    "relativePath": "src/lib/legacy-redirects.ts",
+    "summary": "Точные и префиксные 301, списки 410 (legacy-карты, мёртвые разделы), resolveLegacy() с приоритетом правил",
+    "role": "module",
+    "contentHash": "26ef99f007305daafd2df7862abf3e6329bc60949506d3b2f98861083ed7c1f5",
+    "author": "agent",
+    "updatedAt": "2026-12-09T13:38:42.448Z"
   },
   {
     "relativePath": "src/lib/legal.ts",
@@ -1176,6 +1544,14 @@
     "updatedAt": "2026-10-14T12:38:04.067Z"
   },
   {
+    "relativePath": "src/lib/navigation/menu.ts",
+    "summary": "Данные навигации: 6 направлений с inline-SVG icon, 34 ссылки, «Популярное», groupHubsByDirection для каталога /services; единственный источник правды меню.",
+    "role": "config",
+    "contentHash": "b4e916f376fa48dbc2a72e4ef5be1662a7d730793cd00d1d7737eb9fd145b2ee",
+    "author": "agent",
+    "updatedAt": "2026-12-07T01:41:45.237Z"
+  },
+  {
     "relativePath": "src/lib/partner-block.ts",
     "summary": "Данные партнёрского блока: карты Easy/Smart/Gift/Prepaid, промокод W1DO, реф-ссылки, SEO-текст и чтение флага PARTNER_BLOCK_ENABLED.",
     "role": "module",
@@ -1185,11 +1561,11 @@
   },
   {
     "relativePath": "src/lib/pricing.ts",
-    "summary": "Пакеты, форматирование цен и каталог 20 работ для таблицы /pricing. Для двух услуг заданы стартовые цены, остальные оцениваются по запросу.",
+    "summary": "Тарифы: карточки «Аудит процесса и оценка ИИ», «Пилот ИИ-агента», «Внедрение ИИ в бизнес», «Поддержка ИИ-агента», пункты с описаниями, keys под спрос.",
     "role": "module",
-    "contentHash": "bfe18320e1ec1622bd22bbc140322e198e72f16d6085cbe852fd5bf3d2a39022",
+    "contentHash": "f0e8e07bae82517a4a6d5ad10cbc2f8fb2e2137c7e021fac81ca811806c6967c",
     "author": "agent",
-    "updatedAt": "2026-11-24T08:46:03.933Z"
+    "updatedAt": "2026-12-05T15:01:30.778Z"
   },
   {
     "relativePath": "src/lib/regions.ts",
@@ -1201,11 +1577,19 @@
   },
   {
     "relativePath": "src/lib/seo.ts",
-    "summary": "lib/ — client-side константы: pageSeo уникальных метаданных 12 страниц, legal.ts (5 юрдокументов), regions.ts (города), media-resources.ts, chat.ts, contact-emails.ts.",
+    "summary": "SEO-утилиты: robotsDirective (isIndex/seo.robots → директива), ogImagePath, DEFAULT_OG_IMAGE, pageSeo.",
     "role": "module",
-    "contentHash": "7a91a685158ed92d6ee08ccbafbd1f6b240fbecb2bd91b11d289869f91e8a69d",
+    "contentHash": "38568ce2f3fa38f06776de04a64e0ad6f5d683a5f5e11175cd75595d398ff94c",
     "author": "agent",
-    "updatedAt": "2026-11-08T10:01:48.098Z"
+    "updatedAt": "2026-12-23T04:58:12.229Z"
+  },
+  {
+    "relativePath": "src/lib/server/blog-faq.ts",
+    "summary": "Превращает раздел section-faq CMS-поста в bootstrap-аккордеон как в FaqItem, отдаёт вопросы для FAQPage JSON-LD; навигационные h3 и пустые пары не трогает.",
+    "role": "module",
+    "contentHash": "b1eb97a0031e143b0885aa3390fb7195592d321fa6a31a3a8ee7c0e418887efa",
+    "author": "agent",
+    "updatedAt": "2026-12-07T17:28:37.161Z"
   },
   {
     "relativePath": "src/lib/server/chat/chat-lead.ts",
@@ -1265,11 +1649,11 @@
   },
   {
     "relativePath": "src/lib/server/full-sitemap.ts",
-    "summary": "lib/server — слияние sitemap (CMS + Astro); папки: w1do/ (CMS API), rag/ (Vector), polza/ (модель), chat/ (промпт, store), leads/, redis.ts (лимиты), llms.ts, markdown.ts.",
+    "summary": "Сборка полной карты сайта: статические пути, CMS, блог, кейсы, услуги и курсы (/courses, кластеры, страницы курсов; уроки без URL).",
     "role": "module",
-    "contentHash": "93273c40f4a5a9410c118f1fe1a0ae1eed65aff8d2ec816ed3f96b37461264df",
+    "contentHash": "51c220ab7c14d8b0f8cd46e8e4e3acd1e186f88b4b379381b1b8413ff98ab285",
     "author": "agent",
-    "updatedAt": "2026-11-08T10:01:53.895Z"
+    "updatedAt": "2026-12-05T16:59:09.784Z"
   },
   {
     "relativePath": "src/lib/server/leads/read-request-body.ts",
@@ -1368,6 +1752,14 @@
     "updatedAt": "2026-10-14T12:38:04.148Z"
   },
   {
+    "relativePath": "src/lib/server/robots.ts",
+    "summary": "buildRobotsTxt(): текст robots.txt с обеими директивами Sitemap (index + sitemap.xml), Allow для AI-ботов, Disallow служебного",
+    "role": "module",
+    "contentHash": "e7763776840ccad2b8afcf6aaa00357108ae9210c8ba46e778452b4486f89723",
+    "author": "agent",
+    "updatedAt": "2026-12-09T13:15:15.998Z"
+  },
+  {
     "relativePath": "src/lib/server/sitemap-merge.ts",
     "summary": "mergeSitemapPages: объединение списков страниц карты сайта из разных источников без дублей.",
     "role": "module",
@@ -1393,19 +1785,19 @@
   },
   {
     "relativePath": "src/lib/server/w1do/blog-covers.json",
-    "summary": "Локальный JSON с обложками постов блога, используется адаптером blog.ts как запасной источник изображений.",
+    "summary": "Карта cover.url из CMS (23 media) -> локальные обложки /images/blog/<slug>.svg; используется в blog.ts как localCovers.",
     "role": "config",
-    "contentHash": "5a5eb2794b680f1728385c5a58ea91adfed058baa371595851e590af71d2eef9",
+    "contentHash": "584b429d7077829f41d477a47abed269f07c45399f1d206151385b15df5d21e5",
     "author": "agent",
-    "updatedAt": "2026-10-14T12:38:04.199Z"
+    "updatedAt": "2026-12-09T08:26:23.729Z"
   },
   {
     "relativePath": "src/lib/server/w1do/blog.ts",
-    "summary": "Серверный адаптер постов CMS: проверяет URL публикаций на текущий SITE_ORIGIN и возвращает локальные пути блога.",
+    "summary": "Клиент постов W1DO: загрузка, маппинг, кеш. restoreDates возвращает pubDate к Date после Redis-кеша (иначе sitemap и сортировка падали на строке).",
     "role": "module",
-    "contentHash": "ece32c4710d2c4025c2fcd7fa403d16c46527c408be6321a400e63a3321644bd",
+    "contentHash": "571f8ab11215fa6422384c7f767e3e2efbd4946725e55d9824f4d47ae7c9376f",
     "author": "agent",
-    "updatedAt": "2026-10-23T06:20:38.401Z"
+    "updatedAt": "2026-12-05T17:51:30.133Z"
   },
   {
     "relativePath": "src/lib/server/w1do/cases.ts",
@@ -1422,6 +1814,30 @@
     "contentHash": "099dfc042e968e0c177a7fbf83758d361545b4c7e32316e56643ff9663ac9e85",
     "author": "agent",
     "updatedAt": "2026-10-14T11:58:01.207Z"
+  },
+  {
+    "relativePath": "src/lib/server/w1do/courses-auth.ts",
+    "summary": "Сессия курсов: httpOnly-cookie, прокси к платформе W1DO (auth, subscriptions, checkout), Idempotency-Key, маппинг ошибок, markPrivateHtml.",
+    "role": "module",
+    "contentHash": "e1bc4cc765895d0e6b0a86efded4e2d1aa611e8d41e97dae0c5adc4cb3d6917d",
+    "author": "agent",
+    "updatedAt": "2026-12-05T17:23:45.038Z"
+  },
+  {
+    "relativePath": "src/lib/server/w1do/courses.ts",
+    "summary": "Загрузчик курсов: CMS → seed при ошибке/пустоте, кеш v2. Маппит seo_text, faq (массив или JSON), keywords строчными; publicLessonView скрывает тело и видео платных уроков.",
+    "role": "module",
+    "contentHash": "ebf164834cbf7bab394f373116ce1e7f077df9dbd8302b34e0ec1c84cdacebf2",
+    "author": "agent",
+    "updatedAt": "2026-12-05T17:45:24.855Z"
+  },
+  {
+    "relativePath": "src/lib/server/w1do/feeds.ts",
+    "summary": "Прокси RSS/Atom-лент CMS: нормализация пути *.xml|*.atom, исключения, fetch к /api/v1/content/feeds с X-Api-Key, 502 при сбое.",
+    "role": "module",
+    "contentHash": "ac526aab4bd5af1864f21900a6d2e786432d5709bf09e3ef23cb009ebc909e8e",
+    "author": "agent",
+    "updatedAt": "2026-12-23T04:38:39.254Z"
   },
   {
     "relativePath": "src/lib/server/w1do/home-offers.ts",
@@ -1472,12 +1888,28 @@
     "updatedAt": "2026-11-08T10:01:48.153Z"
   },
   {
-    "relativePath": "src/middleware.ts",
-    "summary": "Astro middleware: региональные URL, редиректы legacy-маршрутов и подстановка регионального HTML.",
-    "role": "entry",
-    "contentHash": "50cb614d8b4aef19cf8013c57712a97e02e758aede34efab1f1d21f69bb31066",
+    "relativePath": "src/lib/telegram-bot.ts",
+    "summary": "Конфиг ссылки на Telegram-бота @w1do_digital_bot: PUBLIC_TELEGRAM_BOT_URL из окружения с fallback https://t.me/w1do_digital_bot.",
+    "role": "config",
+    "contentHash": "f302a6a4f158ccc12730f0cd0298c579f766378b02564d257b77362376bd7799",
     "author": "agent",
-    "updatedAt": "2026-10-23T06:20:37.556Z"
+    "updatedAt": "2026-12-17T09:24:42.107Z"
+  },
+  {
+    "relativePath": "src/lib/www-redirect.ts",
+    "summary": "wwwRedirect(): 301 с www.<site> на apex, путь без завершающего слэша, query сохранён, без петель и чужих хостов",
+    "role": "module",
+    "contentHash": "16b3da7522d655a9107f485f4e7f63f07d362f4b53c9a05e795976f818e86c11",
+    "author": "agent",
+    "updatedAt": "2026-12-09T15:14:20.691Z"
+  },
+  {
+    "relativePath": "src/middleware.ts",
+    "summary": "Мидлвара: ранний 410 для legacy-путей, 301 точные и префиксные, кеш HTML, городские редиректы, 503 без CMS",
+    "role": "entry",
+    "contentHash": "331b8b7a255e1c353a847030b4175a32d5db773379ab01a2fb210fccd9198358",
+    "author": "agent",
+    "updatedAt": "2026-12-09T13:38:42.494Z"
   },
   {
     "relativePath": "src/mocks/services.ts",
@@ -1577,11 +2009,11 @@
   },
   {
     "relativePath": "src/pages/blog/index.astro",
-    "summary": "pages/blog — блог из CMS: список 10 на страницу, blog/[...slug], категории с ItemList; данные и sitemap обновляются при запросе.",
+    "summary": "Первая страница блога: темы, список 10 постов и SeoBlock с h2 blog-seo-title и четырьмя карточками ключей про ИИ-агентов; ниже общий Cta.",
     "role": "entry",
-    "contentHash": "016d3a2e714c813fdcae08f0c0e5195372636fa6cb9e268ed75c5c02dcd9dea9",
+    "contentHash": "138c0c4f4a4dd4a1b2211b1bd6ba8e95909609f7818fce3b6cb81d134a1497a3",
     "author": "agent",
-    "updatedAt": "2026-11-08T10:02:29.981Z"
+    "updatedAt": "2026-12-05T14:08:27.473Z"
   },
   {
     "relativePath": "src/pages/blog/page/[page].astro",
@@ -1641,11 +2073,11 @@
   },
   {
     "relativePath": "src/pages/chat.astro",
-    "summary": "Public /chat page: Layout with robots index,follow, Header, breadcrumbs, AiChat island (client:load), Footer, full-width ai-chat styles.",
+    "summary": "Страница ИИ-консультанта: Section с AiChat и SeoBlock (h2 «О чём спросить ИИ-консультанта», карточки ключей ии бот, чат-бот ии, ассистент ии; проза в стиле сайта через дефис).",
     "role": "entry",
-    "contentHash": "683f733f98add1ae395d7b66decdd5b95ebef8e7459fd198c2932b6a669a1dcc",
+    "contentHash": "cb097038d0e74941cbee343d6406e49d3323ea7735d7348fdac34709cf627c3c",
     "author": "agent",
-    "updatedAt": "2026-10-14T13:37:21.377Z"
+    "updatedAt": "2026-12-05T14:08:27.462Z"
   },
   {
     "relativePath": "src/pages/cms-sitemap.xml.ts",
@@ -1678,6 +2110,38 @@
     "contentHash": "6897f84c941ee82fdc706cfc8842f0b73151862625bd59a16966afb62105b0f7",
     "author": "agent",
     "updatedAt": "2026-10-14T12:34:25.917Z"
+  },
+  {
+    "relativePath": "src/pages/courses/[category]/[course].astro",
+    "summary": "Страница курса: метаданные из course.seoTitle/seoDescription, программа с доступом по сессии, оффер, соседние курсы, JSON-LD Course+BreadcrumbList.",
+    "role": "entry",
+    "contentHash": "d2a4cda6495b1f2dbba6f673d501ae86f879bb0ee7b11d95d6e355aed65f4da7",
+    "author": "agent",
+    "updatedAt": "2026-12-05T17:45:36.231Z"
+  },
+  {
+    "relativePath": "src/pages/courses/[category]/index.astro",
+    "summary": "Кластер: hero короткий (description+intro), SEO-блок из seoText категории с FAQ, ссылки на свой курс и 3 соседних кластера, JSON-LD BreadcrumbList+FAQPage.",
+    "role": "entry",
+    "contentHash": "43aa00932e028ada5a911b27c73eab2898ca35ded809b11d27a68eaa70bd1f65",
+    "author": "agent",
+    "updatedAt": "2026-12-05T17:45:31.259Z"
+  },
+  {
+    "relativePath": "src/pages/courses/checkout/return.astro",
+    "summary": "Страница возврата после оплаты: noindex, опрос /api/courses/access каждые 3 с до 2 минут, кнопки к курсу и повтора.",
+    "role": "entry",
+    "contentHash": "efad82b5c8d8c1b89353069fb0dbf2e05dcb593cc321c12802f320d09de5ada9",
+    "author": "agent",
+    "updatedAt": "2026-12-05T17:23:45.065Z"
+  },
+  {
+    "relativePath": "src/pages/courses/index.astro",
+    "summary": "Хаб /courses: hero из hub.ts, оффер, сетка 7 кластеров (пустой помечен «Курс готовится»), SEO-блок с FAQ, JSON-LD BreadcrumbList+ItemList+FAQPage.",
+    "role": "entry",
+    "contentHash": "b63bf1530908986c9d8fa3ced0bf34c4a8676c6e0fcb22c879595a1c0345d089",
+    "author": "agent",
+    "updatedAt": "2026-12-05T17:45:31.250Z"
   },
   {
     "relativePath": "src/pages/docs/[slug].astro",
@@ -1737,11 +2201,11 @@
   },
   {
     "relativePath": "src/pages/pricing.astro",
-    "summary": "/pricing: таблица работ в Section, блок хода проекта в Section.bg-section, партнёрский блок, FAQ и форма расчёта.",
+    "summary": "Страница цен: блоки получают SEO-тексты пропсами, 8 FAQ + JSON-LD FAQPage, таблица услуг PRICING_SERVICES, SeoBlock с 20 ключами; метаданные в lib/seo.ts.",
     "role": "entry",
-    "contentHash": "8fe827ef0a8c21a3a5e318081f6ae837adf77eb434530b88610115425f7083a2",
+    "contentHash": "a68e4beff51d6ac4915d12e6f24ff61374e275d044dd82c03ae54d74619d2402",
     "author": "agent",
-    "updatedAt": "2026-12-05T12:16:31.119Z"
+    "updatedAt": "2026-12-05T15:01:25.113Z"
   },
   {
     "relativePath": "src/pages/privacy-policy.astro",
@@ -1750,6 +2214,38 @@
     "contentHash": "15b9983468c543571bc26d6523fd054d32791d0d3b901a1fc2ed487f51bd2c4d",
     "author": "agent",
     "updatedAt": "2026-10-14T12:34:25.905Z"
+  },
+  {
+    "relativePath": "src/pages/prototype/legacy.astro",
+    "summary": "Служебная страница проверки отката: Header menuVariant=\"legacy\" (10 пунктов и 3 mega menu), noindex.",
+    "role": "entry",
+    "contentHash": "b5fd6f0e3de4e65e0cb7d9bb1861296a9847450b43e4f0f061e0e3e52132d6fe",
+    "author": "agent",
+    "updatedAt": "2026-12-07T01:41:45.247Z"
+  },
+  {
+    "relativePath": "src/pages/prototype/nav-a.astro",
+    "summary": "Прототип шапки с вариантом A панели «Услуги» (1240px): Header menuVariant=\"a\", аккордеон-превью 375px. noindex.",
+    "role": "entry",
+    "contentHash": "b5135e7c988b3ccf61bd2d9d1e1b41790a122bbbd164224fa8bb6fc84e9fbef7",
+    "author": "agent",
+    "updatedAt": "2026-12-07T01:01:39.040Z"
+  },
+  {
+    "relativePath": "src/pages/prototype/nav-b.astro",
+    "summary": "Прототип шапки с вариантом B панели «Услуги» (980px): Header menuVariant=\"b\", аккордеон-превью 375px. noindex.",
+    "role": "entry",
+    "contentHash": "2efae49e7870846d8fc862602a4b9b63d4a57f81844168ad8fc90d2ce6f833d6",
+    "author": "agent",
+    "updatedAt": "2026-12-07T01:01:39.064Z"
+  },
+  {
+    "relativePath": "src/pages/prototype/navigation.astro",
+    "summary": "Страница-обзор прототипа навигации: панели A и B открыты статически, замеры, мобильный аккордеон в рамке 375px. noindex, не в sitemap.",
+    "role": "entry",
+    "contentHash": "c623f52a07fa1bd030ffc73cd46e79548f746a2cd8e57f55865d1342e309975e",
+    "author": "agent",
+    "updatedAt": "2026-12-07T01:01:39.008Z"
   },
   {
     "relativePath": "src/pages/services.astro",
@@ -1865,11 +2361,11 @@
   },
   {
     "relativePath": "src/styles/sections.css",
-    "summary": "Токены геометрии, ширины bg-section/section-shell/страниц в .page-shell и ограничение --prose-max для описаний шапок секций (.section-title p).",
+    "summary": "Геометрия секций: ширина контента 1820, карточка-секция Section.bg-section с инсетом 20–44px и вложенными контейнерами/строками во всю ширину. Полосатые секции главной не затронуты.",
     "role": "config",
-    "contentHash": "223e0fdb56d93d564e1a5121f59d7249b019fbe32db2c276c5e31f2347f6645f",
+    "contentHash": "b669b2ef4b3ec1be48bd587a051744c5f785fbe04269369575ee0073082f4787",
     "author": "agent",
-    "updatedAt": "2026-12-05T13:28:44.890Z"
+    "updatedAt": "2026-12-05T15:35:07.379Z"
   },
   {
     "relativePath": "src/utils/sitemap.js",
@@ -1902,5 +2398,13 @@
     "contentHash": "061b33b3d439b5d3f7af972925692388e3e6b847171e53f23ce3601cb776dac4",
     "author": "agent",
     "updatedAt": "2026-11-08T10:01:13.351Z"
+  },
+  {
+    "relativePath": "tests/seo-http.test.ts",
+    "summary": "Тесты SEO-обхода: точные и префиксные 410/301, граница сегмента, отсутствие цепочек, ссылка /chat, длины мета, директивы robots",
+    "role": "test",
+    "contentHash": "4f17210966c1b832bae80f7a48855adc9d851f3e37bdc457564196bba7580ffd",
+    "author": "agent",
+    "updatedAt": "2026-12-09T13:38:42.504Z"
   }
 ]

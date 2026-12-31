@@ -1,5 +1,7 @@
 ---
-import { getCaseBySlug } from "../../lib/server/w1do/cases";
+import { getCaseBySlug, getCases } from "../../lib/server/w1do/cases";
+import { buildCaseStory } from "../../lib/case-story";
+import { CASE_CARDS } from "../../lib/case-cards";
 import Layout from "../../layouts/ProjectLayout.astro";
 import BaseLayout from "../../layouts/Layout.astro";
 import Section from "../../components/shared/Section.astro";
@@ -8,10 +10,16 @@ export const prerender = false;
 
 const entry = await getCaseBySlug(Astro.params.slug || "");
 if (!entry) Astro.response.status = 404;
+
+const card = CASE_CARDS.find((item) => item.href === `/case/${entry?.id}`);
+const story = entry && buildCaseStory(entry, card && { src: card.poster, alt: card.posterAlt });
+const cases = entry ? await getCases() : [];
+const following = cases.length > 1 ? cases[(cases.findIndex((item) => item.id === entry?.id) + 1) % cases.length] : undefined;
+const nextCase = following && { title: following.title, href: `/case/${following.id}` };
 ---
 
 {entry ? (
-  <Layout frontmatter={entry}>
+  <Layout frontmatter={entry} story={story} nextCase={nextCase}>
     <div class="project-rich-content" set:html={entry.bodyHtml} />
   </Layout>
 ) : (

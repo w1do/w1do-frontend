@@ -6,7 +6,7 @@ interface Props {
     note?: string;
     href?: string;
     goal?: string;
-    variant?: "hero" | "compact";
+    variant?: "hero" | "compact" | "link";
     class?: string;
     ariaLabel?: string;
 }
@@ -179,6 +179,35 @@ const {
     .tg-cta__link:focus-visible {
         outline: 3px solid var(--accent-color);
         outline-offset: 3px;
+    }
+
+    .tg-cta--link .tg-cta__link {
+        min-height: 24px;
+        padding: 0;
+        gap: 6px;
+        overflow: visible;
+        border: 0;
+        border-radius: 4px;
+        background: none;
+        box-shadow: none;
+        color: var(--white-color);
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: underline;
+        text-decoration-color: var(--accent-color);
+        text-underline-offset: 4px;
+    }
+
+    .tg-cta--link .tg-cta__link::before,
+    .tg-cta--link .tg-cta__link::after,
+    .tg-cta--link .tg-cta__icon,
+    .tg-cta--link .tg-cta__arrow {
+        display: none;
+    }
+
+    .tg-cta--link .tg-cta__link:hover {
+        transform: none;
+        color: var(--accent-color);
     }
 
     .tg-cta__note {

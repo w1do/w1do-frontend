@@ -1,0 +1,461 @@
+---
+import type { HeroScenario } from "../../lib/hero-scenarios";
+
+interface Props {
+    scenarios: HeroScenario[];
+    legend?: string;
+    agentName?: string;
+    exampleLabel?: string;
+}
+
+const {
+    scenarios,
+    legend = "Где работает агент",
+    agentName = "ИИ-агент",
+    exampleLabel = "Пример диалога",
+} = Astro.props;
+
+const revealAt = (step: number) => `--reveal-at: ${(0.2 + step * 1.3).toFixed(1)}s`;
+---
+
+<fieldset class="agent-demo" data-winter-avoid>
+    <legend class="visually-hidden">{legend}</legend>
+
+    {scenarios.map((scenario, index) => (
+        <input
+            class="agent-demo__switch"
+            type="radio"
+            name="agent-scenario"
+            id={`agent-scenario-${scenario.id}`}
+            checked={index === 0}
+        />
+    ))}
+
+    <div class="agent-demo__tabs">
+        {scenarios.map((scenario) => (
+            <label class="agent-demo__tab" for={`agent-scenario-${scenario.id}`}>
+                {scenario.tab}
+                <span class="agent-demo__progress" aria-hidden="true"></span>
+            </label>
+        ))}
+    </div>
+
+    <div class="agent-demo__stage">
+        {scenarios.map((scenario) => (
+            <div class="agent-demo__scene">
+                <div class="agent-demo__panel">
+                    <div class="agent-demo__head">
+                        <span class="agent-demo__name">{agentName} · {scenario.business}</span>
+                        <span class="agent-demo__example">{exampleLabel}</span>
+                    </div>
+                    <ul class="agent-demo__messages" role="list">
+                        {scenario.messages.map((message, step) => (
+                            <li class:list={["agent-demo__message", `agent-demo__message--${message.from}`]} style={revealAt(step)}>
+                                {message.from === "agent" && <span class="agent-demo__avatar" aria-hidden="true">AI</span>}
+                                <span class="agent-demo__reply">
+                                    <span class="agent-demo__bubble">{message.text}</span>
+                                    {message.from === "agent" && (
+                                        <span class="agent-demo__typing" aria-hidden="true"><span></span><span></span><span></span></span>
+                                    )}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+                <div class="agent-demo__result" style={revealAt(scenario.messages.length)}>
+                    <span class="agent-demo__check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                    <p>
+                        <strong>{scenario.result.title}</strong>
+                        <span>{scenario.result.detail}</span>
+                    </p>
+                </div>
+            </div>
+        ))}
+    </div>
+</fieldset>
+
+<script>
+    const demo = document.querySelector<HTMLElement>(".agent-demo");
+    if (demo && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        rotateScenarios(demo);
+        pauseOffscreen(demo);
+    }
+
+    function rotateScenarios(root: HTMLElement) {
+        const switches = Array.from(root.querySelectorAll<HTMLInputElement>(".agent-demo__switch"));
+        root.classList.add("is-autoplay");
+        root.addEventListener("change", () => root.classList.remove("is-autoplay"));
+        root.addEventListener("animationend", (event) => {
+            if (!(event.target instanceof Element) || !event.target.matches(".agent-demo__progress")) return;
+            const current = switches.findIndex((input) => input.checked);
+            switches[(current + 1) % switches.length].checked = true;
+        });
+    }
+
+    function pauseOffscreen(root: HTMLElement) {
+        new IntersectionObserver(
+            ([entry]) => root.classList.toggle("is-offscreen", !entry.isIntersecting),
+            { threshold: 0.35 },
+        ).observe(root);
+    }
+</script>
+
+<style>
+    .agent-demo {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        font-family: var(--default-font), sans-serif;
+    }
+
+    .agent-demo__switch {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .agent-demo__tabs {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 4px;
+        padding: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.04);
+    }
+
+    .agent-demo__tab {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        margin: 0;
+        border-radius: 12px;
+        color: #c3c8bd;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .agent-demo__switch:nth-of-type(1):checked ~ .agent-demo__tabs > :nth-child(1),
+    .agent-demo__switch:nth-of-type(2):checked ~ .agent-demo__tabs > :nth-child(2),
+    .agent-demo__switch:nth-of-type(3):checked ~ .agent-demo__tabs > :nth-child(3) {
+        background: var(--accent-color);
+        color: #10150a;
+    }
+
+    .agent-demo__switch:nth-of-type(1):focus-visible ~ .agent-demo__tabs > :nth-child(1),
+    .agent-demo__switch:nth-of-type(2):focus-visible ~ .agent-demo__tabs > :nth-child(2),
+    .agent-demo__switch:nth-of-type(3):focus-visible ~ .agent-demo__tabs > :nth-child(3) {
+        outline: 2px solid var(--white-color);
+        outline-offset: 2px;
+    }
+
+    .agent-demo__stage {
+        display: grid;
+        margin-top: 14px;
+    }
+
+    .agent-demo__scene {
+        grid-area: 1 / 1;
+        display: flex;
+        flex-direction: column;
+        visibility: hidden;
+    }
+
+    .agent-demo__switch:nth-of-type(1):checked ~ .agent-demo__stage > :nth-child(1),
+    .agent-demo__switch:nth-of-type(2):checked ~ .agent-demo__stage > :nth-child(2),
+    .agent-demo__switch:nth-of-type(3):checked ~ .agent-demo__stage > :nth-child(3) {
+        visibility: visible;
+    }
+
+    .agent-demo__panel {
+        flex: 1;
+        padding: 22px 26px 56px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 24px;
+        background: rgba(22, 24, 22, 0.86);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    .agent-demo__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 22px;
+    }
+
+    .agent-demo__name {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--white-color);
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .agent-demo__name::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--accent-color);
+    }
+
+    .agent-demo__example {
+        color: #8f958b;
+        font-size: 13px;
+    }
+
+    .agent-demo__messages {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .agent-demo__message {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+    }
+
+    .agent-demo__message--client {
+        justify-content: flex-end;
+    }
+
+    .agent-demo__bubble {
+        max-width: 19rem;
+        padding: 13px 18px;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.07);
+        color: #eef1ea;
+        font-size: 15px;
+        line-height: 1.45;
+    }
+
+    .agent-demo__message--agent .agent-demo__bubble {
+        background: rgba(207, 248, 94, 0.06);
+    }
+
+    .agent-demo__avatar {
+        display: inline-flex;
+        flex: 0 0 40px;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(207, 248, 94, 0.1);
+        color: var(--accent-color);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .agent-demo__result {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin: -40px 36px 0 52px;
+        padding: 20px 24px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 20px;
+        background: #1d201c;
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .agent-demo__check {
+        display: inline-flex;
+        flex: 0 0 46px;
+        align-items: center;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: var(--accent-color);
+        color: #10150a;
+        font-size: 18px;
+    }
+
+    .agent-demo__check i {
+        color: #10150a;
+    }
+
+    .agent-demo__result p {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        margin: 0;
+        line-height: 1.35;
+    }
+
+    .agent-demo__result strong {
+        color: var(--white-color);
+        font-size: 17px;
+        font-weight: 650;
+    }
+
+    .agent-demo__result span {
+        color: #9ca296;
+        font-size: 14px;
+    }
+
+    .agent-demo__reply {
+        position: relative;
+        display: flex;
+        min-width: 0;
+    }
+
+    .agent-demo__typing,
+    .agent-demo__progress {
+        position: absolute;
+        opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .agent-demo__switch:nth-of-type(1):checked ~ .agent-demo__stage > :nth-child(1),
+        .agent-demo__switch:nth-of-type(2):checked ~ .agent-demo__stage > :nth-child(2),
+        .agent-demo__switch:nth-of-type(3):checked ~ .agent-demo__stage > :nth-child(3) {
+            --reveal-name: agent-demo-reveal;
+            --typing-name: agent-demo-typing;
+            --dot-name: agent-demo-dot;
+        }
+
+        .agent-demo__bubble,
+        .agent-demo__result {
+            animation: var(--reveal-name, none) 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-at) both;
+        }
+
+        .agent-demo__avatar {
+            animation: var(--reveal-name, none) 0.3s ease calc(var(--reveal-at) - 1s) both;
+        }
+
+        .agent-demo__typing {
+            top: 50%;
+            left: 0;
+            display: flex;
+            gap: 5px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: rgba(207, 248, 94, 0.08);
+            translate: 0 -50%;
+            animation: var(--typing-name, none) 1s linear calc(var(--reveal-at) - 1s) both;
+        }
+
+        .agent-demo__typing span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            animation: var(--dot-name, none) 0.6s ease-in-out infinite alternate;
+        }
+
+        .agent-demo__typing span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .agent-demo__typing span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        .agent-demo__progress {
+            right: 18px;
+            bottom: 7px;
+            left: 18px;
+            height: 2px;
+            border-radius: 2px;
+            background: rgba(16, 21, 10, 0.5);
+            transform-origin: left;
+        }
+
+        .agent-demo.is-autoplay .agent-demo__switch:nth-of-type(1):checked ~ .agent-demo__tabs > :nth-child(1) .agent-demo__progress,
+        .agent-demo.is-autoplay .agent-demo__switch:nth-of-type(2):checked ~ .agent-demo__tabs > :nth-child(2) .agent-demo__progress,
+        .agent-demo.is-autoplay .agent-demo__switch:nth-of-type(3):checked ~ .agent-demo__tabs > :nth-child(3) .agent-demo__progress {
+            opacity: 1;
+            animation: agent-demo-progress 8s linear both;
+        }
+
+        .agent-demo.is-autoplay:hover .agent-demo__progress,
+        .agent-demo.is-autoplay:focus-within .agent-demo__progress,
+        .agent-demo.is-offscreen :is(.agent-demo__bubble, .agent-demo__result, .agent-demo__avatar, .agent-demo__typing, .agent-demo__progress) {
+            animation-play-state: paused !important;
+        }
+    }
+
+    @keyframes agent-demo-reveal {
+        from {
+            opacity: 0;
+            transform: translateY(12px) scale(0.97);
+        }
+
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @keyframes agent-demo-typing {
+        0%,
+        90% {
+            opacity: 1;
+        }
+
+        100% {
+            opacity: 0;
+        }
+    }
+
+    @keyframes agent-demo-dot {
+        from {
+            opacity: 0.3;
+            transform: translateY(2px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(-2px);
+        }
+    }
+
+    @keyframes agent-demo-progress {
+        from {
+            transform: scaleX(0);
+        }
+
+        to {
+            transform: scaleX(1);
+        }
+    }
+
+    @media (max-width: 575px) {
+        .agent-demo__panel {
+            padding: 18px 14px 52px;
+            border-radius: 20px;
+        }
+
+        .agent-demo__avatar {
+            flex-basis: 32px;
+            width: 32px;
+            height: 32px;
+            font-size: 12px;
+        }
+
+        .agent-demo__result {
+            gap: 14px;
+            margin-inline: 14px;
+            padding: 16px;
+        }
+    }
+</style>

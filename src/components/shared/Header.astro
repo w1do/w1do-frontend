@@ -2,6 +2,8 @@
 import { getCollection } from 'astro:content';
 import { getServiceHubs } from '../../lib/server/w1do/services';
 import { TOP_LEVEL_NAV } from '../../lib/navigation/menu';
+import { activeNavId, isCurrentPage } from '../../lib/navigation/active';
+import '../../styles/header.css';
 import CitySelector from './CitySelector.astro';
 import MegaMenu from './MegaMenu.astro';
 import MegaMenuCards from './MegaMenuCards.astro';
@@ -76,9 +78,10 @@ if (isLegacy) {
         })),
     ];
 }
+const currentNavId = activeNavId(Astro.url.pathname, TOP_LEVEL_NAV);
 ---
 <!-- Header Start -->
-<header class="main-header">
+<header class="main-header header-quiet" data-header>
     <div class="header-sticky">
         <nav class="navbar navbar-expand-lg">
             <div class="container">
@@ -134,7 +137,7 @@ if (isLegacy) {
                         {!isLegacy && (<ul class="navbar-nav mr-auto nav-proto-menu">
                             {TOP_LEVEL_NAV.map((item) => (
                                 item.kind === 'panel' ? (
-                                    <li class="nav-item submenu has-mega-menu nav-proto-item" data-nav-item>
+                                    <li class:list={['nav-item submenu has-mega-menu nav-proto-item', { 'is-current': item.id === currentNavId }]} data-nav-item>
                                         <a
                                             class="nav-link"
                                             href={item.href}
@@ -146,7 +149,7 @@ if (isLegacy) {
                                         <MegaMenuCards variant={panelVariant} id="services-panel" />
                                     </li>
                                 ) : item.kind === 'dropdown' ? (
-                                    <li class="nav-item submenu nav-proto-item" data-nav-dropdown>
+                                    <li class:list={['nav-item submenu nav-proto-item', { 'is-current': item.id === currentNavId }]} data-nav-dropdown>
                                         <a
                                             class="nav-link"
                                             href={item.href}
@@ -157,12 +160,12 @@ if (isLegacy) {
                                         >{item.title}</a>
                                         <ul class="nav-proto-dropdown" id={`nav-dropdown-${item.id}`} data-nav-dropdown-panel>
                                             {(item.items || []).map((entry) => (
-                                                <li class="nav-item"><a class="nav-link" href={entry.href}>{entry.title}</a></li>
+                                                <li class="nav-item"><a class="nav-link" href={entry.href} aria-current={isCurrentPage(Astro.url.pathname, entry.href) ? "page" : undefined}>{entry.title}</a></li>
                                             ))}
                                         </ul>
                                     </li>
                                 ) : (
-                                    <li class="nav-item"><a class="nav-link" href={item.href}>{item.title}</a></li>
+                                    <li class:list={['nav-item', { 'is-current': item.id === currentNavId }]}><a class="nav-link" href={item.href} aria-current={isCurrentPage(Astro.url.pathname, item.href) ? "page" : undefined}>{item.title}</a></li>
                                 )
                             ))}
                         </ul>)}
@@ -215,6 +218,17 @@ if (isLegacy) {
 <!-- Header End -->
 
 <script>
+    const header = document.querySelector<HTMLElement>('[data-header]');
+    if (header) {
+        const markScrolled = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+        markScrolled();
+        window.addEventListener('scroll', markScrolled, { passive: true });
+        const trimSlash = (path: string) => path.replace(/\/+$/, '') || '/';
+        header.querySelectorAll<HTMLAnchorElement>('.nav-proto-item a, .nav-proto-drawer a').forEach((link) => {
+            if (trimSlash(link.pathname) === trimSlash(window.location.pathname)) link.setAttribute('aria-current', 'page');
+        });
+    }
+
     // Legacy: превью активного пункта в мегаменю старой шапки.
     document.querySelectorAll<HTMLElement>('.main-menu .mega-menu').forEach((menu) => {
         const items = Array.from(menu.querySelectorAll<HTMLElement>(':scope > li'));

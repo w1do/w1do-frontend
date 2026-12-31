@@ -1,0 +1,112 @@
+---
+import Section from "../shared/Section.astro";
+import StoryScene from "./StoryScene.astro";
+import BeforeAfter from "./BeforeAfter.astro";
+import { CASE_COMPARISONS } from "../../lib/case-comparisons";
+import "../../styles/case-story.css";
+import "../../styles/case-transition.css";
+import type { CaseStoryData, SceneKind } from "../../lib/case-story";
+
+interface Props {
+    story: CaseStoryData;
+    schemeLabel?: string;
+    ctaTitle?: string;
+    ctaLabel?: string;
+    backLabel?: string;
+    backHref?: string;
+    next?: { title: string; href: string };
+}
+
+const {
+    story,
+    schemeLabel = "Схема",
+    ctaTitle = "Хотите так же у себя?",
+    ctaLabel = "Разобрать мою задачу",
+    backLabel = "Все кейсы",
+    backHref = "/case",
+    next,
+} = Astro.props;
+
+const comparison = CASE_COMPARISONS[story.slug];
+
+const icons: Record<SceneKind, string> = {
+    problem: "fa-triangle-exclamation",
+    call: "fa-phone",
+    calendar: "fa-calendar-check",
+    documents: "fa-file-lines",
+    routing: "fa-code-branch",
+    chart: "fa-chart-column",
+    review: "fa-magnifying-glass",
+    flow: "fa-circle-nodes",
+    result: "fa-check",
+};
+---
+
+<Section as="div" class="case-story">
+    <div class="case-story__cover">
+        {comparison ? (
+            <BeforeAfter comparison={comparison} transitionName={`case-${story.slug}`} />
+        ) : (
+        <img
+            class:list={{ "is-drawing": story.posterIsDrawing }}
+            style={`view-transition-name: case-${story.slug}`}
+            src={story.poster}
+            width="1276"
+            height="716"
+            alt={story.posterAlt}
+            fetchpriority="high"
+        />
+        )}
+        {story.lead && <p>{story.lead}</p>}
+    </div>
+
+    <ol class="case-story__steps" role="list">
+        {story.steps.map((step) => (
+            <li class:list={["case-story__step", { "is-result": step.scene === "result" }]} data-story-step>
+                <span class="case-story__node" aria-hidden="true"><i class:list={["fa-solid", icons[step.scene]]}></i></span>
+                <div class="case-story__text">
+                    {step.label && <span class="case-story__label">{step.label}</span>}
+                    <h2>{step.title}</h2>
+                    <p>{step.text}</p>
+                </div>
+                {step.items.length > 0 && (
+                    <figure class="case-story__figure">
+                        {step.scene !== "result" && step.scene !== "problem" && <figcaption>{schemeLabel}</figcaption>}
+                        <StoryScene scene={step.scene} items={step.items} lines={step.lines} />
+                    </figure>
+                )}
+            </li>
+        ))}
+    </ol>
+
+    <div class="case-story__cta">
+        <p>{ctaTitle}</p>
+        <a href="/contact" data-request-modal>{ctaLabel} <span aria-hidden="true">→</span></a>
+    </div>
+
+    <nav class="case-story__nav" aria-label="Другие кейсы">
+        <a href={backHref}><span aria-hidden="true">←</span> {backLabel}</a>
+        {next && <a href={next.href}>{next.title} <span aria-hidden="true">→</span></a>}
+    </nav>
+</Section>
+
+<script>
+    const steps = document.querySelectorAll<HTMLElement>("[data-story-step]");
+    if (steps.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) revealScenes(steps);
+
+    function revealScenes(targets: NodeListOf<HTMLElement>) {
+        const observer = new IntersectionObserver(
+            (entries) => entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add("is-seen");
+                observer.unobserve(entry.target);
+            }),
+            { threshold: 0.45 },
+        );
+        targets.forEach((target) => {
+            target.classList.add("is-waiting");
+            observer.observe(target);
+        });
+    }
+</script>
+

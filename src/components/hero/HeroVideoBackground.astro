@@ -1,0 +1,185 @@
+---
+import type { HeroBackdropSlide } from "../../lib/hero-backdrop";
+
+interface Props {
+    slides: HeroBackdropSlide[];
+}
+
+const { slides } = Astro.props;
+---
+
+<div class="hero-backdrop" data-hero-backdrop aria-hidden="true">
+    <div class="hero-backdrop__media">
+        <picture>
+            {slides[0].mobilePoster && <source media="(max-width: 1023px)" srcset={slides[0].mobilePoster} width="480" height="698" />}
+            <img class="hero-backdrop__poster" src={slides[0].poster} width="1280" height="756" alt="" decoding="async" />
+        </picture>
+        {slides.map((slide) => (
+            <video class="hero-backdrop__clip" data-src={slide.video} data-mobile-src={slide.mobileVideo} muted playsinline preload="none" tabindex="-1"></video>
+        ))}
+    </div>
+    <div class="hero-backdrop__shade"></div>
+</div>
+
+<script>
+    const FADE_SECONDS = 1.5;
+    const PRELOAD_SECONDS = 4;
+
+    function startBackdrop(root: HTMLElement) {
+        const clips = Array.from(root.querySelectorAll("video"));
+        const wideScreen = window.matchMedia("(min-width: 1024px)");
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+        let current = 0;
+        let switching = false;
+        let onScreen = true;
+
+        const motionAllowed = () => !reducedMotion.matches && !connection?.saveData;
+        const sourceFor = (clip: HTMLVideoElement) => (!wideScreen.matches && clip.dataset.mobileSrc) || clip.dataset.src || "";
+        const canPlay = () => motionAllowed() && onScreen && !document.hidden;
+        const following = (index: number) => (index + 1) % clips.length;
+
+        const load = (clip: HTMLVideoElement) => {
+            const source = sourceFor(clip);
+            if (clip.getAttribute("src") === source) return;
+            clip.muted = true;
+            clip.src = source;
+            clip.load();
+        };
+
+        const show = async (index: number, attempts = clips.length) => {
+            if (!attempts) return;
+            const clip = clips[index];
+            switching = true;
+            load(clip);
+            clip.currentTime = 0;
+            try {
+                await clip.play();
+            } catch {
+                if (clip.error) return show(following(index), attempts - 1);
+                switching = false;
+                return;
+            }
+            current = index;
+            switching = false;
+            clips.forEach((other) => other.classList.toggle("is-active", other === clip));
+            root.classList.add("is-playing");
+        };
+
+        const sync = () => {
+            if (!motionAllowed()) {
+                root.classList.remove("is-playing");
+                clips.forEach((clip) => clip.classList.remove("is-active"));
+            }
+            if (!canPlay()) {
+                clips.forEach((clip) => clip.pause());
+                return;
+            }
+            const clip = clips[current];
+            if (!root.classList.contains("is-playing") || clip.ended) {
+                if (!switching) show(current);
+                return;
+            }
+            clip.play().catch(() => {});
+        };
+
+        clips.forEach((clip, index) => {
+            clip.addEventListener("timeupdate", () => {
+                if (index !== current || switching || !canPlay()) return;
+                const left = clip.duration - clip.currentTime;
+                if (left <= PRELOAD_SECONDS) load(clips[following(index)]);
+                if (left <= FADE_SECONDS) show(following(index));
+            });
+        });
+
+        new IntersectionObserver(([entry]) => {
+            onScreen = entry.isIntersecting;
+            sync();
+        }).observe(root.querySelector(".hero-backdrop__media") ?? root);
+
+        document.addEventListener("visibilitychange", sync);
+        wideScreen.addEventListener("change", () => {
+            root.classList.remove("is-playing");
+            clips.forEach((clip) => clip.classList.remove("is-active"));
+            sync();
+        });
+        document.addEventListener("touchstart", sync, { passive: true });
+        reducedMotion.addEventListener("change", sync);
+    }
+
+    const scheduleBackdrop = () => {
+        const root = document.querySelector<HTMLElement>("[data-hero-backdrop]");
+        if (!root) return;
+        const idle = window.requestIdleCallback ?? ((task: () => void) => window.setTimeout(task, 200));
+        idle(() => startBackdrop(root));
+    };
+
+    if (document.readyState === "complete") scheduleBackdrop();
+    else window.addEventListener("load", scheduleBackdrop, { once: true });
+</script>
+
+<style>
+    .hero-backdrop {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        border-radius: inherit;
+        pointer-events: none;
+    }
+
+    .hero-backdrop__media {
+        position: absolute;
+        inset: 0;
+        mask-image: linear-gradient(180deg, #000 72%, transparent 98%);
+    }
+
+    .hero-backdrop__poster,
+    .hero-backdrop__clip {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 70% 50%;
+        transition: opacity 1.5s ease;
+    }
+
+    .hero-backdrop__clip {
+        opacity: 0;
+    }
+
+    .hero-backdrop__clip.is-active {
+        opacity: 1;
+    }
+
+    .hero-backdrop.is-playing .hero-backdrop__poster {
+        opacity: 0;
+    }
+
+    .hero-backdrop__shade {
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(90deg, rgba(11, 12, 11, 0.9) 0%, rgba(11, 12, 11, 0.78) 34%, rgba(11, 12, 11, 0.2) 58%, rgba(11, 12, 11, 0) 76%),
+            linear-gradient(180deg, rgba(11, 12, 11, 0.62) 0%, rgba(11, 12, 11, 0) 24%);
+    }
+
+    @media (max-width: 1023px) {
+        .hero-backdrop__media {
+            bottom: auto;
+            height: 640px;
+        }
+
+        .hero-backdrop__poster,
+        .hero-backdrop__clip {
+            object-position: 50% 50%;
+        }
+    }
+
+    @media (max-width: 1199px) {
+        .hero-backdrop__shade {
+            background: rgba(11, 12, 11, 0.68);
+        }
+    }
+</style>

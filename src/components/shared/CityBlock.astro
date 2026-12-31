@@ -1,0 +1,182 @@
+---
+import Section from "./Section.astro";
+import { cityPath } from "../../lib/regions";
+import { defaultCity, getCities } from "../../lib/server/w1do/cities";
+
+interface Props {
+    id?: string;
+    subTitle?: string;
+    title?: string;
+    description?: string;
+    currentLabel?: string;
+}
+
+const {
+    id = "cities",
+    subTitle = "География работы",
+    title = "Города, в которых мы работаем",
+    description = "Выберите свой город, и откроется страница для него.",
+    currentLabel = "вы здесь",
+} = Astro.props;
+
+const region = Astro.locals.region;
+
+async function loadDirectory() {
+    if (region) return { cities: region.cities, defaultSlug: region.defaultCitySlug };
+    try {
+        const cities = await getCities();
+        return { cities, defaultSlug: defaultCity(cities).slug };
+    } catch {
+        return undefined;
+    }
+}
+
+const directory = await loadDirectory();
+---
+
+{directory && (
+    <Section id={id} labelledBy={`${id}-title`} class="city-block bg-section">
+        <div class="city-block__head">
+            <div class="section-title">
+                <span class="section-sub-title">{subTitle}</span>
+                <h2 id={`${id}-title`}>{title}</h2>
+            </div>
+            <p class="city-block__lead">{description}</p>
+        </div>
+
+        <ul class="city-block__grid" role="list">
+            {directory.cities.map((city) => (
+                <li>
+                    <a data-city-link href={cityPath(city.slug, directory.defaultSlug)} aria-current={city.slug === region?.city.slug ? "true" : undefined}>
+                        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                        <span>
+                            {city.name}
+                            {city.slug === region?.city.slug && <small>{currentLabel}</small>}
+                        </span>
+                        <b aria-hidden="true">→</b>
+                    </a>
+                </li>
+            ))}
+        </ul>
+    </Section>
+)}
+
+<style is:global>
+    .city-block {
+        margin-block: clamp(24px, 3.5vw, 56px);
+        padding: clamp(36px, 4vw, 72px) clamp(14px, 2.4vw, 44px) clamp(20px, 2.4vw, 44px);
+        scroll-margin-top: 140px;
+    }
+
+    .city-block__head {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        align-items: end;
+        gap: 18px clamp(32px, 4vw, 80px);
+        margin-bottom: clamp(24px, 2.6vw, 40px);
+    }
+
+    .city-block__head .section-title {
+        margin-bottom: 0;
+    }
+
+    .city-block .city-block__lead {
+        margin: 0;
+        color: var(--text-color);
+        font-family: var(--default-font), sans-serif;
+        font-size: clamp(15px, 1.15vw, 18px);
+        line-height: 1.6;
+    }
+
+    .city-block .city-block__grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .city-block .city-block__grid li {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .city-block__grid a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 100%;
+        min-height: 64px;
+        padding: 12px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        background: #141414;
+        color: var(--white-color);
+        font-family: var(--default-font), sans-serif;
+        font-size: 15px;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .city-block__grid a:hover {
+        border-color: rgba(207, 248, 94, 0.55);
+        color: var(--white-color);
+    }
+
+    .city-block__grid a[aria-current] {
+        border-color: var(--accent-color);
+        background: #1a1f12;
+        color: var(--accent-color);
+    }
+
+    .city-block__grid i {
+        color: #8f958b;
+        font-size: 14px;
+    }
+
+    .city-block__grid a:hover i,
+    .city-block__grid a[aria-current] i {
+        color: var(--accent-color);
+    }
+
+    .city-block__grid span {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        line-height: 1.3;
+    }
+
+    .city-block__grid small {
+        font-size: 12px;
+        opacity: 0.8;
+    }
+
+    .city-block__grid b {
+        color: #8f958b;
+        font-weight: 400;
+    }
+
+    @media (max-width: 767px) {
+        .city-block__head {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .city-block .city-block__grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .city-block__grid a {
+            gap: 8px;
+            min-height: 56px;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .city-block__grid b {
+            display: none;
+        }
+    }
+</style>
