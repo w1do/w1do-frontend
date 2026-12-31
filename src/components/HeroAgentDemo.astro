@@ -8,6 +8,7 @@ import type { HeroBackdropSlide } from "../lib/hero-backdrop";
 
 interface Props {
     title: string;
+    phone?: { display: string; href: string };
     description: string;
     submitLabel: string;
     reviewNote: string;
@@ -16,13 +17,13 @@ interface Props {
     ratingValue: string;
     ratingNote: string;
     scenarios: HeroScenario[];
-    integrations: string[];
     backdrop?: HeroBackdropSlide[];
     formSource?: string;
 }
 
 const {
     title,
+    phone,
     description,
     submitLabel,
     reviewNote,
@@ -31,7 +32,6 @@ const {
     ratingValue,
     ratingNote,
     scenarios,
-    integrations,
     backdrop = [],
     formSource = "hero",
 } = Astro.props;
@@ -56,6 +56,11 @@ const {
                     goal={telegramGoal}
                     ariaLabel={`${telegramLabel} — откроется в новой вкладке`}
                 />
+                {phone && (
+                    <p class="hero-agent__phone">
+                        <a href={phone.href}><i class="fa-solid fa-phone" aria-hidden="true"></i> Позвонить {phone.display}</a>
+                    </p>
+                )}
 
                 <div class="hero-agent__rating" data-winter-avoid>
                     <span class="hero-agent__stars" aria-hidden="true">
@@ -67,10 +72,6 @@ const {
 
             <AgentDialogDemo scenarios={scenarios} />
         </div>
-
-        <ul class="hero-agent__integrations" role="list" aria-label="Подключаем">
-            {integrations.map((name) => <li>{name}</li>)}
-        </ul>
     </div>
 </div>
 
@@ -145,6 +146,23 @@ const {
         margin-top: 24px;
     }
 
+    .hero-agent__phone {
+        margin: 6px 0 0;
+    }
+
+    .hero-agent__phone a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        color: var(--white-color);
+        font-weight: 600;
+    }
+
+    .hero-agent__phone a:hover {
+        color: var(--accent-color);
+    }
+
     .hero-agent__stars {
         display: inline-flex;
         gap: 4px;
@@ -162,25 +180,6 @@ const {
     .hero-agent__rating strong {
         color: var(--white-color);
         font-weight: 600;
-    }
-
-    .hero-agent__integrations {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-around;
-        gap: 12px 28px;
-        margin: clamp(28px, 3vw, 48px) 0 0;
-        padding: clamp(18px, 1.6vw, 26px) 0 0;
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
-        list-style: none;
-    }
-
-    .hero-agent__integrations li {
-        margin: 0;
-        color: #8f958b;
-        font-family: var(--default-font), sans-serif;
-        font-size: 17px;
-        font-weight: 500;
     }
 
     @media (max-width: 1199px) {
@@ -202,14 +201,6 @@ const {
 
         .hero-agent__title {
             font-size: clamp(29px, 8vw, 40px);
-        }
-
-        .hero-agent__integrations {
-            justify-content: center;
-        }
-
-        .hero-agent__integrations li {
-            font-size: 15px;
         }
     }
 </style>

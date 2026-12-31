@@ -126,8 +126,8 @@ import Feature from "../components/Feature.astro";
 ### HeroAgentDemo.astro
 - **Путь**: `src/components/HeroAgentDemo.astro`
 - **Статус**: активен (`src/pages/index.astro`)
-- **Назначение**: главный экран главной: H1, подзаголовок, заявка в одну строку (`hero/HeroLeadForm.tsx`, `layout="inline"`), строка о бесплатном разборе, ссылка в Telegram (`shared/TelegramBotCta.astro`, вариант `link`), рейтинг, пример диалога `hero/AgentDialogDemo.astro` и ряд интеграций. Атрибуты `data-winter-avoid` и `data-winter-robot-right` задают новогоднему роботу `shared/WinterTheme.astro` занятые зоны и сторону на телефоне.
-- **Props**: `title`, `description`, `submitLabel`, `reviewNote`, `telegramLabel`, `telegramGoal`, `ratingValue`, `ratingNote` (все `string`), `scenarios: HeroScenario[]`, `integrations: string[]` обязательны; `formSource?: string`, по умолчанию `"hero"`.
+- **Назначение**: главный экран главной: H1, подзаголовок, заявка в одну строку (`hero/HeroLeadForm.tsx`, `layout="inline"`), строка о бесплатном разборе, ссылка в Telegram (`shared/TelegramBotCta.astro`, вариант `link`), рейтинг, пример диалога `hero/AgentDialogDemo.astro`. Атрибуты `data-winter-avoid` и `data-winter-robot-right` задают новогоднему роботу `shared/WinterTheme.astro` занятые зоны и сторону на телефоне.
+- **Props**: `title`, `description`, `submitLabel`, `reviewNote`, `telegramLabel`, `telegramGoal`, `ratingValue`, `ratingNote` (все `string`), `scenarios: HeroScenario[]` обязательны; `formSource?: string`, по умолчанию `"hero"`.
 - **Слот**: `after-hero`.
 - **Пример**:
 ```astro
@@ -141,7 +141,23 @@ import Feature from "../components/Feature.astro";
     ratingValue="4.9 из 5"
     ratingNote="более 100 отзывов на фриланс-биржах"
     scenarios={HERO_SCENARIOS}
-    integrations={["amoCRM", "Telegram"]}
+/>
+```
+
+### shared/IntegrationsAssistant.astro
+- **Путь**: `src/components/shared/IntegrationsAssistant.astro`
+- **Статус**: активен (`src/pages/index.astro`, слот `after-hero` у `HeroAgentDemo`)
+- **Назначение**: листаемая лента интеграций (стрелки, перетаскивание, свайп) с линейными значками и карточка заказа услуги через ассистента с фоном `public/images/assistant-orbits-{960,1920}.webp`: заголовок, подзаголовок, кнопка на бота и пример переписки, который проигрывается при появлении на экране. Ширину держит `shared/Section.astro`, размеры считаются в `cqw` от ширины блока.
+- **Props**: `integrations: { name, icon: "amocrm" | "bitrix24" | "1c" | "telegram" | "phone" | "whatsapp" | "mail" | "avito" | "site" | "api" | "mcp", active? }[]`, `integrationsLabel: string`, `title: string[]`, `lead: string[]` (строки переносов), `cta: { label, href?, goal? }` (`href` по умолчанию `TELEGRAM_BOT_URL`), `chat: { label, question: string[], questionTime, answer: string[], answerTime }` обязательны; `id?: string`.
+- **Пример**:
+```astro
+<IntegrationsAssistant
+    integrationsLabel="Подключаем"
+    integrations={[{ name: "Telegram", icon: "telegram", active: true }]}
+    title={["Закажите услугу", "через нашего ассистента"]}
+    lead={["Расскажите всё подробно."]}
+    cta={{ label: "Написать ассистенту", goal: "cta_click_integrations_telegram" }}
+    chat={{ label: "Пример переписки", question: ["Нужен бот."], questionTime: "11:42", answer: ["Принял задачу."], answerTime: "11:43" }}
 />
 ```
 
@@ -1514,11 +1530,11 @@ import FaqSidebar from "../components/shared/faq/FaqSidebar.astro";
 ### ResponsiblePerson.astro
 - **Путь**: `src/components/shared/ResponsiblePerson.astro`
 - **Статус**: активен (`src/pages/index.astro`, первым в слоте `after-hero`)
-- **Назначение**: карточка ответственного за проект — фото (или инициалы), роль, описание, чипы навыков и контакты.
-- **Props**: `title`, `name`, `role`, `description`, `initials` (required); `id?` (по умолчанию `responsible`), `photo?` (`{ src, alt, width, height }`, вырезанное фото по пояс), `facts?: string[]` (опыт), `skills?: string[]`, `contacts?: { href, label, icon }[]` (icon — классы Font Awesome).
+- **Назначение**: карточка ответственного за проект — фото (или инициалы), роль, абзацы, ссылка, контакты; ниже карточки опыта и чипы навыков.
+- **Props**: `title`, `name`, `role`, `description: string[]`, `initials` (required); `id?` (по умолчанию `responsible`), `photo?` (`{ src, alt, width, height }`, вырезанное фото по пояс), `link?: { href, label }`, `factsTitle?`, `facts?: { icon, title, text }[]` (опыт), `skillsTitle?`, `skills?: string[]`, `contacts?: { href, label, icon }[]` (icon — классы Font Awesome).
 - **Пример**:
 
 ```astro
 <ResponsiblePerson title="Кто отвечает за ваш проект" name="Имя Фамилия" role="Роль"
-    description="Что делает в проекте." initials="ИФ" skills={["ИИ-агенты"]} />
+    description={["Что делает в проекте."]} initials="ИФ" skills={["ИИ-агенты"]} />
 ```

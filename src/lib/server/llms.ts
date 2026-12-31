@@ -1,3 +1,4 @@
+import { FOCUS_CITY, PHONE } from "../business.ts";
 import { getCollection } from "astro:content";
 import { parseFragment, type DefaultTreeAdapterMap } from "parse5";
 import { pageSeo } from "../seo";
@@ -39,6 +40,7 @@ export async function llmsResponse(full: boolean): Promise<Response> {
   const unique = [...new Map(entries.filter(entry => !["/cookies", "/privacy-policy", "/user-agreement"].includes(entry.path))
     .map(entry => [entry.path, entry])).values()];
   const lines = ["# AiCRAFT — агентство по разработке ИИ-агентов", "", `> ${pageSeo["/"].description}`, "",
+    `Телефон: ${PHONE.display}. Главный город: ${FOCUS_CITY.name}.`, "",
     `Карта сайта: ${SITE_ORIGIN}/sitemap-index.xml`, "", "## Страницы", "",
     ...unique.map(entry => full
       ? `## ${entry.title}\n\n${SITE_ORIGIN}${entry.path}\n\n${entry.body || entry.description}\n`

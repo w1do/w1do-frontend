@@ -1,12 +1,14 @@
 import { LEADS_API_BASE_URL, LEADS_API_KEY, W1DO_DEFAULT_CITY } from "astro:env/server";
 import type { City } from "../../regions";
 import { cached } from "../cache";
+import { getCityTexts } from "./city-texts";
 
 const CACHE_KEY = "w1do:cities";
 const CACHE_OPTIONS = { ttlMs: 300_000, staleMs: 86_400_000 };
 
 export async function getCities(): Promise<City[]> {
-  return cached(CACHE_KEY, CACHE_OPTIONS, fetchCities);
+  const [cities, texts] = await Promise.all([cached(CACHE_KEY, CACHE_OPTIONS, fetchCities), getCityTexts()]);
+  return cities.map(city => ({ ...city, text: texts[city.slug] }));
 }
 
 async function fetchCities(): Promise<City[]> {

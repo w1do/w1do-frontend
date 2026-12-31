@@ -1,5 +1,6 @@
 ---
 interface Props {
+    cityDescription?: string;
 	bodyClass?: string;
 	title?: string;
 	description?: string;
@@ -16,6 +17,7 @@ interface Props {
 import { ogImagePath, pageSeo } from "../lib/seo";
 import { brandName } from "../lib/brand";
 import { REQUISITES } from "../lib/requisites";
+import { AREA_SERVED, PHONE } from "../lib/business";
 import { SITE_ORIGIN, cityPath, isIndexableCityHome, regionalSchema } from "../lib/regions";
 import CookieNotice from "../components/shared/CookieNotice.astro";
 import RequestModal from "../components/contact/RequestModal.astro";
@@ -58,12 +60,13 @@ const {
     robots: suppliedRobots,
     type = "website",
     schema,
+    cityDescription,
 } = Astro.props;
 const pageTitle = currentSeo?.title || suppliedTitle || pageSeo["/"].title;
 const pageDescription = currentSeo?.description || suppliedDescription || pageSeo["/"].description;
 const title = brandName(isCityHome && metadataCitySeo?.title ? metadataCitySeo.title
     : metadataCity ? `${pageTitle} | ${metadataCity.name}` : pageTitle);
-const description = brandName(isCityHome && metadataCitySeo?.description ? metadataCitySeo.description
+const description = brandName(cityDescription ? cityDescription : isCityHome && metadataCitySeo?.description ? metadataCitySeo.description
     : metadataCitySeo?.description ? `${pageDescription} ${metadataCitySeo.description}` : pageDescription);
 const keywords = [currentSeo?.keywords || suppliedKeywords, metadataCitySeo?.keywords].filter(Boolean).join(", ").replace(/разработчик_ии/g, "разработчик ИИ");
 const robots = /\bnoindex\b/i.test(suppliedRobots || "") ? suppliedRobots
@@ -73,7 +76,7 @@ const robots = /\bnoindex\b/i.test(suppliedRobots || "") ? suppliedRobots
 const canonical = region ? new URL(cityPath(region.city.slug, region.defaultCitySlug), SITE_ORIGIN).href
     : suppliedCanonical || new URL(pagePath, SITE_ORIGIN).href;
 const ogTitle = brandName((isCityHome && metadataCitySeo?.og_title) || suppliedOgTitle || title);
-const ogDescription = brandName((isCityHome && metadataCitySeo?.og_description) || suppliedOgDescription || description);
+const ogDescription = brandName(cityDescription || (isCityHome && metadataCitySeo?.og_description) || suppliedOgDescription || description);
 const image = ogImagePath((isCityHome ? metadataCitySeo?.og_image : undefined) || suppliedImage);
 const socialImage = new URL(image, SITE_ORIGIN).href;
 
@@ -97,6 +100,8 @@ const organizationSchema = {
 	"legalName": REQUISITES.legalName,
 	"taxID": REQUISITES.inn,
 	"email": REQUISITES.email,
+	"telephone": PHONE.e164,
+	"areaServed": AREA_SERVED,
 	"founder": { "@type": "Person", "name": "Денис Митрофанов" },
 	"sameAs": [
 		"https://t.me/W1DO_DIGITAL",
@@ -180,6 +185,27 @@ const quickTelegramUrl = import.meta.env.PUBLIC_TELEGRAM_URL || "https://t.me/W1
     <title>{title}</title>
     <!-- Favicon Icon -->
     <link rel="icon" type="image/png" sizes="120x120" href="/images/favicon-120.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    {region && isCityHome && (
+        <script is:inline define:vars={{ current: region.city.slug, fallback: region.defaultCitySlug, known: region.cities.map(city => city.slug) }}>
+            // Запоминаем город посетителя: с главной возвращаем в него, если он пришёл не из поиска.
+            (function () {
+                var key = "aicraft_city";
+                try {
+                    var saved = localStorage.getItem(key);
+                    var external = document.referrer && new URL(document.referrer).origin !== location.origin;
+                    if (current !== fallback) localStorage.setItem(key, current);
+                    else if (saved && saved !== fallback && known.indexOf(saved) !== -1 && !external) {
+                        location.replace("/" + saved + location.search + location.hash);
+                    }
+                    document.addEventListener("click", function (event) {
+                        var link = event.target.closest && event.target.closest("a[data-city-link]");
+                        if (link) localStorage.setItem(key, link.getAttribute("href").replace(/^\//, "") || fallback);
+                    }, true);
+                } catch (error) { /* localStorage недоступен: город не запоминаем */ }
+            })();
+        </script>
+    )}
 
     <style is:global>
         a:focus-visible,

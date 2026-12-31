@@ -24,7 +24,7 @@ export default defineConfig({
       // Read at runtime from the environment, never inlined into the build.
       LEADS_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       LEADS_API_BASE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
-      W1DO_DEFAULT_CITY: envField.string({ context: 'server', access: 'secret', default: 'moscow' }),
+      W1DO_DEFAULT_CITY: envField.string({ context: 'server', access: 'secret', default: 'tyumen' }),
       POLZA_AI_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       POLZA_AI_MODEL: envField.string({ context: 'server', access: 'secret', default: 'openai/gpt-4o-mini' }),
       REDIS_URL: envField.string({ context: 'server', access: 'secret', optional: true }),

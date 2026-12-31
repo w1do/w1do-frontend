@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { HOME_ORIGINAL_FAQS } from "../lib/home-faqs";
 import Header from "../components/shared/Header.astro";
 import HeroAgentDemo from "../components/HeroAgentDemo.astro";
+import IntegrationsAssistant from "../components/shared/IntegrationsAssistant.astro";
 import { HERO_SCENARIOS } from "../lib/hero-scenarios";
 import { HERO_BACKDROP } from "../lib/hero-backdrop";
 import CaseCards from "../components/cases/CaseCards.astro";
@@ -29,10 +30,21 @@ import Pricing from "../components/Pricing.astro";
 import Segments from "../components/Segments.astro";
 import { formatPrice, formatRubleAmount, INDIVIDUAL_PRICE_LABEL, STARTING_PROJECT_PRICE } from "../lib/pricing";
 import { pageSeo } from "../lib/seo";
-import { SITE_ORIGIN } from "../lib/regions";
+import { AREA_SERVED, FOCUS_CITY, PHONE } from "../lib/business";
+import SeoBlock from "../components/shared/SeoBlock.astro";
+import { SITE_ORIGIN, cityLocative } from "../lib/regions";
 import { primeHomepageData } from "../lib/server/prefetch";
 
 const offerFormId = "home-offer-request";
+// Свой текст и вопросы города приходят из CMS (коллекция city-texts).
+const region = Astro.locals.region;
+const isFocusCity = !region || region.city.slug === FOCUS_CITY.slug;
+const cityIn = region && !isFocusCity ? cityLocative(region.city) : FOCUS_CITY.in;
+const cityText = region?.city.text;
+// Страницы других городов короче главной: свой текст сразу под первым экраном и только рабочие блоки.
+const isCityPage = Boolean(region && region.city.slug !== region.defaultCitySlug);
+const cityLead = isCityPage ? cityText?.lead : undefined;
+const homeFaqs = [...(cityText?.faq ?? []), ...(isCityPage ? HOME_ORIGINAL_FAQS.slice(3, 7) : HOME_ORIGINAL_FAQS)];
 
 // Данные CMS грузятся параллельно с рендером, а не цепочкой компонентов.
 primeHomepageData();
@@ -156,10 +168,7 @@ const homeServiceSchema = {
     "serviceType": "Разработка и внедрение ИИ-агентов для бизнеса",
     "inLanguage": "ru-RU",
     "provider": { "@id": `${SITE_ORIGIN}/#organization` },
-    "areaServed": [
-        { "@type": "Country", "name": "Россия" },
-        { "@type": "City", "name": "Москва" }
-    ],
+    "areaServed": AREA_SERVED,
     "offers": {
         "@type": "Offer",
         "url": calculatorUrl,
@@ -207,64 +216,123 @@ const homeProcessSchema = {
 const homeFaqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "mainEntity": HOME_ORIGINAL_FAQS.map((faq) => ({
+    "mainEntity": homeFaqs.map((faq) => ({
         "@type": "Question",
         "name": faq.question,
         "acceptedAnswer": { "@type": "Answer", "text": faq.answer }
     }))
 };
 
-const homeSchemas = [homeServiceSchema, homeProcessSchema, homeFaqSchema];
+// Отзывы на страницах городов не выводятся, поэтому и в разметке их нет.
+const { aggregateRating, review, ...cityServiceSchema } = homeServiceSchema;
+const homeSchemas = [isCityPage ? cityServiceSchema : homeServiceSchema, homeProcessSchema, homeFaqSchema];
 ---
 
 <Layout
 	image="/images/og-main.jpg"
 	bodyClass="home-page"
 	schema={homeSchemas}
+	cityDescription={cityLead}
 >
 	<Header/>
 	<HeroAgentDemo
-		title="ИИ-агенты для бизнеса, которые отвечают клиентам и ведут CRM"
-		description={`Запускаем пилот на одном процессе за 2–4 недели, от ${formatRubleAmount(STARTING_PROJECT_PRICE)} ₽. До запуска проверяем на ваших примерах.`}
+		title={`ИИ-агенты для бизнеса${cityIn ? ` ${cityIn}` : ""}, которые отвечают клиентам и ведут CRM`}
+		phone={PHONE}
+		description={cityLead ?? `Запускаем пилот на одном процессе за 2–4 недели, от ${formatRubleAmount(STARTING_PROJECT_PRICE)} ₽. До запуска проверяем на ваших примерах.`}
 		submitLabel="Рассчитать проект"
 		reviewNote="Разбор бесплатный: перезвоним, расспросим о задаче и предложим сценарий с оценкой."
 		telegramLabel="или напишите в Telegram"
 		telegramGoal="cta_click_hero_telegram"
-		ratingValue="4.9 из 5"
+		ratingValue="5 из 5"
 		ratingNote="более 100 отзывов на фриланс-биржах"
 		scenarios={HERO_SCENARIOS}
-		integrations={["amoCRM", "Bitrix24", "1С", "Telegram", "Телефония"]}
 		backdrop={HERO_BACKDROP}
 	>
+		{cityText && isCityPage && (
+			<SeoBlock slot="after-hero" class="city-seo">
+				<Fragment set:html={cityText.body} />
+			</SeoBlock>
+		)}
+		<IntegrationsAssistant
+			slot="after-hero"
+			integrationsLabel="Подключаем"
+			integrations={[
+				{ name: "amoCRM", icon: "amocrm" },
+				{ name: "Bitrix24", icon: "bitrix24" },
+				{ name: "1С", icon: "1c" },
+				{ name: "Telegram", icon: "telegram", active: true },
+				{ name: "Телефония", icon: "phone" },
+				{ name: "WhatsApp", icon: "whatsapp" },
+				{ name: "Почта", icon: "mail" },
+				{ name: "Авито", icon: "avito" },
+				{ name: "Сайт", icon: "site" },
+				{ name: "Внутренние API", icon: "api" },
+				{ name: "MCP-серверы", icon: "mcp" },
+			]}
+			title={["Закажите услугу", "через нашего ассистента"]}
+			lead={["Расскажите всё подробно —", "ассистент примет задачу и передаст команде"]}
+			cta={{ label: "Написать ассистенту", goal: "cta_click_integrations_telegram" }}
+			chat={{
+				label: "Пример переписки с ассистентом",
+				question: ["Нужно интегрировать Telegram-бота", "с нашей CRM и настроить уведомления."],
+				questionTime: "11:42",
+				answer: ["Принял задачу. Уточню детали", "и передам её команде."],
+				answerTime: "11:43",
+			}}
+		/>
+		{!isCityPage && (
 		<ResponsiblePerson
 			slot="after-hero"
-			title="Кто отвечает за ваш проект"
+			title="Кто отвечает за внедрение ИИ в вашей компании"
 			name="Денис Митрофанов"
-			role="Отвечает за интеграцию и внедрение"
-			description="Денис ведёт проект от разбора задачи до передачи в поддержку: собирает архитектуру, подключает интеграции и проверяет результат на ваших примерах."
+			role="Отвечает за процессы внедрения ИИ"
+			description={[
+				"Внедрение ИИ в бизнес мы начинаем с процесса, модель выбираем потом. Денис проходит с вашей командой путь задачи через отделы и отбирает первый сценарий для пилота.",
+				"Если результат не на чем проверить, он скажет об этом до старта. После удачного пилота ИИ-агенты переходят в рабочие системы, а ваши сотрудники получают настройки и инструкции.",
+			]}
+			link={{ href: "/vnedrenie-ii", label: "Как проходит внедрение ИИ" }}
+			factsTitle="Практика внедрения"
+			facts={[
+				{ icon: "fa-solid fa-magnifying-glass", title: "Аудит процессов", text: "Ищет, где данные переносят руками и кто проверяет результат." },
+				{ icon: "fa-solid fa-diagram-project", title: "Архитектура решения", text: "Выбирает локальную или облачную модель, описывает доступы и журнал действий." },
+				{ icon: "fa-solid fa-flask", title: "Пилот на ваших данных", text: "За 2–4 недели проверяет типовые задачи и исключения." },
+				{ icon: "fa-solid fa-plug", title: "Интеграции и запуск", text: "Подключает CRM, 1С и внутренние API, после запуска сопровождает." },
+			]}
 			initials="ДМ"
-			photo={{ src: "/images/denis-mitrofanov.webp", alt: "Денис Митрофанов, отвечает за интеграцию и внедрение в AiCRAFT", width: 900, height: 1173 }}
-			skills={["ИИ-агенты", "LLM и RAG", "MCP-серверы", "CRM и 1С"]}
+			photo={{ src: "/images/denis-mitrofanov.webp", alt: "Денис Митрофанов, отвечает за процессы внедрения ИИ в AiCRAFT", width: 900, height: 1173 }}
+			skills={["ИИ-агенты", "LLM-приложения", "RAG и базы знаний", "MCP-серверы", "Agent harness", "Claude Code", "Локальные модели", "Интеграция с CRM", "Обмен с 1С", "Внутренние API", "Telegram-боты", "Аудит процессов"]}
 			contacts={[
 				{ href: "https://t.me/W1DO_DIGITAL", label: "@W1DO_DIGITAL", icon: "fa-brands fa-telegram" },
 				{ href: "https://www.youtube.com/@w1do_digital", label: "@w1do_digital", icon: "fa-brands fa-youtube" },
 			]}
 		/>
+		)}
 		<CaseCards slot="after-hero" />
+		{!isCityPage && (
 		<AudienceShowcase slot="after-hero" {...AUDIENCE_SHOWCASE} />
+		)}
+		{!isCityPage && (
 		<ExpertiseVideos slot="after-hero" formId={offerFormId} />
+		)}
+		{!isCityPage && (
 		<PartnerCardsBlock slot="after-hero" />
+		)}
 	</HeroAgentDemo>
+	{!isCityPage && (
 	<Feature homeOriginal
 		subTitle="Основы"
 		title="Что такое ИИ-агент и чем он отличается от чат-бота"
 		description="ИИ-агент — программа на основе языковой модели, которая решает задачу в несколько шагов. Он сам выбирает, какие данные запросить, какой инструмент вызвать и что записать в систему. Агент не только отвечает на вопрос: он выполняет действия в рамках правил, которые задаёт компания."
 	/>
+	)}
+	{!isCityPage && (
 	<Segments
 		title="Какие задачи закрывают ИИ-агенты для автоматизации бизнеса"
 		description="Ниже четыре направления. В каждом — операции, которые мы берём в работу, и одна метрика, по которой оценивается пилот."
 		items={homeSegments}
 	/>
+	)}
+	{!isCityPage && (
 	<About homeOriginal
 		subTitle="Почему AiCRAFT"
 		title="Как мы работаем и что остаётся у клиента"
@@ -275,10 +343,13 @@ const homeSchemas = [homeServiceSchema, homeProcessSchema, homeFaqSchema];
 		linkHref="/about"
 		linkText="О команде AiCRAFT"
 	/>
+	)}
+	{!isCityPage && (
 	<MediaResources
 		title="Как мы разрабатываем ИИ-агентов"
 		description="В видео показываем, как подключаем модель к рабочему сервису и ищем причину ошибки, если агент отвечает неверно. В Telegram отвечаем на вопросы по разборам и обсуждаем задачи вашей команды."
 	/>
+	)}
 	<Services homeOriginal
 		subTitle="Услуги"
 		title="Что входит в разработку ИИ-агента"
@@ -293,6 +364,7 @@ const homeSchemas = [homeServiceSchema, homeProcessSchema, homeFaqSchema];
 		secondaryHref="/pricing"
 		secondaryText="Тарифы и форматы работы"
 	/>
+	{!isCityPage && (
 	<Choose homeOriginal
 		subTitle="ИИ-агенты для продаж"
 		title="Как агент работает в воронке продаж"
@@ -305,6 +377,8 @@ const homeSchemas = [homeServiceSchema, homeProcessSchema, homeFaqSchema];
 		priceDesc="Можно начать с одной операции и проверить её на пилоте, прежде чем подключать другие отделы."
 		priceValue={formatRubleAmount(STARTING_PROJECT_PRICE)}
 	/>
+	)}
+	{!isCityPage && (
 	<Awards homeOriginal
 		subTitle="Российский контур"
 		title="ИИ-агенты для бизнеса в России: модели, интеграции, данные"
@@ -330,6 +404,8 @@ const homeSchemas = [homeServiceSchema, homeProcessSchema, homeFaqSchema];
 			}
 		]}
 	/>
+	)}
+	{!isCityPage && (
 	<IntroVideo homeOriginal
 		subTitle="Для малого бизнеса"
 		title="ИИ-агенты для малого бизнеса"
@@ -338,6 +414,8 @@ const homeSchemas = [homeServiceSchema, homeProcessSchema, homeFaqSchema];
 		linkHref="/blog"
 		linkText="Статьи о внедрении ИИ"
 	/>
+	)}
+	{!isCityPage && (
 	<Projects homeOriginal
 		subTitle="Портфолио"
 		title="Примеры автоматизации в бизнесе"
@@ -345,6 +423,7 @@ const homeSchemas = [homeServiceSchema, homeProcessSchema, homeFaqSchema];
 		filterAi="Нейросети"
 		filterAutomation="ИИ-агенты"
 	/>
+	)}
 	<Process homeOriginal
 		subTitle="Этапы внедрения"
 		title={homeProcess.title}
@@ -359,6 +438,7 @@ const homeSchemas = [homeServiceSchema, homeProcessSchema, homeFaqSchema];
 		step4Desc={homeProcess.steps[3].description}
 	/>
 
+	{!isCityPage && (
 	<Testimonials homeOriginal
 		subTitle="Кейсы"
 		title="Что меняется после внедрения"
@@ -367,22 +447,30 @@ const homeSchemas = [homeServiceSchema, homeProcessSchema, homeFaqSchema];
 		secondaryHref="/case"
 		secondaryText="Кейсы внедрения"
 	/>
+	)}
 	<Faqs homeOriginal
 		subTitle="Вопросы и ответы"
 		title="Что уточнить перед заказом ИИ-агента"
 		description="Здесь собраны вопросы, которые возникают до старта проекта. Ответы помогут подготовить примеры для пилота и обсудить с ИТ-командой доступ к данным."
-		customFaqs={HOME_ORIGINAL_FAQS}
+		customFaqs={homeFaqs}
 	/>
+	{!isCityPage && (
 	<Blog
 		title="Статьи об автоматизации и разработке ИИ"
 		description="В блоге разбираем технологии и решения из практики. Статьи помогут разобраться, как работают агенты и какие вопросы задать разработчику перед внедрением."
 	/>
+	)}
 	<Cta homeOriginal formId={offerFormId}
 		subTitle="Свяжитесь с командой AiCRAFT"
 		title="Какую задачу вы хотите автоматизировать?"
 		description="Опишите одну операцию, которая отнимает время у команды. На первом разговоре обсудим, подходит ли задача для агента, и что можно проверить в пилоте."
 		formTitle="Расскажите о задаче"
 	/>
+	{cityText && !isCityPage && (
+		<SeoBlock class="city-seo">
+			<Fragment set:html={cityText.body} />
+		</SeoBlock>
+	)}
 	<Footer description="AiCRAFT разрабатывает и внедряет ИИ-агентов для бизнеса. Подключаем агента к данным и рабочим системам компании, вместе с командой проверяем его на реальных задачах." />
 </Layout>
 

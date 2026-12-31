@@ -8,6 +8,7 @@ import SeoBlock from "../components/shared/SeoBlock.astro";
 import ContactForm from "../components/contact/ContactForm.tsx";
 import { CONTACT_EMAILS } from "../lib/contact-emails";
 import { REQUISITES } from "../lib/requisites";
+import { PHONE } from "../lib/business";
 import { breadcrumbSchema } from "../lib/breadcrumbs";
 const pageBreadcrumbs = breadcrumbSchema([
     { name: "Главная", path: "/" },
@@ -43,6 +44,7 @@ const pageBreadcrumbs = breadcrumbSchema([
                             <!-- Section Title Start -->
 
                             <section class="contact-email-section" aria-labelledby="contact-email-title">
+                                <h3><a href={PHONE.href}><i class="fa-solid fa-phone" aria-hidden="true"></i> {PHONE.display}</a></h3>
                                 <h3 id="contact-email-title">Почта для обращений</h3>
                                 <ul class="contact-email-list">
                                     {CONTACT_EMAILS.map(({ label, address }) => (

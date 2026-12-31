@@ -15,11 +15,19 @@ export interface CitySeo {
   json_ld?: Record<string, unknown> | null;
 }
 
+/** Свой текст города из CMS. */
+export interface CityText {
+  lead?: string;
+  body: string;
+  faq: Array<{ question: string; answer: string }>;
+}
+
 export interface City {
   id: number;
   name: string;
   slug: string;
   seo?: CitySeo | null;
+  text?: CityText;
 }
 
 export interface RegionContext {
@@ -55,9 +63,14 @@ export function cityPath(slug: string, defaultCitySlug: string): string {
   return slug === defaultCitySlug ? "/" : `/${slug}`;
 }
 
-/** The frontend serves the same main content for every city. */
+/** Для поиска открыты главный город и города со своим текстом; закрыть город можно полем robots в CMS. */
 export function isIndexableCityHome(city: City, defaultCitySlug: string): boolean {
-  return city.slug === defaultCitySlug && !/\bnoindex\b/i.test(city.seo?.robots || "");
+  return (city.slug === defaultCitySlug || Boolean(city.text)) && !/\bnoindex\b/i.test(city.seo?.robots || "");
+}
+
+/** «в Казани», «во Владивостоке» — из SEO-заголовка города в CMS. */
+export function cityLocative(city: City): string {
+  return city.seo?.title?.match(/(?:^|\s)(во?\s[А-ЯЁ][^:|,]*)/)?.[1].trim() || "";
 }
 
 /** Old relative asset paths must not resolve below the new city prefix. */

@@ -9,6 +9,7 @@ import MegaMenu from './MegaMenu.astro';
 import MegaMenuCards from './MegaMenuCards.astro';
 import NavAccordion from './NavAccordion.astro';
 import TelegramBotCta from './TelegramBotCta.astro';
+import { PHONE, SHOW_CITY_SWITCHER } from '../../lib/business';
 
 interface Props {
     /** `legacy` — аварийный откат на прежнюю шапку; `a`/`b` — вариант панели «Услуги» для страниц прототипа. */
@@ -172,6 +173,10 @@ const currentNavId = activeNavId(Astro.url.pathname, TOP_LEVEL_NAV);
                     </div>
                 </div>
                 <!-- Main Menu End -->
+                <a class="header-phone" href={PHONE.href} aria-label={`Позвонить ${PHONE.display}`}>
+                    <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                    <span>{PHONE.display}</span>
+                </a>
                 <!-- Header Btn Start -->
                 <div class="header-btn">
                     <TelegramBotCta
@@ -182,7 +187,7 @@ const currentNavId = activeNavId(Astro.url.pathname, TOP_LEVEL_NAV);
                     />
                 </div>
                 <!-- Header Btn End -->
-                <CitySelector />
+                {SHOW_CITY_SWITCHER && <CitySelector />}
                 {isLegacy ? (
                     <div class="navbar-toggle"></div>
                 ) : (
@@ -419,7 +424,7 @@ const currentNavId = activeNavId(Astro.url.pathname, TOP_LEVEL_NAV);
         }
 
         header.main-header .header-sticky .header-btn {
-            margin-left: auto;
+            margin-left: 0;
         }
 
         header.main-header .header-sticky #menu {
@@ -471,6 +476,54 @@ const currentNavId = activeNavId(Astro.url.pathname, TOP_LEVEL_NAV);
         opacity: 1;
         transform: scale(1, 1);
         padding: 5px 0;
+    }
+
+    /* Телефон: номер на широких экранах, на остальных — кнопка звонка. */
+    header.main-header .header-sticky .header-phone {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 44px;
+        height: 44px;
+        margin-left: auto;
+        margin-right: 10px;
+        border: 1px solid var(--divider-color);
+        border-radius: 9px;
+        color: var(--white-color);
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    header.main-header .header-sticky .header-phone:hover {
+        color: var(--accent-color);
+    }
+
+    header.main-header .header-sticky .header-phone span {
+        display: none;
+    }
+
+    @media (min-width: 1600px) {
+        header.main-header .header-sticky .header-phone {
+            padding-inline: 14px;
+        }
+
+        header.main-header .header-sticky .header-phone span {
+            display: inline;
+        }
+    }
+
+    @media (max-width: 991px) {
+        header.main-header .header-sticky .header-phone {
+            order: 1;
+        }
+    }
+
+    @media (max-width: 480px) {
+        header.main-header .header-sticky .header-phone {
+            margin-right: 6px;
+        }
     }
 
     /* Бургер и шторка мобильного меню. */

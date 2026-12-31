@@ -1,4 +1,5 @@
 ---
+import { AREA_SERVED } from "../lib/business";
 import Layout from "./Layout.astro";
 import { SITE_ORIGIN } from "../lib/regions";
 import { getEntry } from "astro:content";
@@ -89,7 +90,7 @@ const serviceSchema = {
   "url": pageUrl,
   "serviceType": title,
   "provider": { "@id": `${SITE_ORIGIN}/#organization` },
-  "areaServed": { "@type": "Country", "name": "Россия" }
+  "areaServed": AREA_SERVED
 };
 const faqJsonLd = Array.isArray(customFaqs) && customFaqs.length
   ? {

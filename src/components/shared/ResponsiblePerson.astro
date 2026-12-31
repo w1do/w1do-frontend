@@ -10,11 +10,15 @@ interface Props {
     title: string;
     name: string;
     role: string;
-    description: string;
+    /** Абзацы о человеке. */
+    description: string[];
     /** Вырезанное фото по пояс на прозрачном фоне. Без него выводятся инициалы. */
     photo?: { src: string; alt: string; width: number; height: number };
     initials: string;
-    facts?: string[];
+    link?: { href: string; label: string };
+    factsTitle?: string;
+    facts?: { icon: string; title: string; text: string }[];
+    skillsTitle?: string;
     skills?: string[];
     contacts?: { href: string; label: string; icon: string }[];
 }
@@ -27,7 +31,10 @@ const {
     description,
     photo,
     initials,
+    link,
+    factsTitle = "Опыт",
     facts = [],
+    skillsTitle = "Навыки",
     skills = [],
     contacts = [],
 } = Astro.props;
@@ -39,6 +46,7 @@ const {
     </div>
 
     <div class:list={["responsible-card", { "has-photo": photo }]}>
+        <div class="responsible-main">
         <div class="responsible-media">
             {photo ? (
                 <img
@@ -58,18 +66,12 @@ const {
             <i class="fa-solid fa-quote-left responsible-quote" aria-hidden="true"></i>
             <h3>{name}</h3>
             <p class="responsible-role">{role}</p>
-            <p class="responsible-text">{description}</p>
+            {description.map((paragraph) => <p class="responsible-text">{paragraph}</p>)}
 
-            {facts.length > 0 && (
-                <ul class="responsible-facts" aria-label="Опыт">
-                    {facts.map((fact) => <li>{fact}</li>)}
-                </ul>
-            )}
-
-            {skills.length > 0 && (
-                <ul class="responsible-skills" aria-label="Навыки">
-                    {skills.map((skill) => <li>{skill}</li>)}
-                </ul>
+            {link && (
+                <a class="responsible-link" href={link.href}>
+                    {link.label} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
             )}
 
             {contacts.length > 0 && (
@@ -83,6 +85,34 @@ const {
                 </div>
             )}
         </div>
+        </div>
+
+        {(facts.length > 0 || skills.length > 0) && (
+            <div class="responsible-more">
+                {facts.length > 0 && (
+                    <div>
+                        <h3 class="responsible-subtitle">{factsTitle}</h3>
+                        <ul class="responsible-facts">
+                            {facts.map((fact) => (
+                                <li>
+                                    <span class="responsible-icon"><i class={fact.icon} aria-hidden="true"></i></span>
+                                    <h4>{fact.title}</h4>
+                                    <p>{fact.text}</p>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+                {skills.length > 0 && (
+                    <div>
+                        <h3 class="responsible-subtitle">{skillsTitle}</h3>
+                        <ul class="responsible-skills">
+                            {skills.map((skill) => <li>{skill}</li>)}
+                        </ul>
+                    </div>
+                )}
+            </div>
+        )}
     </div>
 </Section>
 
@@ -104,12 +134,15 @@ const {
     }
 
     .responsible-card {
-        display: grid;
-        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
         margin-top: clamp(40px, 5vw, 64px);
         background: #161616;
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 28px;
+    }
+
+    .responsible-main {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     }
 
     .responsible-media {
@@ -118,7 +151,7 @@ const {
         align-items: center;
         justify-content: center;
         min-height: 420px;
-        border-radius: 27px 0 0 27px;
+        border-radius: 27px 0 0 0;
         background: radial-gradient(circle at 50% 50%, rgba(207, 248, 94, 0.42), rgba(207, 248, 94, 0.1) 38%, transparent 66%);
     }
 
@@ -130,7 +163,6 @@ const {
         height: calc(100% + 32px);
         object-fit: contain;
         object-position: bottom;
-        border-bottom-left-radius: 27px;
     }
 
     .responsible-initials {
@@ -189,9 +221,72 @@ const {
         list-style: none;
     }
 
+    .responsible-text + .responsible-text {
+        margin-top: 12px;
+    }
+
+    .responsible-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        margin-top: 14px;
+        color: var(--accent-color);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+
+    .responsible-link:focus-visible {
+        outline: 2px solid var(--accent-color);
+        outline-offset: 4px;
+    }
+
+    .responsible-more {
+        display: grid;
+        gap: 36px;
+        padding: clamp(24px, 4vw, 56px);
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .responsible-subtitle {
+        padding: 0;
+        font-size: clamp(22px, 2vw, 28px);
+    }
+
     .responsible-facts {
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-top: 18px;
+    }
+
+    .responsible-facts li {
+        padding: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 18px;
+        background: linear-gradient(160deg, rgba(207, 248, 94, 0.09), rgba(255, 255, 255, 0.02) 55%);
+    }
+
+    .responsible-facts .responsible-icon {
+        width: 44px;
+        color: var(--accent-color);
+    }
+
+    h4 {
+        margin: 16px 0 8px;
+        color: var(--primary-color);
+        font-size: 19px;
+    }
+
+    .responsible-facts p {
+        margin: 0;
         color: var(--text-color);
+        font-size: 16px;
+        line-height: 1.5;
+    }
+
+    .responsible-skills {
+        margin-top: 18px;
     }
 
     .responsible-skills li {
@@ -238,8 +333,20 @@ const {
         border-radius: 50%;
     }
 
+    @media (max-width: 1199px) {
+        .responsible-facts {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 575px) {
+        .responsible-facts {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
     @media (max-width: 991px) {
-        .responsible-card {
+        .responsible-main {
             grid-template-columns: minmax(0, 1fr);
         }
 
